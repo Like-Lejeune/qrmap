@@ -222,8 +222,8 @@
 <div class="toast" id="toast"></div>
 
 @include('partials.room-types')
-<script src="{{ asset('js/qrmap-pathfinder.js') }}"></script>
-<script src="{{ asset('js/qrmap-planview.js') }}"></script>
+@include('partials.qrmap-pathfinder')
+@include('partials.qrmap-planview')
 
 <script>
 // ===== Contexte serveur =====
@@ -507,7 +507,13 @@ function updatePlanBtn(mode){
     b.setAttribute('aria-label',mode==='follow'?'Vue d\'ensemble':'Suivre l\'étape');
 }
 function getPlanView(){
-    if(!planView&&window.QRMapPlanView){
+    if(!window.QRMapPlanView){
+        // script du plan absent : on le dit au lieu d'afficher un plan vide
+        const svg=document.getElementById('navSvg');
+        if(svg&&!svg.dataset.err){svg.dataset.err='1';svg.setAttribute('viewBox','0 0 400 300');svg.innerHTML='<text x="200" y="150" text-anchor="middle" font-size="14" fill="currentColor">Plan indisponible (script du plan non chargé)</text>';}
+        return null;
+    }
+    if(!planView){
         planView=QRMapPlanView.create(document.getElementById('navSvg'),{widthM:BW,depthM:BD,onModeChange:updatePlanBtn});
         updatePlanBtn('follow');
     }
