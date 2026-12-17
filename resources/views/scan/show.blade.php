@@ -102,6 +102,7 @@
     .plan-reset{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:2}
     .plan-reset.show{display:flex}
     .plan-reset svg{width:16px;height:16px;touch-action:auto;cursor:pointer}
+    .plan-reset{width:auto!important;padding:0 10px;gap:6px;font-size:12px;font-weight:600;font-family:var(--body)}
     .floorbadge{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
     .floorbadge b{color:var(--accent-strong)}
 
@@ -175,9 +176,7 @@
         </div>
 
         <div class="planbox">
-            <button class="plan-reset" id="planReset" aria-label="Recentrer le plan" onclick="resetMiniView()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-            </button>
+            <button class="plan-reset show" id="planReset" aria-label="Vue d'ensemble" onclick="togglePlanMode()"></button>
             <svg id="navSvg" viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg"></svg>
             <div class="floorbadge"><span id="floorName">—</span><span id="stepCount"></span></div>
         </div>
@@ -197,6 +196,7 @@
 
 @include('partials.room-types')
 <script src="{{ asset('js/qrmap-pathfinder.js') }}"></script>
+<script src="{{ asset('js/qrmap-planview.js') }}"></script>
 
 <script>
 // ===== Contexte serveur =====
@@ -315,6 +315,8 @@ async function computeRoute(destId){
 }
 async function startNavigation(destId,label){
     curDestLabel=label;
+    curDestRoomId=null;
+    (groups||[]).forEach(g=>(g.destinations||[]).forEach(d=>{if(d.id===destId)curDestRoomId=d.room_id||null;}));
     try{
         const data=await computeRoute(destId);
         curSteps=buildSteps(data);
@@ -456,8 +458,7 @@ function drawStep(){
     document.getElementById('floorName').innerHTML=fl?('Niveau : <b>'+(fl.label||('N'+fl.level))+'</b>'):'';
     document.getElementById('stepCount').textContent=`Étape ${curIdx+1} / ${curSteps.length}`;
 
-    miniView={tx:0,ty:0,s:1};
-    drawMiniPlan(s);
+    showPlanStep(s);
     renderStepsList();
 
     document.getElementById('btnPrev').disabled=curIdx===0;
@@ -466,169 +467,38 @@ function drawStep(){
     if(voiceOn&&lastSpokenIdx!==curIdx){lastSpokenIdx=curIdx;speakCurrent();}
 }
 
-// ===== Mini-plan de l'étage avec le tracé + repère de l'étape =====
-const VBX=20,VBY=20,VBW=560,VBH=340;
-const sx=p=>VBX+(p/100)*VBW, sy=p=>VBY+(p/100)*VBH;
-function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
-function drawMiniPlan(step){
-    const svg=document.getElementById('navSvg');
-    const fl=floorsById[step.floorId];
-    const rooms=fl?(fl.rooms||[]):[];
-    const AC=css('--accent'),AC2=css('--accent2'),RM=css('--room'),RMS=css('--room-stroke'),OP=css('--open'),OPS=css('--open-stroke'),MUT=css('--muted'),BG=css('--bg');
-
-    // Zones communes : toujours nommées sur le plan
-    const COMMON=['couloir','hall','accueil','sortie','attente','circulation','palier','allée','allee','galerie','escalier','ascenseur','lobby','passage'];
-
-    // Point de départ (QR) et d'arrivée (destination) du tracé de cette étape
-    const startPt = step.path && step.path.length ? step.path[0] : null;
-    const endPt   = step.path && step.path.length ? step.path[step.path.length-1] : null;
-    function inRoom(pt,r){ if(!pt)return false; return pt.x>=r.x && pt.x<=r.x+r.w && pt.y>=r.y && pt.y<=r.y+r.h; }
-
-    let h='';
-    h+=`<rect x="${VBX}" y="${VBY}" width="${VBW}" height="${VBH}" rx="6" fill="none" stroke="${css('--border')}" stroke-width="2"/>`;
-    rooms.forEach(r=>{
-        const n=(r.name||'').toLowerCase();
-        const isCommon = COMMON.some(k=>n.includes(k));
-        const fill=isCommon?OP:RM, st=isCommon?OPS:RMS;
-        const x=sx(r.x),y=sy(r.y),w=(r.w/100)*VBW,hh=(r.h/100)*VBH;
-
-        if(r.shape==='circle')h+=`<ellipse cx="${x+w/2}" cy="${y+hh/2}" rx="${w/2}" ry="${hh/2}" fill="${fill}" stroke="${st}"/>`;
-        else if(r.shape==='poly'&&Array.isArray(r.points)&&r.points.length>=3){const pts=r.points.map(p=>`${sx(p[0])},${sy(p[1])}`).join(' ');h+=`<polygon points="${pts}" fill="${fill}" stroke="${st}"/>`;}
-        else h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4" fill="${fill}" stroke="${st}"/>`;
-
-        // ── Décor : teinte + icône selon le type de pièce (visuel uniquement) ──
-        const kind = (typeof roomKind==='function') ? roomKind(r) : null;
-        if(kind){
-            if(kind.tint && kind.tint!=='transparent'){
-                if(r.shape==='circle')h+=`<ellipse cx="${x+w/2}" cy="${y+hh/2}" rx="${w/2}" ry="${hh/2}" fill="${kind.tint}" stroke="none"/>`;
-                else if(r.shape==='poly'&&Array.isArray(r.points)&&r.points.length>=3){const pts=r.points.map(p=>`${sx(p[0])},${sy(p[1])}`).join(' ');h+=`<polygon points="${pts}" fill="${kind.tint}" stroke="none"/>`;}
-                else h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4" fill="${kind.tint}" stroke="none"/>`;
-            }
-            const isz=Math.max(10,Math.min(26,Math.min(w,hh)*0.4));
-            if(w>26 && hh>22){
-                h+=`<g transform="translate(${x+w/2-isz/2} ${y+hh/2-isz/2}) scale(${isz/24})"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${MUT}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.45">${kind.icon}</svg></g>`;
-            }
-        }
-
-        // Nom affiché UNIQUEMENT si : zone commune, OU salle de départ (QR), OU salle d'arrivée (destination)
-        const isStart = inRoom(startPt,r);
-        const isEnd   = inRoom(endPt,r);
-        const showName = r.name && (isCommon || isStart || isEnd);
-        if(showName){
-            const isHighlight = isStart || (isEnd && step.type!=='connector');
-            const fillTxt = isHighlight ? css('--accent-strong') : MUT;
-            const weight  = isHighlight ? '700' : '600';
-            h+=`<text x="${x+w/2}" y="${y+hh/2}" fill="${fillTxt}" font-size="11" font-weight="${weight}" font-family="${css('--head')}" text-anchor="middle" dominant-baseline="middle">${escapeXml(r.name)}</text>`;
-        }
-    });
-
-    // tracé complet du segment de cette étape
-    if(step.path&&step.path.length>=2){
-        const dd='M '+step.path.map(p=>`${sx(p.x)} ${sy(p.y)}`).join(' L ');
-        h+=`<path d="${dd}" fill="none" stroke="${AC}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>`;
-        if(step.at){
-            const idx=nearestIdx(step.path,step.at);
-            const done=step.path.slice(0,idx+1);
-            if(done.length>=2){const dd2='M '+done.map(p=>`${sx(p.x)} ${sy(p.y)}`).join(' L ');h+=`<path d="${dd2}" fill="none" stroke="${AC}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;}
-        }
-        const a=step.path[0];
-        h+=`<g transform="translate(${sx(a.x)} ${sy(a.y)})"><circle r="8" fill="${BG}" stroke="${AC2}" stroke-width="2.5"/></g>`;
+// ===== Mini-plan : rendu QRMapPlanView (public/js/qrmap-planview.js) =====
+// Proportions réelles, style par zone, caméra qui suit l'étape, gestes fluides.
+let planView=null, curDestRoomId=null;
+const PLAN_BTN={
+    follow:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Vue d\'ensemble',
+    other:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Suivre',
+};
+function updatePlanBtn(mode){
+    const b=document.getElementById('planReset');if(!b)return;
+    b.innerHTML=mode==='follow'?PLAN_BTN.follow:PLAN_BTN.other;
+    b.setAttribute('aria-label',mode==='follow'?'Vue d\'ensemble':'Suivre l\'étape');
+}
+function getPlanView(){
+    if(!planView&&window.QRMapPlanView){
+        planView=QRMapPlanView.create(document.getElementById('navSvg'),{widthM:BW,depthM:BD,onModeChange:updatePlanBtn});
+        updatePlanBtn('follow');
     }
-
-    // repère de l'étape courante (pastille pulsée)
-    if(step.at){
-        const px=sx(step.at.x),py=sy(step.at.y);
-        if(step.type==='connector')h+=`<g transform="translate(${px} ${py})"><rect x="-13" y="-13" width="26" height="26" rx="6" fill="${AC2}"/><text y="2" text-anchor="middle" fill="${BG}" font-size="15" font-weight="700">↕</text></g>`;
-        else if(step.type==='arrive')h+=`<g transform="translate(${px} ${py})"><circle r="12" fill="${AC}"/><circle r="4.5" fill="${BG}"/></g>`;
-        else h+=`<g transform="translate(${px} ${py})"><circle r="13" fill="${AC}" opacity="0.25"><animate attributeName="r" values="10;16;10" dur="1.6s" repeatCount="indefinite"/></circle><circle r="7" fill="${AC}"/></g>`;
-    }
-    svg.innerHTML='<g id="miniVp">'+h+'</g>';
-    applyMiniView();
+    return planView;
 }
-// ===== Zoom / déplacement du mini-plan =====
-let miniView={tx:0,ty:0,s:1};
-const MINI_W=600, MINI_H=380;
-function applyMiniView(){
-    const vp=document.getElementById('miniVp');
-    if(vp)vp.setAttribute('transform',`translate(${miniView.tx} ${miniView.ty}) scale(${miniView.s})`);
-    const rb=document.getElementById('planReset');
-    if(rb)rb.classList.toggle('show', miniView.s>1.01);
-}
-function clampMiniView(){
-    miniView.s=Math.max(1,Math.min(4,miniView.s));
-    // le contenu ne sort jamais du cadre
-    miniView.tx=Math.min(0,Math.max(MINI_W*(1-miniView.s),miniView.tx));
-    miniView.ty=Math.min(0,Math.max(MINI_H*(1-miniView.s),miniView.ty));
-}
-function resetMiniView(){miniView={tx:0,ty:0,s:1};applyMiniView();}
-function miniPt(clientX,clientY){
-    const el=document.getElementById('navSvg');const r=el.getBoundingClientRect();
-    return {x:(clientX-r.left)*MINI_W/r.width, y:(clientY-r.top)*MINI_H/r.height};
-}
-function miniZoomAt(cx,cy,f){
-    const ns=Math.max(1,Math.min(4,miniView.s*f));
-    const k=ns/miniView.s;
-    miniView.tx=cx-(cx-miniView.tx)*k;
-    miniView.ty=cy-(cy-miniView.ty)*k;
-    miniView.s=ns;
-    clampMiniView();applyMiniView();
-}
-(function(){
-    const el=document.getElementById('navSvg');
-    let mdrag=null, mpinch=null, mTapT=0, mMoved=0;
-    el.addEventListener('pointerdown',e=>{
-        if(mpinch)return;
-        mdrag={x:e.clientX,y:e.clientY,tx:miniView.tx,ty:miniView.ty};
-        mMoved=0;
-        el.setPointerCapture(e.pointerId);
+function togglePlanMode(){const v=getPlanView();if(!v)return;if(v.mode==='follow')v.overview();else v.follow();}
+function samePath(a,b){return a&&b&&a.length===b.length&&a.length>0&&a[0].x==b[0].x&&a[0].y==b[0].y&&a[a.length-1].x==b[b.length-1].x&&a[a.length-1].y==b[b.length-1].y;}
+function showPlanStep(step){
+    const v=getPlanView();if(!v)return;
+    const fl=floorsById[step.floorId]||{};
+    const firstPath=curSteps.length?curSteps[0].path:null, lastPath=curSteps.length?curSteps[curSteps.length-1].path:null;
+    v.show({
+        floorKey:step.floorId, rooms:fl.rooms||[],
+        path:step.path||[], at:step.at, from:step.from||null, type:step.type,
+        first:samePath(step.path,firstPath), last:samePath(step.path,lastPath),
+        destLabel:curDestLabel, destRoomId:curDestRoomId,
     });
-    el.addEventListener('pointermove',e=>{
-        if(!mdrag||mpinch)return;
-        const r=el.getBoundingClientRect();
-        const kx=MINI_W/r.width, ky=MINI_H/r.height;
-        miniView.tx=mdrag.tx+(e.clientX-mdrag.x)*kx;
-        miniView.ty=mdrag.ty+(e.clientY-mdrag.y)*ky;
-        mMoved+=Math.abs(e.movementX||0)+Math.abs(e.movementY||0);
-        clampMiniView();applyMiniView();
-    });
-    el.addEventListener('pointerup',e=>{
-        mdrag=null;
-        // double-tap : zoomer sur le point (ou réinitialiser si déjà très zoomé)
-        if(mMoved<8){
-            const now=Date.now();
-            if(now-mTapT<300){
-                if(miniView.s>=3.5)resetMiniView();
-                else{const p=miniPt(e.clientX,e.clientY);miniZoomAt(p.x,p.y,1.8);}
-                mTapT=0;return;
-            }
-            mTapT=now;
-        }
-    });
-    // pinch à deux doigts, ancré au point médian
-    el.addEventListener('touchstart',e=>{
-        if(e.touches.length===2){
-            const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-            const mid=miniPt((e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2);
-            mpinch={d,s:miniView.s,tx:miniView.tx,ty:miniView.ty,mid};
-            mdrag=null;
-        }
-    },{passive:false});
-    el.addEventListener('touchmove',e=>{
-        if(mpinch&&e.touches.length===2){
-            e.preventDefault();
-            const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-            const ns=Math.max(1,Math.min(4,mpinch.s*(d/mpinch.d)));
-            const k=ns/mpinch.s;
-            miniView.tx=mpinch.mid.x-(mpinch.mid.x-mpinch.tx)*k;
-            miniView.ty=mpinch.mid.y-(mpinch.mid.y-mpinch.ty)*k;
-            miniView.s=ns;
-            clampMiniView();applyMiniView();
-        }
-    },{passive:false});
-    el.addEventListener('touchend',e=>{if(e.touches.length<2)mpinch=null;});
-    // molette (test desktop)
-    el.addEventListener('wheel',e=>{e.preventDefault();const p=miniPt(e.clientX,e.clientY);miniZoomAt(p.x,p.y,e.deltaY<0?1.15:0.87);},{passive:false});
-})();
+}
 
 function nearestIdx(path,pt){let bi=0,bd=Infinity;path.forEach((p,i)=>{const d=Math.hypot(p.x-pt.x,p.y-pt.y);if(d<bd){bd=d;bi=i;}});return bi;}
 function escapeXml(s){return String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));}

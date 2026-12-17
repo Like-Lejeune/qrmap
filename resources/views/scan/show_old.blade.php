@@ -97,8 +97,8 @@
     .instr .tx .dist{font-size:13px;color:var(--accent-strong);margin-top:7px;display:inline-flex;align-items:center;gap:5px;font-weight:600}
 
     .planbox{margin:16px 18px 0;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--bg3);position:relative}
-    .planbox svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
-    .planbox svg:active{cursor:grabbing}
+    .planbox > svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
+    .planbox > svg:active{cursor:grabbing}
     .plan-reset{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:2}
     .plan-reset.show{display:flex}
     .plan-reset svg{width:16px;height:16px;touch-action:auto;cursor:pointer}
@@ -195,6 +195,9 @@
 </div>
 <div class="toast" id="toast"></div>
 
+@include('partials.room-types')
+<script src="{{ asset('js/qrmap-pathfinder.js') }}"></script>
+
 <script>
 // ===== Contexte serveur =====
 const QR_UUID = '{{ $qrcode->uuid }}';
@@ -227,7 +230,21 @@ let curIdx=0;
 let curDestLabel='';
 
 // ===== Chargement destinations (écran A) =====
+// Bundle de navigation : plan + destinations + tracés enregistrés, en un appel.
+// Permet de calculer les itinéraires sur le téléphone (QRMapPathfinder).
+let BUNDLE=null;
 async function loadDestinations(){
+    try{
+        const res=await fetch(`/api/v1/scan/${QR_UUID}/bundle`,{headers:{'Accept':'application/json'}});
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        BUNDLE=await res.json();
+        Object.assign(floorsById, BUNDLE.floors||{});   // plan le plus récent (portes incluses)
+        groups=BUNDLE.destinations||[];
+        renderChips();
+        renderDestList();
+        return;
+    }catch(e){ BUNDLE=null; }
+    // Repli : ancien endpoint
     try{
         const res=await fetch(`/api/v1/scan/${QR_UUID}/destinations`);
         const data=await res.json();
@@ -277,11 +294,29 @@ function renderDestList(){
 document.getElementById('q').addEventListener('input',renderDestList);
 
 // ===== Lancement navigation (A -> B) =====
+// Itinéraire : calculé sur le téléphone si le bundle est là, sinon par le serveur.
+async function computeRoute(destId){
+    if(BUNDLE && window.QRMapPathfinder){
+        try{
+            let dest=null;
+            (BUNDLE.destinations||[]).forEach(g=>g.destinations.forEach(d=>{ if(d.id===destId) dest=d; }));
+            const r = dest && QRMapPathfinder.route({
+                floors:   BUNDLE.floors,
+                qr:       BUNDLE.qr,
+                dest:     dest,
+                override: (BUNDLE.overrides||{})[destId] || null,
+            });
+            if(r) return r;
+        }catch(e){ console.warn('Calcul local impossible, repli serveur', e); }
+    }
+    const res=await fetch('/api/v1/navigate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uuid:QR_UUID,destination_id:destId})});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    return res.json();
+}
 async function startNavigation(destId,label){
     curDestLabel=label;
     try{
-        const res=await fetch('/api/v1/navigate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uuid:QR_UUID,destination_id:destId})});
-        const data=await res.json();
+        const data=await computeRoute(destId);
         curSteps=buildSteps(data);
         curIdx=0;
         lastSpokenIdx=-1;
@@ -313,6 +348,7 @@ function roundDist(m){return Math.max(5,Math.round(m/5)*5);}
 const TURN_MIN_ANGLE = 35;   // degrés : en-dessous, ce n'est pas un vrai virage
 const SIMPLIFY_EPS   = 1.2;  // % : tolérance de simplification du tracé (Douglas-Peucker)
 const MIN_STRAIGHT_M = 4;    // mètres : une ligne droite plus courte est fusionnée avec le virage
+const JOG_M          = 8;    // mètres : deux virages opposés plus rapprochés = simple décalage
 
 // Simplification Douglas-Peucker : élimine les micro-zigzags de la grille A*
 function perpDist(p,a,b){
@@ -344,25 +380,33 @@ function buildSteps(data){
         const pts=simplifyPath((seg.path||[]).map(p=>({x:+p.x,y:+p.y})), SIMPLIFY_EPS);
         const fid=seg.floor_id;
         if(pts.length>=2){
-            let accum=0,startPt=pts[0];
-            for(let i=1;i<pts.length;i++){
-                accum+=metersBetween(pts[i-1],pts[i]);
-                const next=pts[i+1];
-                if(next){
-                    const ang=turnAngle(pts[i-1],pts[i],next);
-                    if(Math.abs(ang)>TURN_MIN_ANGLE){
-                        // une ligne droite trop courte est fusionnée avec le virage
-                        if(accum>=MIN_STRAIGHT_M){
-                            steps.push({type:'straight',dist:accum,floorId:fid,at:pts[i],from:startPt,path:pts});
-                        }
-                        steps.push({type:ang>0?'right':'left',floorId:fid,at:pts[i],from:pts[i],path:pts});
-                        accum=0;startPt=pts[i];
-                    }
-                }
+            // Distance cumulée le long du tracé
+            const cum=[0];
+            for(let i=1;i<pts.length;i++)cum[i]=cum[i-1]+metersBetween(pts[i-1],pts[i]);
+            // Virages significatifs
+            let corners=[];
+            for(let i=1;i<pts.length-1;i++){
+                const ang=turnAngle(pts[i-1],pts[i],pts[i+1]);
+                if(Math.abs(ang)>TURN_MIN_ANGLE)corners.push({i,dir:ang>0?'right':'left'});
             }
-            if(accum>=2){
-                steps.push({type:'straight',dist:accum,floorId:fid,at:pts[pts.length-1],from:startPt,path:pts,lastOfSeg:true});
+            // Décalages : deux virages opposés à moins de JOG_M = on contourne un
+            // obstacle, pas un changement de direction. Même règle que RouteDescriber
+            // (texte du guide IA) pour que la voix et l'écran racontent la même chose.
+            for(let k=0;k<corners.length-1;){
+                const a=corners[k],b=corners[k+1];
+                if(a.dir!==b.dir&&cum[b.i]-cum[a.i]<JOG_M){corners.splice(k,2);k=Math.max(0,k-1);}
+                else k++;
             }
+            let prev=0;
+            corners.forEach(c=>{
+                const d=cum[c.i]-cum[prev];
+                // une ligne droite trop courte est fusionnée avec le virage
+                if(d>=MIN_STRAIGHT_M)steps.push({type:'straight',dist:d,floorId:fid,at:pts[c.i],from:pts[prev],path:pts});
+                steps.push({type:c.dir,floorId:fid,at:pts[c.i],from:pts[c.i],path:pts});
+                prev=c.i;
+            });
+            const rest=cum[pts.length-1]-cum[prev];
+            if(rest>=2)steps.push({type:'straight',dist:rest,floorId:fid,at:pts[pts.length-1],from:pts[prev],path:pts,lastOfSeg:true});
         }
         if(seg.role==='vers_connecteur'){
             const cname=(seg.connector&&seg.connector.name)?seg.connector.name:'ascenseur / escalier';
@@ -451,6 +495,20 @@ function drawMiniPlan(step){
         if(r.shape==='circle')h+=`<ellipse cx="${x+w/2}" cy="${y+hh/2}" rx="${w/2}" ry="${hh/2}" fill="${fill}" stroke="${st}"/>`;
         else if(r.shape==='poly'&&Array.isArray(r.points)&&r.points.length>=3){const pts=r.points.map(p=>`${sx(p[0])},${sy(p[1])}`).join(' ');h+=`<polygon points="${pts}" fill="${fill}" stroke="${st}"/>`;}
         else h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4" fill="${fill}" stroke="${st}"/>`;
+
+        // ── Décor : teinte + icône selon le type de pièce (visuel uniquement) ──
+        const kind = (typeof roomKind==='function') ? roomKind(r) : null;
+        if(kind){
+            if(kind.tint && kind.tint!=='transparent'){
+                if(r.shape==='circle')h+=`<ellipse cx="${x+w/2}" cy="${y+hh/2}" rx="${w/2}" ry="${hh/2}" fill="${kind.tint}" stroke="none"/>`;
+                else if(r.shape==='poly'&&Array.isArray(r.points)&&r.points.length>=3){const pts=r.points.map(p=>`${sx(p[0])},${sy(p[1])}`).join(' ');h+=`<polygon points="${pts}" fill="${kind.tint}" stroke="none"/>`;}
+                else h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4" fill="${kind.tint}" stroke="none"/>`;
+            }
+            const isz=Math.max(10,Math.min(26,Math.min(w,hh)*0.4));
+            if(w>26 && hh>22){
+                h+=`<g transform="translate(${x+w/2-isz/2} ${y+hh/2-isz/2}) scale(${isz/24})"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${MUT}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.45">${kind.icon}</svg></g>`;
+            }
+        }
 
         // Nom affiché UNIQUEMENT si : zone commune, OU salle de départ (QR), OU salle d'arrivée (destination)
         const isStart = inRoom(startPt,r);
@@ -681,5 +739,6 @@ function prevStep(){if(curIdx>0){curIdx--;drawStep();}}
 
 loadDestinations();
 </script>
+@include('partials.guide-ia')
 </body>
 </html>
