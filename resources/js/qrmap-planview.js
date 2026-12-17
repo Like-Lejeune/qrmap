@@ -12,6 +12,9 @@
  * - Les textes, marqueurs et traits gardent la même taille à l'écran quel
  *   que soit le zoom (couche « overlay » recalculée à chaque image).
  *
+ * La vue prend la taille de son conteneur ; setInsets(haut, bas) indique la place
+ *   occupée par l'interface posée par-dessus (carte en plein écran).
+ *
  * Utilisation :
  *   const view = QRMapPlanView.create(svgElement, {
  *       widthM: 40, depthM: 25,                 // dimensions du bâtiment
@@ -24,7 +27,6 @@
 (function (global) {
     'use strict';
     const NS = 'http://www.w3.org/2000/svg';
-    const W = 600, H = 380;
 
     // ───────────── Styles (variables de la page : --bg, --accent, --muted…) ─────────────
     const CSS = `
@@ -88,13 +90,17 @@
         const onMode = opts.onModeChange || function () {};
         const M = p => ({ x: (+p.x) / 100 * BW, y: (+p.y) / 100 * BD });        // % → mètres
 
+        // Taille réelle de la zone d'affichage (en pixels) + marges occupées par l'interface
+        let W = 600, H = 380, insT = 0, insB = 0;
+        const CY = () => insT + (H - insT - insB) / 2;                          // centre vertical de la zone visible
+        const VH = () => Math.max(80, H - insT - insB);                         // hauteur visible
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
         svg.innerHTML = `<defs>
  <pattern id="qpvPark" width="1" height="1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="qpv-park-bg" width="1" height="1"/><line class="qpv-park-ln" x1="0" y1="0" x2="0" y2="1" stroke-width=".32"/></pattern>
  <pattern id="qpvGreen" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><rect class="qpv-green-bg" width="1.4" height="1.4"/><circle class="qpv-green-dt" cx=".4" cy=".4" r=".16"/><circle class="qpv-green-dt" cx="1.1" cy="1" r=".16"/></pattern>
  <pattern id="qpvDots" width="2" height="2" patternUnits="userSpaceOnUse"><circle class="qpv-gdot" cx="1" cy="1" r=".09"/></pattern>
 </defs>
-<rect class="qpv-ground" width="${W}" height="${H}"/>
+<rect class="qpv-ground" width="4000" height="4000"/>
 <g class="qpv-world"><rect fill="url(#qpvDots)" x="-200" y="-200" width="600" height="600"/><g class="qpv-floor"></g><g class="qpv-route"></g></g>
 <g class="qpv-ovl"></g>`;
         const world = svg.querySelector('.qpv-world');
@@ -111,21 +117,21 @@
         // ───────────── Géométrie de la caméra ─────────────
         function fitZ(x0, y0, x1, y1, pad) {
             pad = pad == null ? 22 : pad;
-            return Math.min((W - 2 * pad) / Math.max(.5, x1 - x0), (H - 2 * pad) / Math.max(.5, y1 - y0));
+            return Math.min((W - 2 * pad) / Math.max(.5, x1 - x0), (VH() - 2 * pad) / Math.max(.5, y1 - y0));
         }
         const zFit = () => fitZ(bounds.x0, bounds.y0, bounds.x1, bounds.y1);
         const zMin = () => zFit() * .75, zMax = () => Math.max(zFit() * 10, 60);
         function clampCam(c) {
             c.z = clamp(c.z, zMin(), zMax());
-            const mx = W / 2 / c.z, my = H / 2 / c.z;                          // demi-vue en mètres
+            const mx = W / 2 / c.z, my = VH() / 2 / c.z;                          // demi-vue en mètres
             const bw = bounds.x1 - bounds.x0, bh = bounds.y1 - bounds.y0;
             // on peut déplacer tant qu'un morceau du plan reste visible
             c.cx = clamp(c.cx, bounds.x0 - mx + Math.min(bw, mx) * .5, bounds.x1 + mx - Math.min(bw, mx) * .5);
             c.cy = clamp(c.cy, bounds.y0 - my + Math.min(bh, my) * .5, bounds.y1 + my - Math.min(bh, my) * .5);
             return c;
         }
-        const S = p => ({ x: (p.x - cam.cx) * cam.z + W / 2, y: (p.y - cam.cy) * cam.z + H / 2 });   // mètres → écran
-        function screenToWorld(sx, sy) { return { x: (sx - W / 2) / cam.z + cam.cx, y: (sy - H / 2) / cam.z + cam.cy }; }
+        const S = p => ({ x: (p.x - cam.cx) * cam.z + W / 2, y: (p.y - cam.cy) * cam.z + CY() });   // mètres → écran
+        function screenToWorld(sx, sy) { return { x: (sx - W / 2) / cam.z + cam.cx, y: (sy - CY()) / cam.z + cam.cy }; }
         function clientToSvg(e) {
             const r = svg.getBoundingClientRect();
             return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
@@ -141,7 +147,7 @@
             // largeur visible minimale : ~40 % du site (entre 16 et 40 m), pour garder des repères autour
             const minSpan = clamp(.4 * Math.max(bounds.x1 - bounds.x0, bounds.y1 - bounds.y0), 16, 40);
             if (x1 - x0 < minSpan) { const c = (x0 + x1) / 2; x0 = c - minSpan / 2; x1 = c + minSpan / 2; }
-            if (y1 - y0 < minSpan * H / W) { const c = (y0 + y1) / 2; y0 = c - minSpan * H / W / 2; y1 = c + minSpan * H / W / 2; }
+            if (y1 - y0 < minSpan * VH() / W) { const c = (y0 + y1) / 2; y0 = c - minSpan * VH() / W / 2; y1 = c + minSpan * VH() / W / 2; }
             const z = Math.min(fitZ(x0, y0, x1, y1, 46), zFit() * 5);
             // ligne droite : tout le segment est visible ; virage / arrivée : centré sur le repère
             const w = cur.type === 'straight' ? 0 : .6;
@@ -150,7 +156,7 @@
 
         // ───────────── Boucle d'affichage ─────────────
         function apply() {
-            world.setAttribute('transform', `matrix(${cam.z} 0 0 ${cam.z} ${W / 2 - cam.cx * cam.z} ${H / 2 - cam.cy * cam.z})`);
+            world.setAttribute('transform', `matrix(${cam.z} 0 0 ${cam.z} ${W / 2 - cam.cx * cam.z} ${CY() - cam.cy * cam.z})`);
             drawOverlay();
         }
         function tick(t) {
@@ -278,7 +284,7 @@
                     const s = S(routePts[0]);
                     if (vis(s)) {
                         h += `<circle class="qpv-me qpv-pulse" cx="${s.x}" cy="${s.y}" r="10"/><circle class="qpv-me" cx="${s.x}" cy="${s.y}" r="8" stroke="#fff" stroke-width="3"/>`;
-                        const px = clamp(s.x, 66, W - 66), py = s.y + 28 > H - 20 ? s.y - 28 : s.y + 28;
+                        const px = clamp(s.x, 66, W - 66), py = s.y + 28 > H - insB - 20 ? s.y - 28 : s.y + 28;
                         h += `<g transform="translate(${px} ${py})"><rect class="qpv-me" x="-58" y="-13" width="116" height="26" rx="13"/><text class="qpv-me-t" y="4.5" text-anchor="middle">Vous êtes ici</text></g>`;
                     }
                 }
@@ -292,7 +298,7 @@
                             const tw = t.length * 7.4 + 26;
                             // au-dessus de l'épingle ; s'il n'y a pas la place, sur le côté
                             let px = clamp(e.x, tw / 2 + 6, W - tw / 2 - 6), py = e.y - 56;
-                            if (py < 16) { py = e.y - 27; px = e.x + 20 + tw / 2 > W - 6 ? e.x - 20 - tw / 2 : e.x + 20 + tw / 2; }
+                            if (py < insT + 16) { py = e.y - 27; px = e.x + 20 + tw / 2 > W - 6 ? e.x - 20 - tw / 2 : e.x + 20 + tw / 2; }
                             h += `<g transform="translate(${px} ${py})"><rect class="qpv-pill" x="${-tw / 2}" y="-13" width="${tw}" height="26" rx="13"/><text class="qpv-pill-t" y="4.5" text-anchor="middle">${esc(t)}</text></g>`;
                         }
                     }
@@ -304,7 +310,7 @@
                         h += `<circle class="qpv-pill qpv-pulse" cx="${a.x}" cy="${a.y}" r="10"/>`;
                         const e = cur.last ? S(routePts[routePts.length - 1]) : null;
                         const nearPin = e && Math.hypot(e.x - a.x, e.y - a.y) < 90;
-                        const ic = ICONS[cur.type] || ICONS.straight, up = nearPin || a.y - 44 < 6;
+                        const ic = ICONS[cur.type] || ICONS.straight, up = nearPin || a.y - 44 < insT + 6;
                         h += `<g transform="translate(${a.x} ${up ? a.y + 40 : a.y - 40})"><rect class="qpv-pill" x="-18" y="-18" width="36" height="36" rx="11" stroke="var(--bg,#0d0f14)" stroke-width="2"/><g fill="none" stroke="var(--bg,#0d0f14)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ic}</g></g>`;
                         h += `<circle class="qpv-pill" cx="${a.x}" cy="${a.y}" r="7" stroke="var(--bg,#0d0f14)" stroke-width="2.5"/>`;
                     }
@@ -315,10 +321,23 @@
             const nice = [1, 2, 5, 10, 20, 50, 100, 200];
             let m = nice[0]; for (const n of nice) { if (n * cam.z <= 120) m = n; }
             const L = m * cam.z;
-            h += `<g transform="translate(14 ${H - 18})"><rect class="qpv-hud" x="-6" y="-15" width="${L + 44}" height="26" rx="8"/><path class="qpv-hud-l" d="M0 -4 V4 M0 0 H${L} M${L} -4 V4"/><text class="qpv-hud-t" x="${L + 7}" y="4">${m} m</text></g>`;
-            h += `<g transform="translate(${W - 26} ${H - 26})"><circle class="qpv-hud" r="16"/><path d="M0 -11 L4.5 2 L0 -.5 L-4.5 2Z" fill="var(--accent,#4fffb0)"/><text class="qpv-hud-t" y="12" text-anchor="middle" font-size="8">N</text></g>`;
+            h += `<g transform="translate(14 ${H - insB - 18})"><rect class="qpv-hud" x="-6" y="-15" width="${L + 44}" height="26" rx="8"/><path class="qpv-hud-l" d="M0 -4 V4 M0 0 H${L} M${L} -4 V4"/><text class="qpv-hud-t" x="${L + 7}" y="4">${m} m</text></g>`;
+            h += `<g transform="translate(${W - 26} ${H - insB - 26})"><circle class="qpv-hud" r="16"/><path d="M0 -11 L4.5 2 L0 -.5 L-4.5 2Z" fill="var(--accent,#4fffb0)"/><text class="qpv-hud-t" y="12" text-anchor="middle" font-size="8">N</text></g>`;
             ovl.innerHTML = h;
         }
+
+        // ───────────── Taille : la vue s'adapte à son conteneur (plein écran possible) ─────────────
+        function resize() {
+            const r = svg.getBoundingClientRect();
+            if (r.width < 10 || r.height < 10) return;
+            const keep = { cx: cam.cx, cy: cam.cy };
+            W = Math.round(r.width); H = Math.round(r.height);
+            svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+            cam.cx = keep.cx; cam.cy = keep.cy;
+            if (cur) { if (mode === 'follow') { anim = null; cam = clampCam(followCam()); } else if (mode === 'overview') { anim = null; cam = clampCam(overviewCam()); } }
+            apply();
+        }
+        if (global.ResizeObserver) new ResizeObserver(resize).observe(svg); else global.addEventListener('resize', resize);
 
         // ───────────── Gestes : glisser (inertie), pincer, molette, double-tap ─────────────
         const ptrs = new Map();
@@ -341,7 +360,7 @@
                 const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
                 cam.z = clamp(pinch.z * d / pinch.d, zMin(), zMax());
                 // le point du plan sous les doigts reste sous les doigts
-                cam.cx = pinch.mid.x - (mx - W / 2) / cam.z; cam.cy = pinch.mid.y - (my - H / 2) / cam.z;
+                cam.cx = pinch.mid.x - (mx - W / 2) / cam.z; cam.cy = pinch.mid.y - (my - CY()) / cam.z;
                 clampCam(cam); setMode('free'); apply();
             } else if (last) {
                 const dx = p.x - last.x, dy = p.y - last.y; last = p; moved += Math.abs(dx) + Math.abs(dy);
@@ -366,7 +385,7 @@
                 if (now - lastTap < 300) {
                     lastTap = 0; setMode('free');
                     if (cam.z > zFit() * 5) animateTo(overviewCam(), 380);
-                    else { const w = screenToWorld(p.x, p.y), z = cam.z * 2; animateTo({ z, cx: w.x - (p.x - W / 2) / z, cy: w.y - (p.y - H / 2) / z }, 320); }
+                    else { const w = screenToWorld(p.x, p.y), z = cam.z * 2; animateTo({ z, cx: w.x - (p.x - W / 2) / z, cy: w.y - (p.y - CY()) / z }, 320); }
                 } else lastTap = now;
             }
             last = null;
@@ -377,7 +396,7 @@
             e.preventDefault(); anim = null; inertia = null;
             const p = clientToSvg(e), w = screenToWorld(p.x, p.y);
             cam.z = clamp(cam.z * Math.exp(-e.deltaY * .0015), zMin(), zMax());
-            cam.cx = w.x - (p.x - W / 2) / cam.z; cam.cy = w.y - (p.y - H / 2) / cam.z;
+            cam.cx = w.x - (p.x - W / 2) / cam.z; cam.cy = w.y - (p.y - CY()) / cam.z;
             clampCam(cam); setMode('free'); apply();
         }, { passive: false });
 
@@ -385,6 +404,8 @@
         return {
             /** Affiche une étape. scene : { floorKey, rooms, path, at, from, type, first, last, destLabel, destRoomId } (coordonnées en %) */
             show(scene) {
+                const r = svg.getBoundingClientRect();
+                if (r.width > 10 && r.height > 10) { W = Math.round(r.width); H = Math.round(r.height); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); }
                 const newFloor = scene.floorKey !== floorKey;
                 cur = scene;
                 if (newFloor) { floorKey = scene.floorKey; rooms = scene.rooms || []; buildFloor(); }
@@ -402,6 +423,15 @@
             overview() { setMode('overview'); animateTo(overviewCam(), 450); },
             get mode() { return mode; },
             refresh() { if (cur) { buildFloor(); buildRoute(); } apply(); },     // après un changement de thème
+            /** Hauteur (px) cachée par l'interface en haut et en bas : la caméra centre l'itinéraire dans la partie visible */
+            setInsets(top, bottom, silent) {
+                const t = Math.max(0, top || 0), b = Math.max(0, bottom || 0);
+                if (t === insT && b === insB) return;
+                insT = t; insB = b;
+                if (!cur || silent) return;
+                if (mode === 'follow') animateTo(followCam(), 300); else if (mode === 'overview') animateTo(overviewCam(), 300); else apply();
+            },
+            resize,
             setSize(widthM, depthM) { BW = +widthM || BW; BD = +depthM || BD; floorKey = null; },
         };
     }

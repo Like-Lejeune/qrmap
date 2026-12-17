@@ -121,6 +121,29 @@
     .steprow.cur{color:var(--text);font-weight:600}
     .steprow.done{color:var(--muted)}
 
+
+    /* ===== Navigation : la carte en vue principale, l'interface par-dessus ===== */
+    .nav.show{position:fixed;inset:0;z-index:30;display:block;max-width:520px;margin:0 auto;overflow:hidden;background:var(--bg)}
+    .nav .planbox{position:absolute;inset:0;margin:0;border:none;border-radius:0;background:transparent}
+    .nav .planbox > svg{width:100%;height:100%}
+    .navhud-top{position:absolute;top:0;left:0;right:0;z-index:3;pointer-events:none;padding-top:env(safe-area-inset-top)}
+    .navhud-top > *,.navhud-bottom > *{pointer-events:auto}
+    .navhud-top .navtop{background:var(--bg);padding:12px 14px 8px;box-shadow:0 8px 16px -10px rgba(0,0,0,.35)}
+    .navhud-top .instr{margin-top:10px!important}
+    .navhud-top .navtop-row{margin-bottom:10px}
+    .navhud-top .prog{margin-bottom:6px}
+    .navhud-top .instr{margin:0 12px;background:var(--bg2);border:1px solid var(--accent-soft2);box-shadow:0 12px 30px rgba(0,0,0,.28);padding:14px 16px;border-radius:18px}
+    .navhud-top .instr .ic{width:54px;height:54px;border-radius:15px}
+    .navhud-top .instr .ic svg{width:30px;height:30px}
+    .maprow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 12px 0;pointer-events:none!important}
+    .maprow > *{pointer-events:auto}
+    .maprow .floorbadge{border:1px solid var(--border2);background:var(--bg2);border-radius:999px;padding:7px 12px;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .maprow .plan-reset{position:static;height:34px;border-radius:999px;padding:0 12px;white-space:nowrap;flex-shrink:0}
+    .navhud-bottom{position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;padding:28px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 34%)}
+    .navhud-bottom .steps{padding:0;margin:0 0 10px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;max-height:38vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+    .navhud-bottom .steps summary{padding:10px 14px}
+    .navhud-bottom #stepsList{padding:0 14px 6px}
+    .navhud-bottom .navctl{padding:0;margin:0}
     .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg4);border:1px solid var(--border2);color:var(--text);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:60}
     .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -152,6 +175,11 @@
 
     {{-- ===== B : ÉCRAN DE NAVIGATION ===== --}}
     <div class="nav" id="nav">
+        <div class="planbox">
+            <svg id="navSvg" viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <div class="navhud-top" id="navTop">
         <div class="navtop">
             <div class="navtop-row">
                 <button class="x" onclick="exitNav()" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -165,7 +193,6 @@
             </div>
             <div class="prog" id="prog"></div>
         </div>
-
         <div class="instr">
             <div class="ic" id="instrIc"></div>
             <div class="tx">
@@ -174,21 +201,21 @@
                 <div class="dist" id="instrDist" style="display:none"></div>
             </div>
         </div>
-
-        <div class="planbox">
-            <button class="plan-reset show" id="planReset" aria-label="Vue d'ensemble" onclick="togglePlanMode()"></button>
-            <svg id="navSvg" viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div class="floorbadge"><span id="floorName">—</span><span id="stepCount"></span></div>
+            <div class="maprow">
+                <div class="floorbadge"><span id="floorName">—</span><span id="stepCount"></span></div>
+                <button class="plan-reset show" id="planReset" aria-label="Vue d'ensemble" onclick="togglePlanMode()"></button>
+            </div>
         </div>
 
+        <div class="navhud-bottom" id="navBottom">
         <details class="steps">
             <summary id="stepsSummary">▸ Toutes les étapes</summary>
             <div id="stepsList"></div>
         </details>
-
         <div class="navctl">
             <button class="prev" id="btnPrev" onclick="prevStep()">Précédent</button>
             <button class="next" id="btnNext" onclick="nextStep()">Étape suivante</button>
+        </div>
         </div>
     </div>
 </div>
@@ -488,8 +515,18 @@ function getPlanView(){
 }
 function togglePlanMode(){const v=getPlanView();if(!v)return;if(v.mode==='follow')v.overview();else v.follow();}
 function samePath(a,b){return a&&b&&a.length===b.length&&a.length>0&&a[0].x==b[0].x&&a[0].y==b[0].y&&a[a.length-1].x==b[b.length-1].x&&a[a.length-1].y==b[b.length-1].y;}
+function navInsets(){
+    const nav=document.getElementById('nav').getBoundingClientRect();
+    const top=document.querySelector('#navTop .maprow').getBoundingClientRect().bottom-nav.top+8;
+    const bottom=nav.bottom-document.querySelector('#navBottom .steps').getBoundingClientRect().top+8;
+    return [top,bottom];
+}
+function relayoutPlan(){if(planView&&document.getElementById('nav').classList.contains('show')){const [t,b]=navInsets();planView.setInsets(t,b);}}
+window.addEventListener('resize',relayoutPlan);
+document.querySelector('#navBottom .steps').addEventListener('toggle',()=>setTimeout(relayoutPlan,30));
 function showPlanStep(step){
     const v=getPlanView();if(!v)return;
+    {const [t,b]=navInsets();v.setInsets(t,b,true);}
     const fl=floorsById[step.floorId]||{};
     const firstPath=curSteps.length?curSteps[0].path:null, lastPath=curSteps.length?curSteps[curSteps.length-1].path:null;
     v.show({
