@@ -65,7 +65,7 @@ class ExportController extends Controller
                 $l->qrCode->site->name ?? '',
                 $l->qrCode->building->name ?? '',
                 $l->device_type,
-                $l->ip_address ?? '',
+                $l->masked_ip ?? '',
             ])->toArray()
         );
  

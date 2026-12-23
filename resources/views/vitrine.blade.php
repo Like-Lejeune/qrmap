@@ -349,7 +349,7 @@
           <div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 0 0; font-size: 17px"><span style="color: #eef1f5; font-weight: 600">Gain net estimé la 1re année</span><strong data-out="netYear1" data-color="netColor"></strong></div>
         </div>
 
-        <a href="mailto:contact@qrmap.app" data-href="mailto" style="display: flex; justify-content: center; align-items: center; gap: 10px; padding: 20px 28px; border-radius: 999px; background: #4fffb0; color: #0b0d12; font-weight: 700; font-size: 17px; text-align: center">Recevoir mon diagnostic personnalisé
+        <a href="/contact?sujet=diagnostic" data-href="mailto" style="display: flex; justify-content: center; align-items: center; gap: 10px; padding: 20px 28px; border-radius: 999px; background: #4fffb0; color: #0b0d12; font-weight: 700; font-size: 17px; text-align: center">Recevoir mon diagnostic personnalisé
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8f99a8">Estimation indicative, hors taxes. Calcul : visiteurs × part qui demande son chemin × temps par demande, sur 26 jours ouvrés, valorisé au coût horaire indiqué ; réimpressions évitées à 20 000 FCFA par changement. Le devis définitif est établi après visite du bâtiment.</p>
       </div>
@@ -366,7 +366,7 @@
         <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.025em">Voyez QRMap sur un bâtiment<br><span style="color: #4fffb0">comme le vôtre.</span></h2>
         <p style="margin: 24px 0 0; max-width: 520px; font-size: 19px; line-height: 1.6; color: #b4bcc9">En 30 minutes, nous vous montrons le parcours complet d'un visiteur, le guide IA et l'espace de gestion, puis nous regardons ensemble ce que demanderait votre site.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px">
-          <a href="mailto:contact@qrmap.app?subject=Demande%20de%20d%C3%A9mo%20QRMap" style="padding: 18px 28px; border-radius: 999px; background: #4fffb0; color: #0b0d12; font-weight: 700; font-size: 17px">Demander une démo</a>
+          <a href="/contact?sujet=demo" style="padding: 18px 28px; border-radius: 999px; background: #4fffb0; color: #0b0d12; font-weight: 700; font-size: 17px">Demander une démo</a>
           <a href="https://wa.me/237695249549" style="display: inline-flex; align-items: center; gap: 10px; padding: 18px 26px; border-radius: 999px; border: 1px solid #343b49; color: #eef1f5; font-weight: 600; font-size: 17px">WhatsApp +237 695 249 549</a>
         </div>
       </div>
@@ -500,7 +500,7 @@
     const months = gainYear > 0 ? year1Cost / (gainYear / 12) : Infinity;
     const ok = months <= 24;
     const body = [
-      'Bonjour, je souhaite un diagnostic QRMap pour mon bâtiment.', '',
+      'Je souhaite un diagnostic QRMap pour mon bâtiment.', '',
       'Type : ' + TYPES[s.type] + ' · ' + s.floors + ' niveaux · ' + s.rooms + ' destinations',
       'Visiteurs par jour : ' + s.visitors + ' · Changements par an : ' + s.changes,
       'Formule estimée : ' + planName + (s.sign ? ' + signalétique physique' : ''), '',
@@ -522,7 +522,8 @@
                       : 'Avec ces hypothèses, le gain principal n’est pas financier : confort des visiteurs, image, accessibilité.',
       netYear1: (net1 >= 0 ? '+ ' : '− ') + fmt(Math.abs(net1)),
       netColor: net1 >= 0 ? '#4fffb0' : '#ffb4a8',
-      mailto: 'mailto:contact@qrmap.app?subject=' + encodeURIComponent('Diagnostic QRMap — ' + planName) + '&body=' + encodeURIComponent(body),
+      mailto: '/contact?sujet=diagnostic&message=' + encodeURIComponent(body.replace(/\n\nNom :[\s\S]*$/, ''))
+        + '&simulation=' + encodeURIComponent(JSON.stringify({ type: s.type, floors: s.floors, rooms: s.rooms, visitors: s.visitors, changes: s.changes, pct: s.pct, minutes: s.minutes, hourly: s.hourly, sign: s.sign, plan: planName })),
       _plan: planName,
     };
   }
