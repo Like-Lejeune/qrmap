@@ -18,7 +18,8 @@
       "x": 46,
       "y": 1,
       "w": 19,
-      "h": 29
+      "h": 29,
+      "name_en": "PARKEN HRW (car park)"
      },
      {
       "id": "F0R2",
@@ -26,7 +27,8 @@
       "x": 15,
       "y": 6,
       "w": 13,
-      "h": 37
+      "h": 37,
+      "name_en": "West car park P"
      },
      {
       "id": "F0R3",
@@ -34,7 +36,8 @@
       "x": 29,
       "y": 2,
       "w": 16,
-      "h": 32
+      "h": 32,
+      "name_en": "North Building"
      },
      {
       "id": "F0R4",
@@ -42,7 +45,8 @@
       "x": 15,
       "y": 59,
       "w": 71,
-      "h": 40
+      "h": 40,
+      "name_en": "HRW Main Building"
      },
      {
       "id": "F0R5",
@@ -50,7 +54,8 @@
       "x": 29,
       "y": 35,
       "w": 19,
-      "h": 12
+      "h": 12,
+      "name_en": "Lobby - EINGANG HRW"
      },
      {
       "id": "F0R6",
@@ -58,7 +63,8 @@
       "x": 49,
       "y": 31,
       "w": 51,
-      "h": 24
+      "h": 24,
+      "name_en": "FUSSWEG footpath"
      },
      {
       "id": "F0R7",
@@ -66,7 +72,8 @@
       "x": 1,
       "y": 6,
       "w": 13,
-      "h": 92
+      "h": 92,
+      "name_en": "West green area"
      },
      {
       "id": "F0R8",
@@ -82,7 +89,8 @@
       "x": 82,
       "y": 1,
       "w": 16,
-      "h": 18
+      "h": 18,
+      "name_en": "North-east green area"
      },
      {
       "id": "F0R10",
@@ -92,7 +100,8 @@
       "w": 10,
       "h": 10
      }
-    ]
+    ],
+    "label_en": "Ground floor"
    }
   },
   "destinations": [
@@ -106,7 +115,8 @@
       "room_id": "F0R1",
       "floor_id": 41,
       "same_floor": true,
-      "icon": "📍"
+      "icon": "📍",
+      "label_en": "PARKEN HRW (car park)"
      },
      {
       "id": 2,
@@ -115,7 +125,8 @@
       "room_id": "F0R2",
       "floor_id": 41,
       "same_floor": true,
-      "icon": "📍"
+      "icon": "📍",
+      "label_en": "West car park P"
      },
      {
       "id": 3,
@@ -124,7 +135,8 @@
       "room_id": "F0R3",
       "floor_id": 41,
       "same_floor": true,
-      "icon": "📍"
+      "icon": "📍",
+      "label_en": "North Building"
      },
      {
       "id": 4,
@@ -133,7 +145,8 @@
       "room_id": "F0R4",
       "floor_id": 41,
       "same_floor": true,
-      "icon": "📍"
+      "icon": "📍",
+      "label_en": "HRW Main Building"
      },
      {
       "id": 5,
@@ -142,7 +155,8 @@
       "room_id": "F0R5",
       "floor_id": 41,
       "same_floor": true,
-      "icon": "📍"
+      "icon": "📍",
+      "label_en": "Lobby - EINGANG HRW"
      },
      {
       "id": 6,
@@ -151,7 +165,8 @@
       "room_id": "F0R6",
       "floor_id": 41,
       "same_floor": true,
-      "icon": "📍"
+      "icon": "📍",
+      "label_en": "FUSSWEG footpath"
      },
      {
       "id": 7,
@@ -160,7 +175,8 @@
       "room_id": "F0R7",
       "floor_id": 41,
       "same_floor": true,
-      "icon": "📍"
+      "icon": "📍",
+      "label_en": "West green area"
      },
      {
       "id": 9,
@@ -169,16 +185,23 @@
       "room_id": "F0R9",
       "floor_id": 41,
       "same_floor": true,
-      "icon": "📍"
+      "icon": "📍",
+      "label_en": "North-east green area"
      }
-    ]
+    ],
+    "floor_label_en": "Ground floor"
    }
   ],
   "qr": {
    "floor_id": 41,
    "pos_x": 88,
-   "pos_y": 62
+   "pos_y": 62,
+   "label_en": "Footpath"
   },
   "overrides": {}
- }
+ },
+ "title_en": "Campus and car parks",
+ "subtitle_en": "Buildings, lobbies, car parks and outdoor paths",
+ "try_en": "North Building",
+ "location_label_en": "Footpath"
 }

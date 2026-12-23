@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>{{ $qrcode->location_label }} — QRMap</title>
+@include('partials.scan-i18n')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -39,6 +40,8 @@
     .tbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
     .tbtn svg{width:17px;height:17px}
     .moon{display:block}.sun{display:none}
+    .hd-actions{display:flex;gap:8px}
+    .langbtn{width:auto;padding:0 11px;font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:.06em}
     :root[data-theme="light"] .moon{display:none}:root[data-theme="light"] .sun{display:block}
 
     /* ===== A : ACCUEIL (destination d'abord) ===== */
@@ -152,25 +155,28 @@
 <div class="wrap">
     <div class="hd">
         <div class="logo">QRMap</div>
-        <button class="tbtn" onclick="toggleTheme()" aria-label="Thème">
+        <div class="hd-actions">
+        <button class="tbtn langbtn" id="langBtn" onclick="QRI18N.toggle()" data-i18n-aria="language" title="Français / English">EN</button>
+        <button class="tbtn" onclick="toggleTheme()" aria-label="Thème" data-i18n-aria="theme">
             <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></svg>
         </button>
+        </div>
     </div>
 
     {{-- ===== A : ÉCRAN D'ACCUEIL ===== --}}
     <div class="home" id="home">
-        <div class="here"><span class="dot"></span> Vous êtes à : <b style="color:var(--text)">{{ $qrcode->location_label }}</b></div>
-        <div class="h1">Où voulez-vous aller&nbsp;?</div>
+        <div class="here"><span class="dot"></span> <span data-i18n="here">Vous êtes à :</span> <b style="color:var(--text)" id="hereLabel" data-fr="{{ $qrcode->location_label }}" data-en="{{ $qrcode->location_label_en ?? '' }}">{{ $qrcode->location_label }}</b></div>
+        <div class="h1" data-i18n="where_to">Où voulez-vous aller&nbsp;?</div>
 
         <div class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input id="q" placeholder="Rechercher un service…" autocomplete="off">
+            <input id="q" placeholder="Rechercher un service…" data-i18n-ph="search_ph" autocomplete="off">
         </div>
 
         <div class="chips" id="chips"></div>
 
-        <div id="destList"><div class="empty">Chargement des destinations…</div></div>
+        <div id="destList"><div class="empty" data-i18n="loading">Chargement des destinations…</div></div>
     </div>
 
     {{-- ===== B : ÉCRAN DE NAVIGATION ===== --}}
@@ -182,12 +188,12 @@
         <div class="navhud-top" id="navTop">
         <div class="navtop">
             <div class="navtop-row">
-                <button class="x" onclick="exitNav()" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-                <div class="to">Vers <b id="navDest">—</b></div>
-                <button class="x vbtn" id="voiceBtn" onclick="toggleVoice()" aria-label="Guidage vocal">
+                <button class="x" onclick="exitNav()" aria-label="Quitter" data-i18n-aria="quit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+                <div class="to"><span data-i18n="to">Vers</span> <b id="navDest">—</b></div>
+                <button class="x vbtn" id="voiceBtn" onclick="toggleVoice()" aria-label="Guidage vocal" data-i18n-aria="voice">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
                 </button>
-                <button class="x vbtn" id="micBtn" onclick="toggleMic()" aria-label="Commandes vocales">
+                <button class="x vbtn" id="micBtn" onclick="toggleMic()" aria-label="Commandes vocales" data-i18n-aria="mic">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
                 </button>
             </div>
@@ -203,7 +209,7 @@
         </div>
             <div class="maprow">
                 <div class="floorbadge"><span id="floorName">—</span><span id="stepCount"></span></div>
-                <button class="plan-reset show" id="planReset" aria-label="Vue d'ensemble" onclick="togglePlanMode()"></button>
+                <button class="plan-reset show" id="planReset" aria-label="Vue d'ensemble" data-i18n-aria="overview" onclick="togglePlanMode()"></button>
             </div>
         </div>
 
@@ -213,8 +219,8 @@
             <div id="stepsList"></div>
         </details>
         <div class="navctl">
-            <button class="prev" id="btnPrev" onclick="prevStep()">Précédent</button>
-            <button class="next" id="btnNext" onclick="nextStep()">Étape suivante</button>
+            <button class="prev" id="btnPrev" onclick="prevStep()" data-i18n="prev">Précédent</button>
+            <button class="next" id="btnNext" onclick="nextStep()" data-i18n="next">Étape suivante</button>
         </div>
         </div>
     </div>
@@ -233,6 +239,15 @@ const QR_POS  = { x: {{ $qrcode->pos_x ?? 'null' }}, y: {{ $qrcode->pos_y ?? 'nu
 const BW = {{ $building && $building->model_3d ? ($building->model_3d['width_m'] ?? 40) : 40 }};
 const BD = {{ $building && $building->model_3d ? ($building->model_3d['depth_m'] ?? 25) : 25 }};
 const floorsById = @json($allFloors->keyBy('id'));
+const T = (k, p) => QRI18N.t(k, p);
+const L = (o, k) => QRI18N.pick(o, k);
+function applyLangChrome(){
+    QRI18N.apply(document);
+    document.getElementById('langBtn').textContent = QRI18N.lang === 'en' ? 'FR' : 'EN';
+    document.getElementById('langBtn').title = T('switch_to');
+    document.title = (document.getElementById('hereLabel').textContent || 'QRMap') + ' — QRMap';
+}
+applyLangChrome();
 
 // ===== Thème =====
 function applyTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('qrmap-theme',t);}
@@ -243,11 +258,11 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.cla
 
 // ===== Catégories (raccourcis) =====
 const CATS=[
-    {key:'medical',ic:'M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.7 0-3 .9-4.5 2.5C10.5 3.9 9.2 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z',label:'Médical'},
-    {key:'exit',ic:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',label:'Sortie'},
-    {key:'service',ic:'M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z',label:'Services'},
-    {key:'admin',ic:'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4',label:'Admin'},
-    {key:'shop',ic:'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0',label:'Boutiques'},
+    {key:'medical',ic:'M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.7 0-3 .9-4.5 2.5C10.5 3.9 9.2 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z'},
+    {key:'exit',ic:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'},
+    {key:'service',ic:'M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z'},
+    {key:'admin',ic:'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4'},
+    {key:'shop',ic:'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0'},
 ];
 
 // ===== État =====
@@ -267,6 +282,8 @@ async function loadDestinations(){
         if(!res.ok) throw new Error('HTTP '+res.status);
         BUNDLE=await res.json();
         Object.assign(floorsById, BUNDLE.floors||{});   // plan le plus récent (portes incluses)
+        // Libellé anglais de l'emplacement du QR (le bundle est plus récent que la page en cache)
+        if(BUNDLE.qr&&BUNDLE.qr.label_en){const h=document.getElementById('hereLabel');h.dataset.en=BUNDLE.qr.label_en;applyLangChrome();}
         groups=BUNDLE.destinations||[];
         renderChips();
         renderDestList();
@@ -280,7 +297,7 @@ async function loadDestinations(){
         renderChips();
         renderDestList();
     }catch(e){
-        document.getElementById('destList').innerHTML='<div class="empty">Impossible de charger les destinations.</div>';
+        document.getElementById('destList').innerHTML='<div class="empty">'+T('load_error')+'</div>';
     }
 }
 function renderChips(){
@@ -290,7 +307,7 @@ function renderChips(){
     CATS.filter(c=>present.has(c.key)).forEach(c=>{
         const b=document.createElement('button');
         b.className='chip'+(activeCat===c.key?' on':'');
-        b.innerHTML=`<span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${c.ic}"/></svg></span><span>${c.label}</span>`;
+        b.innerHTML=`<span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${c.ic}"/></svg></span><span>${T('cat_'+c.key)}</span>`;
         b.onclick=()=>{activeCat=activeCat===c.key?null:c.key;renderChips();renderDestList();};
         box.appendChild(b);
     });
@@ -302,22 +319,25 @@ function renderDestList(){
     groups.forEach(g=>{
         let items=g.destinations.filter(d=>{
             if(activeCat&&d.category!==activeCat)return false;
-            if(q&&!((d.label||'').toLowerCase().includes(q)||(d.description||'').toLowerCase().includes(q)))return false;
+            // Recherche dans les deux langues : un anglophone peut taper le nom français affiché sur les murs
+            const hay=[d.label,d.label_en,d.description,d.description_en].filter(Boolean).join(' ').toLowerCase();
+            if(q&&!hay.includes(q))return false;
             return true;
         });
         if(!items.length)return;
-        const h=document.createElement('div');h.className='grp';h.textContent=g.floor_label;box.appendChild(h);
+        const h=document.createElement('div');h.className='grp';h.textContent=L(g,'floor_label');box.appendChild(h);
         items.forEach(d=>{
             total++;
             const el=document.createElement('div');el.className='dest';
+            const desc=L(d,'description');
             el.innerHTML=`<div class="di">${d.icon??'📍'}</div>
-                <div class="dt"><div class="l">${d.label}</div><div class="m">${d.same_floor?'Cet étage':g.floor_label}${d.description?' · '+d.description:''}</div></div>
+                <div class="dt"><div class="l">${escapeXml(L(d,'label'))}</div><div class="m">${d.same_floor?T('this_floor'):escapeXml(L(g,'floor_label'))}${desc?' · '+escapeXml(desc):''}</div></div>
                 <div class="ch">›</div>`;
             el.onclick=()=>startNavigation(d.id,d.label);
             box.appendChild(el);
         });
     });
-    if(!total)box.innerHTML='<div class="empty">Aucune destination ne correspond.</div>';
+    if(!total)box.innerHTML='<div class="empty">'+T('no_match')+'</div>';
 }
 document.getElementById('q').addEventListener('input',renderDestList);
 
@@ -341,20 +361,23 @@ async function computeRoute(destId){
     if(!res.ok) throw new Error('HTTP '+res.status);
     return res.json();
 }
+let curDest=null;
 async function startNavigation(destId,label){
-    curDestLabel=label;
+    curDest=null;
     curDestRoomId=null;
-    (groups||[]).forEach(g=>(g.destinations||[]).forEach(d=>{if(d.id===destId)curDestRoomId=d.room_id||null;}));
+    (groups||[]).forEach(g=>(g.destinations||[]).forEach(d=>{if(d.id===destId){curDest=d;curDestRoomId=d.room_id||null;}}));
+    // Libellé dans la langue du visiteur (le guide IA envoie le libellé français)
+    curDestLabel=curDest?L(curDest,'label'):label;
     try{
         const data=await computeRoute(destId);
         curSteps=buildSteps(data);
         curIdx=0;
         lastSpokenIdx=-1;
-        document.getElementById('navDest').textContent=label;
+        document.getElementById('navDest').textContent=curDestLabel;
         document.getElementById('home').style.display='none';
         document.getElementById('nav').classList.add('show');
         drawStep();
-    }catch(e){toast('Erreur de calcul d\'itinéraire');}
+    }catch(e){toast(T('route_error'));}
 }
 function exitNav(){
     try{speechSynthesis.cancel();}catch(e){}
@@ -457,12 +480,18 @@ const ICONS={
     connector:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 8l3-3 3 3M9 16l3 3 3-3"/></svg>',
     arrive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4M4 4l13 0-3 5 3 5H4"/></svg>',
 };
+// Libellé d'un étage dans la langue du visiteur
+function floorName(f){
+    if(!f)return '';
+    const full=(f.id!=null&&floorsById[f.id])?floorsById[f.id]:f;
+    return L(full,'label')||f.label||T('level_n',{n:f.level});
+}
 const LABELS={
-    straight:s=>['Continuez tout droit',`Sur environ ${roundDist(s.dist)} mètres`],
-    left:()=>['Prenez à gauche','Au prochain croisement'],
-    right:()=>['Prenez à droite','Au prochain croisement'],
-    connector:s=>[`Prenez l'${s.label.toLowerCase().includes('escalier')?'escalier':'ascenseur'}`, s.target?('Jusqu\'au '+(s.target.label||('niveau '+s.target.level))):'Changez d\'étage'],
-    arrive:s=>['Vous êtes arrivé',s.label+' est juste devant vous'],
+    straight:s=>[T('straight'),T('about_m',{m:roundDist(s.dist)})],
+    left:()=>[T('left'),T('at_next')],
+    right:()=>[T('right'),T('at_next')],
+    connector:s=>[/escalier|stair/i.test(s.label)?T('take_stairs'):T('take_elevator'), s.target?T('up_to',{f:floorName(s.target)}):T('change_floor')],
+    arrive:()=>[T('arrived'),T('in_front',{d:curDestLabel})],
 };
 
 function drawStep(){
@@ -483,15 +512,15 @@ function drawStep(){
 
     // étage courant
     const fl=floorsById[s.floorId];
-    document.getElementById('floorName').innerHTML=fl?('Niveau : <b>'+(fl.label||('N'+fl.level))+'</b>'):'';
-    document.getElementById('stepCount').textContent=`Étape ${curIdx+1} / ${curSteps.length}`;
+    document.getElementById('floorName').innerHTML=fl?(T('level')+' <b>'+escapeXml(L(fl,'label')||('N'+fl.level))+'</b>'):'';
+    document.getElementById('stepCount').textContent=T('step_of',{i:curIdx+1,n:curSteps.length});
 
     showPlanStep(s);
     renderStepsList();
 
     document.getElementById('btnPrev').disabled=curIdx===0;
     const next=document.getElementById('btnNext');
-    next.textContent=curIdx===curSteps.length-1?'Terminer':'Étape suivante';
+    next.textContent=curIdx===curSteps.length-1?T('finish'):T('next');
     if(voiceOn&&lastSpokenIdx!==curIdx){lastSpokenIdx=curIdx;speakCurrent();}
 }
 
@@ -499,19 +528,21 @@ function drawStep(){
 // Proportions réelles, style par zone, caméra qui suit l'étape, gestes fluides.
 let planView=null, curDestRoomId=null;
 const PLAN_BTN={
-    follow:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Vue d\'ensemble',
-    other:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Suivre',
+    follow:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+    other:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
 };
+let planMode='follow';
 function updatePlanBtn(mode){
+    planMode=mode;
     const b=document.getElementById('planReset');if(!b)return;
-    b.innerHTML=mode==='follow'?PLAN_BTN.follow:PLAN_BTN.other;
-    b.setAttribute('aria-label',mode==='follow'?'Vue d\'ensemble':'Suivre l\'étape');
+    b.innerHTML=mode==='follow'?PLAN_BTN.follow+escapeXml(T('overview')):PLAN_BTN.other+escapeXml(T('follow'));
+    b.setAttribute('aria-label',mode==='follow'?T('overview'):T('follow_step'));
 }
 function getPlanView(){
     if(!window.QRMapPlanView){
         // script du plan absent : on le dit au lieu d'afficher un plan vide
         const svg=document.getElementById('navSvg');
-        if(svg&&!svg.dataset.err){svg.dataset.err='1';svg.setAttribute('viewBox','0 0 400 300');svg.innerHTML='<text x="200" y="150" text-anchor="middle" font-size="14" fill="currentColor">Plan indisponible (script du plan non chargé)</text>';}
+        if(svg&&!svg.dataset.err){svg.dataset.err='1';svg.setAttribute('viewBox','0 0 400 300');svg.innerHTML='<text x="200" y="150" text-anchor="middle" font-size="14" fill="currentColor">'+escapeXml(T('plan_unavailable'))+'</text>';}
         return null;
     }
     if(!planView){
@@ -550,7 +581,7 @@ function escapeXml(s){return String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&
 // ===== Liste repliable des étapes =====
 function renderStepsList(){
     const box=document.getElementById('stepsList');box.innerHTML='';
-    document.getElementById('stepsSummary').textContent=`▸ Toutes les étapes (${curSteps.length})`;
+    document.getElementById('stepsSummary').textContent=`▸ ${T('all_steps')} (${curSteps.length})`;
     curSteps.forEach((s,i)=>{
         const [t]=LABELS[s.type](s);
         const row=document.createElement('div');
@@ -588,22 +619,22 @@ function speak(txt,force){
     try{
         speechSynthesis.cancel();
         const u=new SpeechSynthesisUtterance(txt);
-        u.lang='fr-FR';u.rate=1;
+        u.lang=QRI18N.speech();u.rate=1;
         speechSynthesis.speak(u);
     }catch(e){}
 }
 function speakCurrent(force){
     const s=curSteps[curIdx];if(!s)return;
     // À l'arrivée, la voix ne cite pas la pièce : simple annonce de fin
-    if(s.type==='arrive'){speak('Vous êtes arrivé à destination.',force);return;}
+    if(s.type==='arrive'){speak(T('arrived_voice'),force);return;}
     const [t,d]=LABELS[s.type](s);
     speak(t+'. '+d,force);
 }
 function toggleVoice(){
     voiceOn=!voiceOn;
     document.getElementById('voiceBtn').classList.toggle('on',voiceOn);
-    if(voiceOn){lastSpokenIdx=curIdx;speakCurrent();toast('Guidage vocal activé');}
-    else{try{speechSynthesis.cancel();}catch(e){}toast('Guidage vocal coupé');}
+    if(voiceOn){lastSpokenIdx=curIdx;speakCurrent();toast(T('voice_on'));}
+    else{try{speechSynthesis.cancel();}catch(e){}toast(T('voice_off'));}
 }
 
 // ===== Commandes vocales (reconnaissance) =====
@@ -611,16 +642,17 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recogOn=false, recog=null;
 function handleVoiceCommand(txt){
     txt=(txt||'').toLowerCase();
-    if(/suivant|prochain|avance|continue/.test(txt)){nextStep();return true;}
-    if(/pr[ée]c[ée]dent|retour|arri[èe]re/.test(txt)){prevStep();return true;}
-    if(/r[ée]p[èe]te|r[ée]p[ée]ter|redis/.test(txt)){speakCurrent(true);return true;}
-    if(/stop|quitter|annule|terminer?/.test(txt)){exitNav();return true;}
+    // Commandes comprises en français et en anglais, quelle que soit la langue choisie
+    if(/suivant|prochain|avance|continue|\bnext\b|forward/.test(txt)){nextStep();return true;}
+    if(/pr[ée]c[ée]dent|retour|arri[èe]re|previous|\bback\b/.test(txt)){prevStep();return true;}
+    if(/r[ée]p[èe]te|r[ée]p[ée]ter|redis|repeat|again/.test(txt)){speakCurrent(true);return true;}
+    if(/stop|quitter|annule|terminer?|\bquit\b|\bexit\b|cancel|finish/.test(txt)){exitNav();return true;}
     return false;
 }
 function startRecog(){
     try{
         recog=new SR();
-        recog.lang='fr-FR';recog.continuous=true;recog.interimResults=false;
+        recog.lang=QRI18N.speech();recog.continuous=true;recog.interimResults=false;
         recog.onresult=e=>{
             const t=e.results[e.results.length-1][0].transcript;
             if(handleVoiceCommand(t))toast('« '+t.trim()+' »');
@@ -630,28 +662,41 @@ function startRecog(){
             if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){
                 recogOn=false;
                 document.getElementById('micBtn').classList.remove('on');
-                toast('Accès au micro refusé');
+                toast(T('mic_denied'));
             }
         };
         recog.start();
-    }catch(e){recogOn=false;toast('Micro indisponible');}
+    }catch(e){recogOn=false;toast(T('mic_unavailable'));}
 }
 function stopRecog(){
     try{ if(recog){recog.onend=null;recog.stop();} }catch(e){}
     recog=null;
 }
 function toggleMic(){
-    if(!SR){toast('Commandes vocales non supportées sur ce navigateur');return;}
+    if(!SR){toast(T('mic_unsupported'));return;}
     recogOn=!recogOn;
     document.getElementById('micBtn').classList.toggle('on',recogOn);
-    if(recogOn){startRecog();toast('Dites : « suivant », « précédent », « répète », « stop »');}
-    else{stopRecog();toast('Micro coupé');}
+    if(recogOn){startRecog();toast(T('mic_hint'));}
+    else{stopRecog();toast(T('mic_off'));}
 }
 // masquer le bouton micro si l'API n'existe pas
 if(!SR){const mb=document.getElementById('micBtn');if(mb)mb.style.display='none';}
 
-function nextStep(){if(curIdx<curSteps.length-1){curIdx++;drawStep();}else{toast('Arrivé à destination 🎉');exitNav();}}
+function nextStep(){if(curIdx<curSteps.length-1){curIdx++;drawStep();}else{toast(T('arrived_toast'));exitNav();}}
 function prevStep(){if(curIdx>0){curIdx--;drawStep();}}
+
+// ===== Changement de langue (bouton FR/EN) : tout l'écran se met à jour =====
+document.addEventListener('qrmap:lang',()=>{
+    applyLangChrome();
+    renderChips();renderDestList();
+    updatePlanBtn(planMode);
+    if(curDest)curDestLabel=L(curDest,'label');
+    if(document.getElementById('nav').classList.contains('show')&&curSteps.length){
+        document.getElementById('navDest').textContent=curDestLabel;
+        lastSpokenIdx=-1;drawStep();
+    }
+    if(recogOn){stopRecog();startRecog();}
+});
 
 loadDestinations();
 </script>

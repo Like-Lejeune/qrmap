@@ -333,18 +333,21 @@ class PlanEditorController extends Controller
 
                 foreach ($building->floors as $floor) {
                     $newFloor = $newBuilding->floors()->create([
-                        'level' => $floor->level,
-                        'label' => $floor->label,
+                        'level'    => $floor->level,
+                        'label'    => $floor->label,
+                        'label_en' => $floor->label_en,
                         'rooms' => $floor->rooms,
                     ]);
 
                     foreach ($floor->destinations as $d) {
                         $newFloor->destinations()->create([
                             'room_id'     => $d->room_id,
-                            'label'       => $d->label,
-                            'category'    => $d->category,
-                            'description' => $d->description,
-                            'sort_order'  => $d->sort_order,
+                            'label'          => $d->label,
+                            'label_en'       => $d->label_en,
+                            'category'       => $d->category,
+                            'description'    => $d->description,
+                            'description_en' => $d->description_en,
+                            'sort_order'     => $d->sort_order,
                             'is_active'   => $d->is_active,
                         ]);
                     }
@@ -384,8 +387,9 @@ class PlanEditorController extends Controller
             $floor = $building->floors()->updateOrCreate(
                 ['level' => $level],
                 [
-                    'label' => $f['label'] ?? ('Niveau ' . $level),
-                    'rooms' => $f['rooms'] ?? [],   // conserve shape/points/door
+                    'label'    => $f['label'] ?? ('Niveau ' . $level),
+                    'label_en' => self::clean($f['label_en'] ?? null),
+                    'rooms'    => $f['rooms'] ?? [],   // conserve shape/points/door (et name_en)
                 ]
             );
  
@@ -424,10 +428,12 @@ class PlanEditorController extends Controller
  
             $attrs = [
                 'room_id'     => $d['room_id'] ?? null,
-                'label'       => $d['label'],
-                'category'    => $d['category'] ?? 'service',
-                'description' => $d['description'] ?? null,
-                'sort_order'  => $d['sort_order'] ?? 0,
+                'label'          => $d['label'],
+                'label_en'       => self::clean($d['label_en'] ?? null),
+                'category'       => $d['category'] ?? 'service',
+                'description'    => $d['description'] ?? null,
+                'description_en' => self::clean($d['description_en'] ?? null),
+                'sort_order'     => $d['sort_order'] ?? 0,
                 'is_active'   => $d['is_active'] ?? true,
             ];
  
@@ -495,6 +501,7 @@ class PlanEditorController extends Controller
                 $existing->update([
                     'floor_id'       => $floor->id,
                     'location_label' => $q['label'],
+                    'location_label_en' => self::clean($q['label_en'] ?? null),
                     'pos_x'          => $q['pos_x'],
                     'pos_y'          => $q['pos_y'],
                 ]);
@@ -509,6 +516,9 @@ class PlanEditorController extends Controller
                     'pos_y'          => $q['pos_y'],
                 ]);
                 $qr = $res['qr_code'];
+                if (self::clean($q['label_en'] ?? null)) {
+                    $qr->update(['location_label_en' => self::clean($q['label_en'])]);
+                }
             }
  
             $out[] = [
@@ -536,19 +546,22 @@ class PlanEditorController extends Controller
         if ($building) {
             foreach ($building->floors->sortBy('level') as $floor) {
                 $floors[] = [
-                    'level' => $floor->level,
-                    'label' => $floor->label,
-                    'rooms' => $floor->rooms ?? [],   // renvoie shape/points tels quels
+                    'level'    => $floor->level,
+                    'label'    => $floor->label,
+                    'label_en' => $floor->label_en,
+                    'rooms'    => $floor->rooms ?? [],   // renvoie shape/points/name_en tels quels
                 ];
                 foreach ($floor->destinations as $d) {
                     $destinations[] = [
                         'floor_level' => $floor->level,
                         'room_id'     => $d->room_id,
-                        'label'       => $d->label,
-                        'category'    => $d->category,
-                        'description' => $d->description,
-                        'sort_order'  => $d->sort_order,
-                        'is_active'   => (bool) $d->is_active,
+                        'label'          => $d->label,
+                        'label_en'       => $d->label_en,
+                        'category'       => $d->category,
+                        'description'    => $d->description,
+                        'description_en' => $d->description_en,
+                        'sort_order'     => $d->sort_order,
+                        'is_active'      => (bool) $d->is_active,
                     ];
                 }
                 foreach (QrCode::where('floor_id', $floor->id)->get() as $q) {
@@ -556,6 +569,7 @@ class PlanEditorController extends Controller
                         'db_id'       => $q->id,
                         'floor_level' => $floor->level,
                         'label'       => $q->location_label,
+                        'label_en'    => $q->location_label_en,
                         'pos_x'       => $q->pos_x,
                         'pos_y'       => $q->pos_y,
                     ];
@@ -622,6 +636,8 @@ class PlanEditorController extends Controller
             'floors'                  => 'required|array|min:1',
             'floors.*.level'          => 'required|integer',
             'floors.*.label'          => 'nullable|string|max:255',
+            'floors.*.label_en'       => 'nullable|string|max:100',
+            'floors.*.rooms.*.name_en' => 'nullable|string|max:255',
             'floors.*.rooms'          => 'array',
             'floors.*.rooms.*.id'     => 'nullable|string|max:64',
             'floors.*.rooms.*.name'   => 'nullable|string|max:255',
@@ -652,14 +668,54 @@ class PlanEditorController extends Controller
             'destinations.*.label'    => 'required|string|max:255',
             'destinations.*.category' => 'nullable|string|max:32',
             'destinations.*.description' => 'nullable|string',
+            'destinations.*.label_en'    => 'nullable|string|max:255',
+            'destinations.*.description_en' => 'nullable|string|max:255',
             'destinations.*.sort_order'  => 'nullable|integer',
 
             'qrcodes'                 => 'array',
             'qrcodes.*.db_id'         => 'nullable|integer',
             'qrcodes.*.floor_level'   => 'required|integer',
             'qrcodes.*.label'         => 'required|string|max:255',
+            'qrcodes.*.label_en'      => 'nullable|string|max:255',
             'qrcodes.*.pos_x'         => 'required|numeric',
             'qrcodes.*.pos_y'         => 'required|numeric',
         ];
+    }
+
+    /** Texte anglais facultatif : vide → null (le visiteur voit alors le français). */
+    private static function clean($v): ?string
+    {
+        $v = is_string($v) ? trim($v) : '';
+        return $v === '' ? null : mb_substr($v, 0, 255);
+    }
+
+    /**
+     * POST /plan-editor/translate — bouton « Traduire en anglais (IA) » de l'éditeur.
+     * Body : { items: [{key, text}], context?: "Site — Bâtiment" }
+     * Réponse : { translations: { key: "English text" } }
+     * Rien n'est enregistré ici : l'éditeur remplit ses champs, l'admin relit puis enregistre.
+     */
+    public function translate(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'items'        => 'required|array|min:1|max:600',
+            'items.*.key'  => 'required|string|max:20',
+            'items.*.text' => 'required|string|max:255',
+            'context'      => 'nullable|string|max:255',
+        ]);
+
+        $texts = [];
+        foreach ($data['items'] as $it) {
+            $texts[$it['key']] = $it['text'];
+        }
+
+        try {
+            $out = \App\Services\Ai\Translator::fromConfig()->toEnglish($texts, (string) ($data['context'] ?? ''));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Traduction IA impossible', ['error' => $e->getMessage()]);
+            return response()->json(['message' => "Le service de traduction ne répond pas. Réessayez dans un instant."], 503);
+        }
+
+        return response()->json(['translations' => (object) $out]);
     }
 }

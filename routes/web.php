@@ -155,6 +155,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/plan-editor/{site}',       [PlanEditorController::class, 'update'])->name('plan-editor.update');
 
         Route::post('/plan-editor/import',      [PlanEditorController::class, 'import'])->name('plan-editor.import');
+        // Bouton « Traduire en anglais (IA) » : propose les noms anglais, sans rien enregistrer
+        Route::post('/plan-editor/translate',   [PlanEditorController::class, 'translate'])
+            ->middleware('throttle:10,1')->name('plan-editor.translate');
 
         Route::delete('/plan-editor/{site}',            [PlanEditorController::class, 'destroy'])->name('plan-editor.destroy');
         Route::post('/plan-editor/{site}/duplicate',    [PlanEditorController::class, 'duplicate'])->name('plan-editor.duplicate');

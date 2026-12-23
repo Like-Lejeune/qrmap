@@ -34,6 +34,10 @@
                 <label>Étiquette</label>
                 <input type="text" name="label" value="{{ old('label', $floor->label ?? '') }}" placeholder="Ex: Rez-de-chaussée">
             </div>
+            <div class="form-group">
+                <label>Étiquette en anglais</label>
+                <input type="text" name="label_en" lang="en" value="{{ old('label_en', $floor->label_en ?? '') }}" placeholder="Ex: Ground floor">
+            </div>
         </div>
 
         <div class="form-group">

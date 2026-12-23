@@ -52,6 +52,10 @@
                        value="{{ old('label', $destination->label ?? '') }}"
                        placeholder="Ex: Pharmacie, Urgences, Accueil…" required>
                 @error('label')<span style="color:var(--danger);font-size:12px;">{{ $message }}</span>@enderror
+                <label style="margin-top:10px">Label en anglais <small style="font-size:11px;">(visiteurs anglophones — vide = label français)</small></label>
+                <input type="text" name="label_en" lang="en"
+                       value="{{ old('label_en', $destination->label_en ?? '') }}"
+                       placeholder="Ex: Pharmacy, Emergency, Reception…">
             </div>
             <div class="form-group">
                 <label>Catégorie *</label>
@@ -70,6 +74,9 @@
             <input type="text" name="description"
                    value="{{ old('description', $destination->description ?? '') }}"
                    placeholder="Ex: Ouvert 24h/24, Niveau -1, Bâtiment B…">
+            <input type="text" name="description_en" lang="en" style="margin-top:8px"
+                   value="{{ old('description_en', $destination->description_en ?? '') }}"
+                   placeholder="En anglais (optionnel) — Ex: Open 24/7, Level -1, Building B…">
         </div>
 
         <div class="form-row">

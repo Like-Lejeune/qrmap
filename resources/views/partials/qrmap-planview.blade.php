@@ -253,7 +253,9 @@
                 const c = S({ x: (r.x + r.w / 2) / 100 * BW, y: (r.y + r.h / 2) / 100 * BD });
                 const sw = r.w / 100 * BW * cam.z, sh = r.h / 100 * BD * cam.z;
                 if (!vis(c) || sh < fs + 4) return;
-                let label = r.name.length > 26 ? r.name.slice(0, 24) + '…' : r.name;
+                // Nom affiché dans la langue du visiteur (le nom français reste la référence du moteur)
+                const nm = (global.QRI18N && global.QRI18N.lang === 'en' && r.name_en) ? r.name_en : r.name;
+                let label = nm.length > 26 ? nm.slice(0, 24) + '…' : nm;
                 const tw = label.length * fs * .62;
                 if (tw > sw + 8) { if (sw < 40) return; label = label.slice(0, Math.max(3, Math.floor((sw - 6) / (fs * .62)) - 1)) + '…'; }
                 let ty = c.y;
@@ -296,7 +298,7 @@
                     if (vis(s)) {
                         h += `<circle class="qpv-me qpv-pulse" cx="${s.x}" cy="${s.y}" r="10"/><circle class="qpv-me" cx="${s.x}" cy="${s.y}" r="8" stroke="#fff" stroke-width="3"/>`;
                         const px = clamp(s.x, 66, W - 66), py = s.y + 28 > H - insB - 20 ? s.y - 28 : s.y + 28;
-                        h += `<g transform="translate(${px} ${py})"><rect class="qpv-me" x="-58" y="-13" width="116" height="26" rx="13"/><text class="qpv-me-t" y="4.5" text-anchor="middle">Vous êtes ici</text></g>`;
+                        h += `<g transform="translate(${px} ${py})"><rect class="qpv-me" x="-58" y="-13" width="116" height="26" rx="13"/><text class="qpv-me-t" y="4.5" text-anchor="middle">${global.QRI18N ? global.QRI18N.t('here_marker') : 'Vous êtes ici'}</text></g>`;
                     }
                 }
                 // arrivée : épingle + nom (dernier segment)

@@ -30,13 +30,15 @@ class AiGuideController extends Controller
             'messages'           => 'required|array|min:1|max:12',
             'messages.*.role'    => 'required|in:user,assistant',
             'messages.*.content' => 'required|string|max:600',
+            'lang'               => 'nullable|in:fr,en',
         ]);
+        $en = ($data['lang'] ?? 'fr') === 'en';
 
         $qr = QrCode::with('floor.building')->where('uuid', $uuid)->firstOrFail();
         $floor = $qr->floor;
         $building = $floor?->building;
         if (!$building) {
-            return response()->json(['reply' => "Ce QR code n'est rattaché à aucun bâtiment.", 'route' => null]);
+            return response()->json(['reply' => $en ? 'This QR code is not linked to any building.' : "Ce QR code n'est rattaché à aucun bâtiment.", 'route' => null]);
         }
 
         $floors = $building->floors()->with(['destinations' => fn ($q) => $q->active()])->orderBy('level')->get();
@@ -49,7 +51,9 @@ class AiGuideController extends Controller
             'site'         => $building->site?->name ?? $building->name,
             'building'     => $building->name,
             'here'         => $qr->location_label ?? 'entrée',
+            'here_en'      => $qr->location_label_en ?: null,
             'floor'        => $floor->label ?? ('Niveau ' . $floor->level),
+            'lang'         => $en ? 'en' : 'fr',
             'destinations' => [],
         ];
         foreach ($floors as $f) {
@@ -57,7 +61,9 @@ class AiGuideController extends Controller
                 $context['destinations'][] = [
                     'id'          => $d->id,
                     'label'       => $d->label,
+                    'label_en'    => $d->label_en ?: null,
                     'floor'       => $f->label ?? ('Niveau ' . $f->level),
+                    'floor_en'    => $f->label_en ?: null,
                     'category'    => $d->category,
                     'description' => $d->description,
                 ];
@@ -79,7 +85,9 @@ class AiGuideController extends Controller
         } catch (Throwable $e) {
             Log::warning('Guide IA indisponible', ['qr' => $uuid, 'error' => $e->getMessage()]);
             return response()->json([
-                'reply' => "Le guide vocal est momentanément indisponible. Choisissez votre destination dans la liste, l'itinéraire s'affichera.",
+                'reply' => $en
+                    ? 'The guide is temporarily unavailable. Choose your destination from the list and the route will appear.'
+                    : "Le guide vocal est momentanément indisponible. Choisissez votre destination dans la liste, l'itinéraire s'affichera.",
                 'route' => null,
                 'error' => true,
             ], 503);

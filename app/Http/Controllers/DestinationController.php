@@ -35,8 +35,10 @@ class DestinationController extends Controller
         $data = $request->validate([
             'room_id'     => 'required|string|max:30',
             'label'       => 'required|string|max:255',
+            'label_en'    => 'nullable|string|max:255',
             'category'    => 'required|in:medical,admin,service,exit,other',
             'description' => 'nullable|string|max:255',
+            'description_en' => 'nullable|string|max:255',
             'sort_order'  => 'nullable|integer|min:0',
             'is_active'   => 'nullable|boolean',
         ]);
@@ -68,8 +70,10 @@ class DestinationController extends Controller
         $data = $request->validate([
             'room_id'     => 'required|string|max:30',
             'label'       => 'required|string|max:255',
+            'label_en'    => 'nullable|string|max:255',
             'category'    => 'required|in:medical,admin,service,exit,other',
             'description' => 'nullable|string|max:255',
+            'description_en' => 'nullable|string|max:255',
             'sort_order'  => 'nullable|integer|min:0',
             'is_active'   => 'nullable|boolean',
         ]);

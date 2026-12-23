@@ -31,28 +31,28 @@
     .ai-in svg{width:19px;height:19px}
 </style>
 
-<button class="ai-fab" id="aiFab" onclick="aiOpen()" aria-label="Demander au guide">
+<button class="ai-fab" id="aiFab" onclick="aiOpen()" aria-label="Demander au guide" data-i18n-aria="ai_fab">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
-    Demander au guide
+    <span data-i18n="ai_fab">Demander au guide</span>
 </button>
 
-<div class="ai-sheet" id="aiSheet" role="dialog" aria-label="Guide QRMap">
+<div class="ai-sheet" id="aiSheet" role="dialog" aria-label="Guide QRMap" data-i18n-aria="ai_title">
     <div class="ai-hd">
-        <b>Guide QRMap<small>Posez votre question, à l'écrit ou à la voix</small></b>
-        <button class="ai-x" onclick="aiClose()" aria-label="Fermer">✕</button>
+        <b><span data-i18n="ai_title">Guide QRMap</span><small data-i18n="ai_sub">Posez votre question, à l'écrit ou à la voix</small></b>
+        <button class="ai-x" onclick="aiClose()" aria-label="Fermer" data-i18n-aria="ai_close">✕</button>
     </div>
     <div class="ai-log" id="aiLog"></div>
     <div class="ai-sugg" id="aiSugg">
-        <button onclick="aiAsk(this.textContent)">Où sont les toilettes ?</button>
-        <button onclick="aiAsk(this.textContent)">Je cherche l'accueil</button>
-        <button onclick="aiAsk(this.textContent)">Où est la sortie ?</button>
+        <button onclick="aiAsk(this.textContent)" data-i18n="ai_s1">Où sont les toilettes ?</button>
+        <button onclick="aiAsk(this.textContent)" data-i18n="ai_s2">Je cherche l'accueil</button>
+        <button onclick="aiAsk(this.textContent)" data-i18n="ai_s3">Où est la sortie ?</button>
     </div>
     <form class="ai-in" onsubmit="event.preventDefault();aiAsk(document.getElementById('aiInput').value)">
-        <input id="aiInput" placeholder="Ex. : je dois aller en cardiologie" autocomplete="off" maxlength="500">
-        <button type="button" id="aiMic" onclick="aiListen()" aria-label="Parler">
+        <input id="aiInput" placeholder="Ex. : je dois aller en cardiologie" data-i18n-ph="ai_ph" autocomplete="off" maxlength="500">
+        <button type="button" id="aiMic" onclick="aiListen()" aria-label="Parler" data-i18n-aria="ai_speak">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
         </button>
-        <button type="submit" class="send" aria-label="Envoyer">
+        <button type="submit" class="send" aria-label="Envoyer" data-i18n-aria="ai_send">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
         </button>
     </form>
@@ -63,6 +63,10 @@
     const log=document.getElementById('aiLog');
     let history=[], busy=false, rec=null;
     const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    // Textes dans la langue du visiteur (partials/scan-i18n), français si la page ne l'inclut pas
+    const tr = (k, fr) => (window.QRI18N ? window.QRI18N.t(k) : fr);
+    const lang = () => (window.QRI18N ? window.QRI18N.lang : 'fr');
+    if (window.QRI18N) window.QRI18N.apply(document.getElementById('aiSheet').parentNode);
     if(!Rec){ document.getElementById('aiMic').style.display='none'; }
 
     function bubble(cls,text){
@@ -73,7 +77,7 @@
 
     window.aiOpen=function(){
         document.body.classList.add('ai-open');
-        if(!log.children.length) bubble('a',"Bonjour ! Dites-moi où vous voulez aller, ou ce dont vous avez besoin. Je vous guide depuis votre position.");
+        if(!log.children.length) bubble('a',tr('ai_hello',"Bonjour ! Dites-moi où vous voulez aller, ou ce dont vous avez besoin. Je vous guide depuis votre position."));
         setTimeout(()=>document.getElementById('aiInput').focus(),250);
     };
     window.aiClose=function(){ document.body.classList.remove('ai-open'); };
@@ -91,26 +95,26 @@
             const res=await fetch(`/api/v1/scan/${QR_UUID}/guide`,{
                 method:'POST',
                 headers:{'Content-Type':'application/json','Accept':'application/json'},
-                body:JSON.stringify({messages:history}),
+                body:JSON.stringify({messages:history,lang:lang()}),
             });
             const data=await res.json().catch(()=>({}));
             wait.remove();
             // Le modèle écrit parfois du Markdown (**gras**, # titres) : on l'enlève pour l'affichage et la voix
-            const reply=String(data.reply||"Désolé, je n'ai pas compris. Pouvez-vous reformuler ?")
+            const reply=String(data.reply||tr('ai_not_understood',"Désolé, je n'ai pas compris. Pouvez-vous reformuler ?"))
                 .replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#{1,6}\s*/gm,'');
             bubble('a',reply);
             history.push({role:'assistant',content:reply});
             if(typeof voiceOn!=='undefined' && voiceOn && typeof speak==='function') speak(reply);
             if(data.route && data.route.destination_id && typeof startNavigation==='function'){
                 const b=document.createElement('button');
-                b.className='ai-go'; b.textContent='Suivre sur le plan →';
+                b.className='ai-go'; b.textContent=tr('ai_follow','Suivre sur le plan →');
                 b.onclick=()=>{ aiClose(); startNavigation(data.route.destination_id, data.route.label); };
                 log.appendChild(b); log.scrollTop=log.scrollHeight;
             }
             try{ if(typeof trackEvent==='function') trackEvent('ai_guide_question'); }catch(e){}
         }catch(e){
             wait.remove();
-            bubble('a',"Connexion impossible. Vous pouvez choisir votre destination dans la liste.");
+            bubble('a',tr('ai_offline',"Connexion impossible. Vous pouvez choisir votre destination dans la liste."));
         }finally{ busy=false; }
     };
 
@@ -118,7 +122,7 @@
         if(!Rec) return;
         const mic=document.getElementById('aiMic');
         if(rec){ rec.stop(); return; }
-        rec=new Rec(); rec.lang=document.documentElement.lang==='en'?'en-US':'fr-FR'; rec.interimResults=false;
+        rec=new Rec(); rec.lang=lang()==='en'?'en-US':'fr-FR'; rec.interimResults=false;
         mic.classList.add('rec');
         rec.onresult=e=>aiAsk(e.results[0][0].transcript);
         rec.onend=()=>{ mic.classList.remove('rec'); rec=null; };
