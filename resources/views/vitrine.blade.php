@@ -314,7 +314,7 @@
         </div>
         <label for="simSign" style="display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 16px; background: #0b0d12; border: 1px solid #343b49; cursor: pointer">
           <input id="simSign" type="checkbox" checked data-k="sign" style="width: 22px; height: 22px; margin: 0; accent-color: #4fffb0; flex: none">
-          <span style="font-size: 15px; line-height: 1.5; color: #b4bcc9"><strong style="display: block; color: #eef1f5">Inclure la signalétique physique QRMap</strong>Supports de QR codes, plan d'accueil imprimé et fléchage essentiel, posés par notre équipe. <a href="/signaletique" style="color: #4fffb0; font-weight: 600">Découvrir le service →</a></span>
+          <span style="font-size: 15px; line-height: 1.5; color: #b4bcc9"><strong style="display: block; color: #eef1f5">Inclure la signalétique physique</strong>Supports de QR codes, plan d'accueil imprimé et fléchage essentiel, posés par notre équipe. <a href="/signaletique" style="color: #4fffb0; font-weight: 600">Découvrir le service →</a></span>
         </label>
       </div>
 

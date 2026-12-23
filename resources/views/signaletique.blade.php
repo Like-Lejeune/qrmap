@@ -1,9 +1,9 @@
 {{-- resources/views/signaletique.blade.php — service de signalétique physique QRMap --}}
 @extends('layouts.site')
 
-@section('title', 'Signalétique physique — QRMap')
-@section('og_title', 'Signalétique physique QRMap — du panneau à la bonne porte')
-@section('description', "QRMap conçoit, fabrique et pose la signalétique qui accompagne la navigation : supports de QR codes, plan d'accueil, fléchage essentiel et plaques de portes.")
+@section('title', 'Signalétique de bâtiment — QRMap')
+@section('og_title', 'Signalétique de bâtiment par QRMap — seule ou avec la navigation QRMap')
+@section('description', "QRMap conçoit, fabrique et pose votre signalétique : totems, plans d'accueil, fléchage, plaques de portes. Seule, ou couplée à la navigation QRMap.")
 
 @section('content')
 
@@ -12,17 +12,17 @@
   <div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(#ffffff07 1px, transparent 1px), linear-gradient(90deg, #ffffff07 1px, transparent 1px); background-size: 56px 56px"></div>
   <div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 90px 32px 100px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
     <div style="flex: 999 1 520px; min-width: 0">
-      <p style="margin: 0 0 26px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border: 1px solid #2a3a33; border-radius: 999px; font-size: 14px; font-weight: 600; color: #4fffb0; background: rgba(79,255,176,.06)"><span style="width: 7px; height: 7px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Signalétique physique QRMap</p>
-      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(40px, 4.6vw, 64px); line-height: 1.04; letter-spacing: -0.03em">Le panneau vous met sur la voie.<br><span style="color: #4fffb0">QRMap vous mène à la porte.</span></h1>
-      <p style="margin: 26px 0 0; max-width: 580px; font-size: 20px; line-height: 1.55; color: #b4bcc9">Nous concevons, fabriquons et posons la signalétique qui accompagne la navigation QRMap : supports de QR codes, plan d'accueil, fléchage essentiel et plaques de portes. Les murs et l'écran disent enfin la même chose.</p>
+      <p style="margin: 0 0 26px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border: 1px solid #2a3a33; border-radius: 999px; font-size: 14px; font-weight: 600; color: #4fffb0; background: rgba(79,255,176,.06)"><span style="width: 7px; height: 7px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Signalétique de bâtiment · avec ou sans QRMap</p>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(40px, 4.6vw, 64px); line-height: 1.04; letter-spacing: -0.03em">Une signalétique claire,<br><span style="color: #4fffb0">du hall à chaque porte.</span></h1>
+      <p style="margin: 26px 0 0; max-width: 580px; font-size: 20px; line-height: 1.55; color: #b4bcc9">Nous concevons, fabriquons et posons votre signalétique : totems d'accueil, plans, fléchage, plaques de portes et de services. Commandez-la seule, ou couplez-la à QRMap pour guider vos visiteurs jusqu'à la bonne porte depuis leur téléphone.</p>
       <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 38px">
         <a href="mailto:contact@qrmap.app?subject=Signal%C3%A9tique%20QRMap%20%E2%80%94%20demande%20de%20visite" style="padding: 18px 28px; border-radius: 999px; background: #4fffb0; color: #0b0d12; font-weight: 700; font-size: 17px; box-shadow: 0 12px 40px rgba(79,255,176,.25)">Demander une visite du bâtiment</a>
-        <a href="/#simulateur" style="padding: 18px 26px; border-radius: 999px; border: 1px solid #343b49; color: #eef1f5; font-weight: 600; font-size: 17px">Estimer mon projet</a>
+        <a href="https://wa.me/237695249549?text=Bonjour%20QRMap%2C%20je%20souhaite%20un%20devis%20de%20signal%C3%A9tique%20pour%20mon%20b%C3%A2timent." style="padding: 18px 26px; border-radius: 999px; border: 1px solid #343b49; color: #eef1f5; font-weight: 600; font-size: 17px">Devis sur WhatsApp</a>
       </div>
     </div>
 
     <!-- Illustration : totem, plaque de porte, fléchage -->
-    <div class="sig-illu" aria-hidden="true" style="flex: 0 0 440px; max-width: none; height: 540px; position: relative; margin: 0 auto">
+    <div aria-hidden="true" style="flex: 0 0 440px; max-width: 100%; height: 540px; position: relative; margin: 0 auto">
       <div style="position: absolute; left: 30px; bottom: 14px; width: 210px; height: 500px; border-radius: 22px 22px 6px 6px; background: linear-gradient(180deg, #151b26, #10141b); border: 1px solid #2b3140; box-shadow: 0 40px 90px rgba(0,0,0,.55); padding: 26px 22px; display: flex; flex-direction: column; align-items: center; gap: 18px">
         <p style="margin: 0; display: flex; align-items: center; gap: 8px; font-family: Syne, sans-serif; font-weight: 800; font-size: 22px; color: #4fffb0"><span style="width: 10px; height: 10px; background: #4fffb0; transform: rotate(45deg); display: block"></span>QRMap</p>
         <p style="margin: 0; text-align: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 21px; line-height: 1.15">Trouvez votre<br>chemin</p>
@@ -50,25 +50,26 @@
   </div>
 </section>
 
-<!-- POURQUOI LES DEUX -->
+<!-- DEUX FAÇONS -->
 <section style="background: #f4f6f3; color: #10141b">
   <div style="max-width: 1240px; margin: 0 auto; padding: 110px 32px">
-    <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #0f7a3a"><span style="width: 8px; height: 8px; background: #0f7a3a; transform: rotate(45deg); display: block"></span>Pourquoi les deux</p>
-    <h2 style="margin: 0; max-width: 860px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.025em">Un panneau ne se met pas à jour.<br>Une application ne se voit pas de loin.</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; margin-top: 52px">
-      <div style="padding: 32px; border-radius: 24px; background: #ffffff; border: 1px solid #e1e6df">
-        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Le physique attire</p>
-        <p style="margin: 12px 0 0; font-size: 17px; line-height: 1.55; color: #4a5260">Un support bien placé est vu par tous, même par ceux qui n'auraient jamais pensé à sortir leur téléphone. C'est lui qui déclenche le scan.</p>
+    <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #0f7a3a"><span style="width: 8px; height: 8px; background: #0f7a3a; transform: rotate(45deg); display: block"></span>Deux façons de travailler avec nous</p>
+    <h2 style="margin: 0; max-width: 860px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.025em">Seule ou avec QRMap :<br>c'est vous qui choisissez.</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 20px; margin-top: 52px">
+      <div style="padding: 36px; border-radius: 26px; background: #ffffff; border: 1px solid #e1e6df">
+        <p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4a5260">Option 1</p>
+        <p style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">Signalétique classique</p>
+        <p style="margin: 14px 0 0; font-size: 17px; line-height: 1.6; color: #4a5260">Totems, plans, fléchage et plaques de portes, conçus pour votre bâtiment et posés par notre équipe. Une signalétique complète, sans application ni QR code.</p>
+        <p style="margin: 18px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260"><strong style="color: #10141b">Idéal si</strong> vous rénovez votre signalétique ou ouvrez un nouveau bâtiment.</p>
       </div>
-      <div style="padding: 32px; border-radius: 24px; background: #ffffff; border: 1px solid #e1e6df">
-        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Le numérique guide</p>
-        <p style="margin: 12px 0 0; font-size: 17px; line-height: 1.55; color: #4a5260">L'itinéraire détaillé, les changements d'étage et le guide IA sont sur le téléphone. Inutile de multiplier les flèches dans les couloirs.</p>
-      </div>
-      <div style="padding: 32px; border-radius: 24px; background: #ffffff; border: 1px solid #e1e6df">
-        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Les deux disent la même chose</p>
-        <p style="margin: 12px 0 0; font-size: 17px; line-height: 1.55; color: #4a5260">Mêmes noms, même numérotation, même plan : le visiteur n'a jamais à choisir entre ce que dit le mur et ce que dit l'écran.</p>
+      <div style="padding: 36px; border-radius: 26px; background: #10141b; color: #eef1f5; border: 1px solid #2f5a45">
+        <p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0">Option 2</p>
+        <p style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">Signalétique + navigation QRMap</p>
+        <p style="margin: 14px 0 0; font-size: 17px; line-height: 1.6; color: #b4bcc9">La même signalétique, avec un QR code sur les supports clés : le visiteur scanne et suit l'itinéraire pas à pas sur son téléphone. Mêmes noms et même numérotation sur les murs et dans l'application.</p>
+        <p style="margin: 18px 0 0; font-size: 16px; line-height: 1.6; color: #b4bcc9"><strong style="color: #eef1f5">Idéal si</strong> votre bâtiment est grand, sur plusieurs étages, ou change souvent.</p>
       </div>
     </div>
+    <p style="margin: 26px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">Vous commencez par la signalétique seule ? Nos supports sont prévus pour recevoir un QR code : QRMap pourra s'ajouter plus tard sans tout refaire.</p>
   </div>
 </section>
 
@@ -76,31 +77,31 @@
 <section style="background: #0b0d12">
   <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px">
     <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Ce que nous fournissons</p>
-    <h2 style="margin: 0; max-width: 820px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.025em">Tout ce qu'il faut sur les murs,<br><span style="color: #4fffb0">et rien de plus.</span></h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px; margin-top: 56px">
+    <h2 style="margin: 0; max-width: 820px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.025em">Tout ce qu'il faut<br><span style="color: #4fffb0">sur vos murs.</span></h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 56px">
       <article style="padding: 30px; border-radius: 26px; background: #121722; border: 1px solid #252c3a; display: flex; flex-direction: column; gap: 14px">
-        <span style="width: 48px; height: 48px; border-radius: 14px; background: rgba(79,255,176,.12); display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h3v3H8zM13 7h3v3h-3zM8 14h3v3H8zM14 14h2v2h-2z"/></svg></span>
-        <h3 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Supports de QR codes</h3>
-        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Le point de départ de chaque trajet : visibles, à hauteur de regard, là où vos visiteurs se posent la question.</p>
-        <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Plaques murales, chevalets d'accueil ou totems</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Message clair : « Scannez pour trouver votre chemin »</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Un code unique par emplacement, relié à sa position sur le plan</span></li></ul>
+        <span style="width: 48px; height: 48px; border-radius: 14px; background: rgba(79,255,176,.12); display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="17" rx="2"/><path d="M10 22h4M12 19v3M10 7h4M10 11h4"/></svg></span>
+        <h3 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Totems et panneaux d'accueil</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Le premier repère du visiteur : le nom des services, les grandes directions, à l'entrée et dans les halls.</p>
+        <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Totems, panneaux muraux, kakémonos</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Lisibles de loin, aux couleurs de l'établissement</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Avec QRMap : un QR code pour continuer sur le téléphone</span></li></ul>
       </article>
       <article style="padding: 30px; border-radius: 26px; background: #121722; border: 1px solid #252c3a; display: flex; flex-direction: column; gap: 14px">
         <span style="width: 48px; height: 48px; border-radius: 14px; background: rgba(79,255,176,.12); display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></span>
         <h3 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Plan d'accueil « Vous êtes ici »</h3>
-        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Un grand plan imprimé à l'entrée, généré à partir de votre carte QRMap : il est identique à ce que le visiteur voit sur son téléphone.</p>
-        <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Étages, services et points de repère</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Position « Vous êtes ici » exacte</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>QR code intégré pour continuer sur le téléphone</span></li></ul>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Un grand plan à l'entrée et sur les paliers pour comprendre le bâtiment d'un coup d'œil.</p>
+        <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Étages, services et points de repère</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Position « Vous êtes ici » exacte</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Avec QRMap : identique à la carte du téléphone</span></li></ul>
       </article>
       <article style="padding: 30px; border-radius: 26px; background: #121722; border: 1px solid #252c3a; display: flex; flex-direction: column; gap: 14px">
         <span style="width: 48px; height: 48px; border-radius: 14px; background: rgba(79,255,176,.12); display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/><path d="M5 5v14"/></svg></span>
-        <h3 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Fléchage essentiel</h3>
-        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Quelques panneaux bien placés aux carrefours importants plutôt qu'une forêt de flèches : le détail du trajet est sur le téléphone.</p>
-        <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Ascenseurs, escaliers, sorties, grands services</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Mêmes noms que dans l'application</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Placés aux décisions clés du parcours</span></li></ul>
+        <h3 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Fléchage directionnel</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Des panneaux lisibles aux carrefours, dans les couloirs et sur les paliers, pour que personne n'hésite.</p>
+        <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Ascenseurs, escaliers, sorties, services</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Placés aux décisions clés du parcours</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Avec QRMap : moins de panneaux, le détail est sur le téléphone</span></li></ul>
       </article>
       <article style="padding: 30px; border-radius: 26px; background: #121722; border: 1px solid #252c3a; display: flex; flex-direction: column; gap: 14px">
         <span style="width: 48px; height: 48px; border-radius: 14px; background: rgba(79,255,176,.12); display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><path d="M9 9h6M9 13h6"/></svg></span>
         <h3 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Plaques de portes et de services</h3>
         <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Le dernier mètre : le visiteur arrive devant la porte que QRMap lui indique, et la plaque confirme qu'il est au bon endroit.</p>
-        <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Numérotation cohérente avec la carte</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Nom du service et, si besoin, horaires</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Remplacement d'une plaque seule lors d'un changement</span></li></ul>
+        <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Numérotation claire et cohérente</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Nom du service et, si besoin, horaires</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #b4bcc9"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Remplacement d'une plaque seule lors d'un changement</span></li></ul>
       </article>
     </div>
     <p style="margin: 30px 0 0; font-size: 16px; line-height: 1.6; color: #9aa3b2">Tout est réalisé à vos couleurs, avec votre logo, en français et en anglais si vous accueillez un public international.</p>
@@ -112,7 +113,7 @@
   <div style="max-width: 1240px; margin: 0 auto; padding: 110px 32px">
     <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #0f7a3a"><span style="width: 8px; height: 8px; background: #0f7a3a; transform: rotate(45deg); display: block"></span>Comment ça se passe</p>
     <h2 style="margin: 0; max-width: 760px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.025em">De la visite à la pose,<br>une seule équipe.</h2>
-    <ol style="list-style: none; margin: 52px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px">
+    <ol style="list-style: none; margin: 52px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px">
         <li style="padding: 28px; border-radius: 24px; background: #10141b; color: #eef1f5">
           <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; color: #4fffb0">01</p>
           <p style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Visite du bâtiment</p>
@@ -121,7 +122,7 @@
         <li style="padding: 28px; border-radius: 24px; background: #10141b; color: #eef1f5">
           <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; color: #4fffb0">02</p>
           <p style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Plan de signalétique</p>
-          <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #b4bcc9">Chaque support est placé sur la carte QRMap. Vous validez les emplacements et les maquettes avant fabrication.</p>
+          <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #b4bcc9">Nous définissons l’emplacement, le contenu et le format de chaque panneau. Vous validez les maquettes avant fabrication.</p>
         </li>
         <li style="padding: 28px; border-radius: 24px; background: #10141b; color: #eef1f5">
           <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; color: #4fffb0">03</p>
@@ -130,8 +131,8 @@
         </li>
         <li style="padding: 28px; border-radius: 24px; background: #10141b; color: #eef1f5">
           <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; color: #4fffb0">04</p>
-          <p style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Pose et test</p>
-          <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #b4bcc9">Nous posons tout et scannons chaque QR code sur place pour vérifier qu'il ouvre le bon point de départ.</p>
+          <p style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Pose et vérification</p>
+          <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #b4bcc9">Nous posons tout et contrôlons chaque panneau sur place, et chaque QR code si vous avez choisi QRMap.</p>
         </li>
     </ol>
   </div>
@@ -140,29 +141,30 @@
 <!-- NIVEAUX D'ACCOMPAGNEMENT -->
 <section style="background: #0d1016; border-top: 1px solid #1c212c">
   <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px">
-    <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Deux niveaux d'accompagnement</p>
-    <h2 style="margin: 0; max-width: 760px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.025em">Choisissez ce que nous posons pour vous.</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 22px; margin-top: 52px">
+    <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Nos offres</p>
+    <h2 style="margin: 0; max-width: 760px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.025em">Une offre adaptée à votre bâtiment.</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; margin-top: 52px">
       <div style="padding: 36px; border-radius: 28px; background: #121722; border: 1px solid #252c3a; display: flex; flex-direction: column; gap: 18px">
-        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px">Essentiel</p>
-        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Pour démarrer : de quoi déclencher le scan partout où vos visiteurs en ont besoin.</p>
+        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px">Signalétique</p>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Une signalétique classique complète, conçue, fabriquée et posée pour votre bâtiment.</p>
         <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 16px">
-          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Supports de QR codes à chaque point de départ</li>
-          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Plan d'accueil « Vous êtes ici » à l'entrée</li>
-          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Pose et test de chaque QR code</li>
+          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Visite et plan de signalétique</li>
+          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Totems, plans d'accueil et fléchage</li>
+          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Plaques de portes et de services</li>
+          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Pose et vérification sur place</li>
         </ul>
         <p style="margin: auto 0 0; padding-top: 18px; border-top: 1px solid #252c3a; font-size: 16px; color: #9aa3b2">Sur devis après visite</p>
       </div>
       <div style="padding: 36px; border-radius: 28px; background: radial-gradient(500px 260px at 100% 0%, rgba(79,255,176,.14), transparent 70%), #121722; border: 1px solid #2f5a45; display: flex; flex-direction: column; gap: 18px">
-        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; color: #4fffb0">Complète</p>
-        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Pour une signalétique entièrement refaite, cohérente du hall d'entrée à chaque porte.</p>
+        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; color: #4fffb0">Signalétique + QRMap</p>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">La signalétique et la navigation intérieure, pensées ensemble.</p>
         <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 16px">
-          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Tout le niveau Essentiel</li>
-          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Fléchage aux carrefours importants</li>
-          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Plaques de portes et de services, numérotées comme la carte</li>
-          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Remplacement des plaques lors des réaménagements</li>
+          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Toute l'offre Signalétique</li>
+          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>QR codes sur les supports clés</li>
+          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Carte QRMap, guide IA et itinéraires pas à pas</li>
+          <li style="display: flex; gap: 10px"><svg aria-hidden="true" style="flex: none; margin-top: 3px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Mêmes noms et même numérotation partout</li>
         </ul>
-        <p style="margin: auto 0 0; padding-top: 18px; border-top: 1px solid #2f5a45; font-size: 16px; color: #9aa3b2">Sur devis après visite</p>
+        <p style="margin: auto 0 0; padding-top: 18px; border-top: 1px solid #2f5a45; font-size: 16px; color: #9aa3b2">Sur devis après visite · <a href="/#simulateur" style="color: #4fffb0">simuler QRMap</a></p>
       </div>
     </div>
   </div>
@@ -172,14 +174,18 @@
 <section style="background: #f4f6f3; color: #10141b">
   <div style="max-width: 1240px; margin: 0 auto; padding: 110px 32px">
     <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.1">Questions fréquentes</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 56px; margin-top: 36px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 0 56px; margin-top: 36px">
       <div style="padding: 26px 0; border-top: 1px solid #d6ddd3">
-        <p style="margin: 0; font-size: 19px; font-weight: 700">Peut-on utiliser QRMap sans la signalétique physique ?</p>
-        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">Oui. Vous pouvez imprimer vous-même les QR codes que nous vous fournissons. Le service de signalétique s'adresse à ceux qui veulent une installation complète, durable et cohérente, sans s'en occuper.</p>
+        <p style="margin: 0; font-size: 19px; font-weight: 700">Faut-il prendre QRMap pour commander la signalétique ?</p>
+        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">Non. La signalétique se commande seule. Si vous souhaitez ajouter la navigation QRMap plus tard, nos supports sont prévus pour recevoir un QR code.</p>
+      </div>
+      <div style="padding: 26px 0; border-top: 1px solid #d6ddd3">
+        <p style="margin: 0; font-size: 19px; font-weight: 700">Et à l’inverse, QRMap sans votre signalétique ?</p>
+        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">C'est possible aussi : vous pouvez imprimer vous-même les QR codes que nous vous fournissons et les poser sur votre signalétique existante.</p>
       </div>
       <div style="padding: 26px 0; border-top: 1px solid #d6ddd3">
         <p style="margin: 0; font-size: 19px; font-weight: 700">Que se passe-t-il quand un service déménage ?</p>
-        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">La carte QRMap est mise à jour à distance et les QR codes déjà posés restent valables. Seule la plaque de la porte concernée est à changer.</p>
+        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">Nous remplaçons uniquement les plaques et panneaux concernés. Avec QRMap, la carte est en plus mise à jour à distance et les QR codes déjà posés restent valables.</p>
       </div>
       <div style="padding: 26px 0; border-top: 1px solid #d6ddd3">
         <p style="margin: 0; font-size: 19px; font-weight: 700">Travaillez-vous avec notre imprimeur ou notre charte graphique ?</p>
