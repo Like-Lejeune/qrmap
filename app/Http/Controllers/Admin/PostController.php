@@ -91,6 +91,7 @@ class PostController extends Controller
     {
         $data = $request->validate([
             'title'            => 'required|string|max:200',
+            'locale'           => 'required|in:fr,en',
             'slug'             => 'nullable|string|max:200|regex:/^[a-z0-9-]*$/',
             'excerpt'          => 'nullable|string|max:400',
             'body'             => 'nullable|string',
@@ -105,11 +106,12 @@ class PostController extends Controller
         ]);
 
         $post->title            = $data['title'];
+        $post->locale           = $data['locale'];
         $post->slug             = Post::uniqueSlug($data['slug'] ?: $data['title'], $post->id);
         $post->excerpt          = $data['excerpt'] ?? null;
         $post->body             = $data['body'] ?? '';
         $post->cover            = $data['cover'] ?? null;
-        $post->author           = $data['author'] ?: 'Équipe QRMap';
+        $post->author           = $data['author'] ?: ($data['locale'] === 'en' ? 'QRMap team' : 'Équipe QRMap');
         $post->meta_description = $data['meta_description'] ?? null;
 
         if ($data['action'] === 'publish') {

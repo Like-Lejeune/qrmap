@@ -16,33 +16,50 @@ use App\Http\Controllers\StatsController;
 use App\Http\Controllers\PlanEditorController;
 use App\Http\Controllers\NavigationPathController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DemoController;
+use App\Http\Middleware\SiteLocale;
 use App\Http\Controllers\PlanVisionController;
  
 
 // ── PUBLIC ───────────────────────────────
-// Page d'accueil = vitrine (accessible à tous)
-Route::get('/', fn() => view('vitrine'))->name('home');
+// ── SITE VITRINE (français à la racine, anglais sous /en) ─────────
+
+Route::middleware(SiteLocale::class . ':fr')->group(function () {
+    // Page d'accueil = vitrine (accessible à tous)
+    Route::view('/', 'vitrine')->name('home');
+    // Démo publique : la vraie page de scan avec un plan de démonstration (sans base de données)
+    Route::get('/demo', [DemoController::class, 'index'])->name('demo');
+    Route::view('/signaletique', 'signaletique')->name('signaletique');
+    Route::view('/mentions-legales', 'mentions-legales')->name('legal');
+    Route::view('/confidentialite', 'confidentialite')->name('privacy');
+    Route::get('/blog', [BlogController::class, 'index'])->name('blog');
+    Route::get('/blog/rss.xml', [BlogController::class, 'rss'])->name('blog.rss');
+    Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
+    Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+    Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+});
+
+Route::prefix('en')->name('en.')->middleware(SiteLocale::class . ':en')->group(function () {
+    Route::view('/', 'en.vitrine')->name('home');
+    Route::get('/demo', [DemoController::class, 'index'])->name('demo');
+    Route::view('/signage', 'en.signaletique')->name('signaletique');
+    Route::view('/legal-notice', 'en.mentions-legales')->name('legal');
+    Route::view('/privacy', 'en.confidentialite')->name('privacy');
+    Route::get('/blog', [BlogController::class, 'index'])->name('blog');
+    Route::get('/blog/rss.xml', [BlogController::class, 'rss'])->name('blog.rss');
+    Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
+    Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+    Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+});
+
 Route::get('/pitch', function () {
     return response()->file(public_path('pitch.html'));
 })->name('pitch');
-//Route::get('/', fn() => view('launch', ['demoUrl' => route('demo')]));
-// Démo publique : la vraie page de scan avec un plan de démonstration (sans base de données)
-Route::get('/demo', [\App\Http\Controllers\DemoController::class, 'index'])->name('demo');
-Route::get('/demo/{scenario}', [\App\Http\Controllers\DemoController::class, 'scan'])
+Route::get('/demo/{scenario}', [DemoController::class, 'scan'])
     ->where('scenario', '[a-z0-9-]+')->name('demo.scan');
-
-// Pages du site vitrine
-Route::view('/signaletique', 'signaletique')->name('signaletique');
-Route::view('/mentions-legales', 'mentions-legales')->name('legal');
-Route::view('/confidentialite', 'confidentialite')->name('privacy');
-Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog');
-Route::get('/blog/rss.xml', [\App\Http\Controllers\BlogController::class, 'rss'])->name('blog.rss');
-Route::get('/sitemap.xml', [\App\Http\Controllers\BlogController::class, 'sitemap'])->name('sitemap');
-Route::get('/blog/{slug}', [\App\Http\Controllers\BlogController::class, 'show'])
-    ->where('slug', '[a-z0-9-]+')->name('blog.show');
-Route::get('/contact', [\App\Http\Controllers\ContactController::class, 'show'])->name('contact');
-Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])
-    ->middleware('throttle:5,1')->name('contact.store');
+Route::get('/sitemap.xml', [BlogController::class, 'sitemap'])->name('sitemap');
 
 Route::post('/plan-editor/vision', [PlanVisionController::class, 'extract'])
     ->middleware('throttle:10,1')

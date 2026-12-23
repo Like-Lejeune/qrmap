@@ -37,7 +37,7 @@ class DemoController extends Controller
             $current = array_key_first($scenarios);
         }
 
-        return view('demo', compact('scenarios', 'current'));
+        return view(\App\Http\Middleware\SiteLocale::isEn() ? 'en.demo' : 'demo', compact('scenarios', 'current'));
     }
 
     public function scan(string $scenario)

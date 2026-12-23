@@ -4,6 +4,6 @@
   <url><loc>{{ url($p) }}</loc></url>
 @endforeach
 @foreach ($posts as $post)
-  <url><loc>{{ route('blog.show', $post->slug) }}</loc><lastmod>{{ $post->updated_at->toAtomString() }}</lastmod></url>
+  <url><loc>{{ $post->url }}</loc><lastmod>{{ $post->updated_at->toAtomString() }}</lastmod></url>
 @endforeach
 </urlset>

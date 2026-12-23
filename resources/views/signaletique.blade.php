@@ -78,7 +78,7 @@
   <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px">
     <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Ce que nous fournissons</p>
     <h2 style="margin: 0; max-width: 820px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.025em">Tout ce qu'il faut<br><span style="color: #4fffb0">sur vos murs.</span></h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 56px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px; margin-top: 56px">
       <article style="padding: 30px; border-radius: 26px; background: #121722; border: 1px solid #252c3a; display: flex; flex-direction: column; gap: 14px">
         <span style="width: 48px; height: 48px; border-radius: 14px; background: rgba(79,255,176,.12); display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="17" rx="2"/><path d="M10 22h4M12 19v3M10 7h4M10 11h4"/></svg></span>
         <h3 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Totems et panneaux d'accueil</h3>
@@ -113,7 +113,7 @@
   <div style="max-width: 1240px; margin: 0 auto; padding: 110px 32px">
     <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #0f7a3a"><span style="width: 8px; height: 8px; background: #0f7a3a; transform: rotate(45deg); display: block"></span>Comment ça se passe</p>
     <h2 style="margin: 0; max-width: 760px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.025em">De la visite à la pose,<br>une seule équipe.</h2>
-    <ol style="list-style: none; margin: 52px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px">
+    <ol style="list-style: none; margin: 52px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px">
         <li style="padding: 28px; border-radius: 24px; background: #10141b; color: #eef1f5">
           <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; color: #4fffb0">01</p>
           <p style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Visite du bâtiment</p>
@@ -143,7 +143,7 @@
   <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px">
     <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Nos offres</p>
     <h2 style="margin: 0; max-width: 760px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.025em">Une offre adaptée à votre bâtiment.</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; margin-top: 52px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 22px; margin-top: 52px">
       <div style="padding: 36px; border-radius: 28px; background: #121722; border: 1px solid #252c3a; display: flex; flex-direction: column; gap: 18px">
         <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px">Signalétique</p>
         <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc9">Une signalétique classique complète, conçue, fabriquée et posée pour votre bâtiment.</p>
@@ -174,7 +174,7 @@
 <section style="background: #f4f6f3; color: #10141b">
   <div style="max-width: 1240px; margin: 0 auto; padding: 110px 32px">
     <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.1">Questions fréquentes</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 0 56px; margin-top: 36px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 56px; margin-top: 36px">
       <div style="padding: 26px 0; border-top: 1px solid #d6ddd3">
         <p style="margin: 0; font-size: 19px; font-weight: 700">Faut-il prendre QRMap pour commander la signalétique ?</p>
         <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">Non. La signalétique se commande seule. Si vous souhaitez ajouter la navigation QRMap plus tard, nos supports sont prévus pour recevoir un QR code.</p>

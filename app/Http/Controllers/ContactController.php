@@ -6,6 +6,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\SiteLocale;
 use App\Models\ContactRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -20,9 +21,11 @@ class ContactController extends Controller
             $subject = 'demo';
         }
 
-        return view('contact', [
-            'subjects'      => ContactRequest::SUBJECTS,
-            'buildingTypes' => ContactRequest::BUILDING_TYPES,
+        $en = SiteLocale::isEn();
+
+        return view($en ? 'en.contact' : 'contact', [
+            'subjects'      => $en ? ContactRequest::SUBJECTS_EN : ContactRequest::SUBJECTS,
+            'buildingTypes' => $en ? ContactRequest::BUILDING_TYPES_EN : ContactRequest::BUILDING_TYPES,
             'subject'       => $subject,
             'prefill'       => mb_substr((string) $request->query('message', ''), 0, 2000),
             'simulation'    => mb_substr((string) $request->query('simulation', ''), 0, 2000),
@@ -31,9 +34,12 @@ class ContactController extends Controller
 
     public function store(Request $request)
     {
+        $en    = SiteLocale::isEn();
+        $route = $en ? 'en.contact' : 'contact';
+
         // Pot de miel anti-robots : champ invisible qui doit rester vide
         if (filled($request->input('website'))) {
-            return redirect()->route('contact')->with('sent', true);
+            return redirect()->route($route)->with('sent', true);
         }
 
         $data = $request->validate([
@@ -46,7 +52,12 @@ class ContactController extends Controller
             'message'       => 'nullable|string|max:5000',
             'simulation'    => 'nullable|string|max:2000',
             'consent'       => 'accepted',
-        ], [
+        ], $en ? [
+            'name.required'    => 'Please enter your name.',
+            'phone.required'   => 'Please enter a phone or WhatsApp number.',
+            'email.email'      => 'This email address is not valid.',
+            'consent.accepted' => 'Please agree that we may use this information to contact you.',
+        ] : [
             'name.required'    => 'Indiquez votre nom.',
             'phone.required'   => 'Indiquez un numéro de téléphone ou WhatsApp.',
             'email.email'      => "L'adresse e-mail n'est pas valide.",
@@ -74,7 +85,7 @@ class ContactController extends Controller
         // Notification par e-mail (ignorée si le mail n'est pas configuré)
         try {
             $to = config('mail.contact_to', 'contact@qrmap.app');
-            $body = "Nouvelle demande QRMap — {$lead->subject_label}\n\n"
+            $body = "Nouvelle demande QRMap — {$lead->subject_label}" . ($en ? ' (site anglais)' : '') . "\n\n"
                 . "Nom : {$lead->name}\nOrganisation : {$lead->organization}\n"
                 . "Téléphone : {$lead->phone}\nE-mail : {$lead->email}\n"
                 . "Bâtiment : {$lead->building_type}\n\n{$lead->message}\n";
@@ -83,6 +94,6 @@ class ContactController extends Controller
             Log::warning('Notification de contact non envoyée', ['id' => $lead->id, 'error' => $e->getMessage()]);
         }
 
-        return redirect()->route('contact')->with('sent', true);
+        return redirect()->route($route)->with('sent', true);
     }
 }

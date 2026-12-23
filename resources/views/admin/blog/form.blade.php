@@ -79,7 +79,7 @@
             <div class="card">
                 <p class="bl-label" style="margin-bottom:10px">Publication</p>
                 <p style="margin:0 0 12px;font-size:14px">État : <strong>{{ $post->exists ? $post->state : 'Nouveau' }}</strong>
-                    @if ($post->exists) · <a href="{{ route('blog.show', $post->slug) }}" target="_blank" style="color:var(--accent)">{{ $post->is_live ? 'Voir' : 'Aperçu' }} ↗</a> @endif</p>
+                    @if ($post->exists) · <a href="{{ $post->url }}" target="_blank" style="color:var(--accent)">{{ $post->is_live ? 'Voir' : 'Aperçu' }} ↗</a> @endif</p>
                 <label class="bl-label" for="published_at">Date de publication</label>
                 <input type="datetime-local" id="published_at" name="published_at"
                        value="{{ old('published_at', optional($post->published_at)->copy()?->setTimezone(config('qrmap.timezone'))->format('Y-m-d\TH:i')) }}">
@@ -103,8 +103,13 @@
 
             <div class="card">
                 <p class="bl-label" style="margin-bottom:10px">Référencement</p>
+                <label class="bl-label" for="locale">Langue de l'article</label>
+                <select id="locale" name="locale" style="margin-bottom:12px">
+                    <option value="fr" @selected(old('locale', $post->locale ?? 'fr') === 'fr')>Français — blog /blog</option>
+                    <option value="en" @selected(old('locale', $post->locale ?? 'fr') === 'en')>Anglais — blog /en/blog</option>
+                </select>
                 <label class="bl-label" for="slug">Adresse de la page</label>
-                <div style="display:flex;align-items:center;gap:6px"><span style="color:var(--muted);font-size:13px;white-space:nowrap">/blog/</span>
+                <div style="display:flex;align-items:center;gap:6px"><span id="slugPrefix" style="color:var(--muted);font-size:13px;white-space:nowrap">{{ ($post->locale ?? 'fr') === 'en' ? '/en/blog/' : '/blog/' }}</span>
                     <input id="slug" name="slug" value="{{ old('slug', $post->slug) }}" placeholder="générée depuis le titre" pattern="[a-z0-9-]*"></div>
                 <label class="bl-label" for="meta_description" style="margin-top:12px">Description pour Google et les partages</label>
                 <textarea id="meta_description" name="meta_description" rows="3" maxlength="300" placeholder="Vide : le résumé est utilisé.">{{ old('meta_description', $post->meta_description) }}</textarea>
@@ -203,5 +208,8 @@
     document.getElementById('postForm').addEventListener('submit', () => dirty = false);
     window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 })();
+// Préfixe d'adresse selon la langue choisie
+(function(){const l=document.getElementById('locale'),p=document.getElementById('slugPrefix');
+ if(l&&p)l.addEventListener('change',()=>{p.textContent=l.value==='en'?'/en/blog/':'/blog/';});})();
 </script>
 @endpush

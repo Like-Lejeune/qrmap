@@ -17,6 +17,27 @@ class ContactRequest extends Model
         'contact'      => 'Autre question',
     ];
 
+    /** Libellés anglais (formulaire /en/contact) — mêmes clés que SUBJECTS. */
+    public const SUBJECTS_EN = [
+        'demo'         => 'Book a demo',
+        'diagnostic'   => 'Assessment of my building',
+        'signaletique' => 'Signage',
+        'partenariat'  => 'Partnership or press',
+        'contact'      => 'Other question',
+    ];
+
+    /** Libellés anglais des types de bâtiment ; la valeur enregistrée reste le libellé français. */
+    public const BUILDING_TYPES_EN = [
+        'Hôpital ou clinique'       => 'Hospital or clinic',
+        'Administration'            => 'Government office',
+        'Banque'                    => 'Bank',
+        'Université ou école'       => 'University or school',
+        'Centre commercial'         => 'Shopping mall',
+        'Hôtel'                     => 'Hotel',
+        'Événement (salon, foire)'  => 'Event (trade show, fair)',
+        'Autre'                     => 'Other',
+    ];
+
     public const BUILDING_TYPES = [
         'Hôpital ou clinique', 'Administration', 'Banque', 'Université ou école',
         'Centre commercial', 'Hôtel', 'Événement (salon, foire)', 'Autre',

@@ -35,7 +35,7 @@
             <tr>
                 <td>
                     <a href="{{ route('admin.blog.edit', $post) }}" style="color:var(--text);font-weight:600;text-decoration:none">{{ $post->title }}</a>
-                    <div style="color:var(--muted);font-size:12px">/blog/{{ $post->slug }}</div>
+                    <div style="color:var(--muted);font-size:12px">{{ $post->locale === 'en' ? 'EN · /en/blog/' : 'FR · /blog/' }}{{ $post->slug }}</div>
                 </td>
                 <td>
                     @php($cls = ['Publié' => 'badge-green', 'Programmé' => 'badge-blue'][$post->state] ?? '')
@@ -48,7 +48,7 @@
                 <td>
                     <div class="btn-actions">
                         <a href="{{ route('admin.blog.edit', $post) }}" class="btn btn-primary btn-sm">Modifier</a>
-                        <a href="{{ route('blog.show', $post->slug) }}" target="_blank" class="btn btn-outline btn-sm">{{ $post->is_live ? 'Voir' : 'Aperçu' }}</a>
+                        <a href="{{ $post->url }}" target="_blank" class="btn btn-outline btn-sm">{{ $post->is_live ? 'Voir' : 'Aperçu' }}</a>
                     </div>
                 </td>
             </tr>
