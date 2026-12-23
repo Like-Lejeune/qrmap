@@ -28,6 +28,7 @@
     const GRID = 100;
     const DOOR_HALF = 1;     // demi-largeur d'ouverture d'une porte (cases)
     const EDGE_TOL = 0.75;   // tolérance (%) d'un point d'arrivée posé sur un mur
+    const DOOR_TOL = 3.0;    // distance (%) pour considérer un point « sur » une porte
 
     const OPEN_KEYWORDS = [
         'couloir', 'hall', 'accueil', 'sortie', 'entrée', 'entree',
@@ -126,7 +127,10 @@
         const destIdx = legacy ? null : destRoomIndex(rooms, to, solidEnd);
         let goals = [[endX, endY]];
         if (destIdx !== null && to.any_door) {
-            goals = doorsOf(rooms[destIdx]).map(d => doorOpening(rooms[destIdx], d).goal);
+            goals = doorsOf(rooms[destIdx])
+                .filter(d => !to.only_door || (Math.abs(d.x - num(to.x)) < 0.05 && Math.abs(d.y - num(to.y)) < 0.05))
+                .map(d => doorOpening(rooms[destIdx], d).goal);
+            if (!goals.length) goals = [[endX, endY]];
         }
 
         // 2. Grille
@@ -372,14 +376,32 @@
             : [{ waypoints: ov.waypoints, end_point: ov.end_point, smooth: ov.smooth }]) : [];
 
         // Priorité du point d'arrivée : porte enregistrée › porte du plan › centre
+        // Pièce avec portes : l'arrivée est TOUJOURS une porte (celle choisie
+        // par l'admin, sinon la plus rapide d'accès) ; sans porte : le centre.
+        function doorNear(room, p) {
+            const pt = validPoint(Array.isArray(p) ? { x: p[0], y: p[1] } : p);
+            if (!pt) return null;
+            let best = null, bd = DOOR_TOL;
+            doorsOf(room).forEach(d => { const dd = Math.hypot(d.x - pt.x, d.y - pt.y); if (dd <= bd) { bd = dd; best = d; } });
+            return best;
+        }
         function arrival(savedSeg) {
             const ep = validPoint(savedSeg && savedSeg.end_point);
+            if (destRoom && hasDoor(destRoom)) {
+                const d = ep && doorNear(destRoom, ep);
+                if (d) return { to: { x: d.x, y: d.y, any_door: true, only_door: true }, solid: true };
+                return { to: targetPoint(destRoom), solid: true };
+            }
             if (ep) return { to: ep, solid: true };
-            if (destRoom && hasDoor(destRoom)) return { to: targetPoint(destRoom), solid: true };
             if (destRoom) return { to: roomCenter(destRoom), solid: false };
             return { to: { x: 50, y: 50 }, solid: false };
         }
-        const figé = s => (s && Array.isArray(s.waypoints) && s.waypoints.length >= 2) ? s.waypoints : null;
+        // Tracé figé par l'admin : ignoré s'il finit ailleurs que sur une porte
+        const figé = s => {
+            if (!(s && Array.isArray(s.waypoints) && s.waypoints.length >= 2)) return null;
+            if (destRoom && hasDoor(destRoom) && !doorNear(destRoom, s.waypoints[s.waypoints.length - 1])) return null;
+            return s.waypoints;
+        };
 
         // ── Même étage ───────────────────────────────────────────────────
         if (String(cf.id) === String(df.id)) {
@@ -405,7 +427,7 @@
         const cD = connD ? roomCenter(connD) : cC;
         const a = arrival(saved[1]);
 
-        const leg1 = figé(saved[0]) || find(cf.rooms, from, cC, false) || [from, cC];
+        const leg1 = ((saved[0] && Array.isArray(saved[0].waypoints) && saved[0].waypoints.length >= 2) ? saved[0].waypoints : null) || find(cf.rooms, from, cC, false) || [from, cC];
         const leg2 = figé(saved[1]) || find(df.rooms, cD, a.to, a.solid) || [cD, a.to];
 
         const diff = df.level - cf.level, n = Math.abs(diff);

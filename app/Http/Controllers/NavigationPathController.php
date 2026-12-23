@@ -81,13 +81,16 @@ class NavigationPathController extends Controller
            $floor = $qr->floor;
             $rooms = $floor->rooms ?? [];
             $from  = ['x' => (float) $qr->pos_x, 'y' => (float) $qr->pos_y];
-            $room  = $this->resolveRoom($floor, $dest);
+            $room  = $dest->getRoom();
 
-            // Point d'arrivée : end_point enregistré (porte) > centre de la pièce
-            [$to, $solidEnd] = $this->resolveEndpoint($astar, $saved[0] ?? null, $room);
+            // Arrivée : porte choisie > porte la plus rapide > centre (sans porte)
+            [$to, $solidEnd] = $astar->arrival($room, $saved[0]['end_point'] ?? null);
 
-            // Waypoints figés à la main ? sinon A* recalculé vers $to
-            $wp = ($saved[0]['waypoints'] ?? null) ?: $astar->find($rooms, $from, $to, $solidEnd);
+            // Tracé figé à la main (s'il finit sur une porte) ? sinon A* vers $to
+            $wp = $astar->savedPathUsable($room, $saved[0]['waypoints'] ?? null)
+                ? $saved[0]['waypoints']
+                : ($astar->find($rooms, $from, $to, $solidEnd) ?: [$from, $to]);
+            $to = $this->lastPoint($wp, $to);
 
             return response()->json([
                 'multi'    => false,
@@ -103,6 +106,7 @@ class NavigationPathController extends Controller
                     'waypoints'    => $wp,
                     'smooth'       => (bool) ($saved[0]['smooth'] ?? false),
                     'editable_end' => true,   // destination déplaçable
+                    'dest_room_id' => $dest->room_id,
                 ]],
             ]);
         }
@@ -116,16 +120,19 @@ class NavigationPathController extends Controller
         $near  = $connC ? $astar->roomCenter($connC) : null;
         $connD = $astar->findConnectorRoom($dr, $near);
 
-        $room = $this->resolveRoom($df, $dest);
+        $room = $dest->getRoom();
 
-        // Tronçon 2 : end_point enregistré (porte) > centre de la pièce
-        [$to, $solidEnd2] = $this->resolveEndpoint($astar, $saved[1] ?? null, $room);
+        // Tronçon 2 : porte choisie > porte la plus rapide > centre (sans porte)
+        [$to, $solidEnd2] = $astar->arrival($room, $saved[1]['end_point'] ?? null);
 
         $connCcenter = $connC ? $astar->roomCenter($connC) : ['x' => 50, 'y' => 95];
         $connDcenter = $connD ? $astar->roomCenter($connD) : $connCcenter;
 
         $leg1 = ($saved[0]['waypoints'] ?? null) ?: ($astar->find($cr, $from, $connCcenter) ?: [$from, $connCcenter]);
-        $leg2 = ($saved[1]['waypoints'] ?? null) ?: ($astar->find($dr, $connDcenter, $to, $solidEnd2) ?: [$connDcenter, $to]);
+        $leg2 = $astar->savedPathUsable($room, $saved[1]['waypoints'] ?? null)
+            ? $saved[1]['waypoints']
+            : ($astar->find($dr, $connDcenter, $to, $solidEnd2) ?: [$connDcenter, $to]);
+        $to = $this->lastPoint($leg2, $to);
 
         return response()->json([
             'multi'    => true,
@@ -153,6 +160,7 @@ class NavigationPathController extends Controller
                     'waypoints'    => $leg2,
                     'smooth'       => (bool) ($saved[1]['smooth'] ?? false),
                     'editable_end' => true,    // destination déplaçable
+                    'dest_room_id' => $dest->room_id,
                     'connector'    => $connD,
                 ],
             ],
@@ -238,35 +246,22 @@ class NavigationPathController extends Controller
 
     private function resolveRoom($floor, Destination $dest): array
     {
-        $rooms = $floor->rooms ?? [];
-        foreach ($rooms as $r) {
+        foreach ($floor->rooms ?? [] as $r) {
             if (($r['id'] ?? null) === $dest->room_id) {
-                $x = $r['x'] ?? 0; $y = $r['y'] ?? 0;
-                $w = $r['w'] ?? 0; $h = $r['h'] ?? 0;
-                return [
-                    'cx' => $x + $w / 2, 'cy' => $y + $h / 2,
-                    'x'  => $x, 'y' => $y, 'w' => $w, 'h' => $h,
-                ];
+                $x = $r['x'] ?? 0; $y = $r['y'] ?? 0; $w = $r['w'] ?? 0; $h = $r['h'] ?? 0;
+                return ['cx' => $x + $w / 2, 'cy' => $y + $h / 2, 'x' => $x, 'y' => $y, 'w' => $w, 'h' => $h];
             }
         }
         return ['cx' => 50, 'cy' => 50];
     }
-    /**
-     * Détermine le point d'arrivée d'un tronçon.
-     * Priorité : end_point enregistré (porte) > centre de la pièce.
-     *
-     * @return array{0: array{x: float, y: float}, 1: bool}  [$to, $solidEnd]
-     */
-    private function resolveEndpoint(AStarPathfinder $astar, ?array $savedSeg, array $room): array
+
+    /** Dernier point réel du tracé (la porte effectivement atteinte). */
+    private function lastPoint(?array $wp, array $fallback): array
     {
-        $ep = $savedSeg['end_point'] ?? null;
-
-        if (is_array($ep) && isset($ep['x'], $ep['y']) && is_numeric($ep['x']) && is_numeric($ep['y'])) {
-            // Porte enregistrée → l'A* vise ce point, la pièce reste solide
-            return [['x' => (float) $ep['x'], 'y' => (float) $ep['y']], true];
+        $p = $wp ? end($wp) : null;
+        if (is_array($p) && isset($p['x'], $p['y'])) {
+            return ['x' => (float) $p['x'], 'y' => (float) $p['y']];
         }
-
-        // Sinon : centre de la pièce (comportement historique)
-        return [['x' => $room['cx'] ?? 50, 'y' => $room['cy'] ?? 50], false];
+        return ['x' => (float) $fallback['x'], 'y' => (float) $fallback['y']];
     }
 }
