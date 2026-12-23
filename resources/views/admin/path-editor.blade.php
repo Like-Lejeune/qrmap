@@ -83,6 +83,9 @@
     .room .body{stroke-width:1.4}
     .room.salle .body{fill:var(--room);stroke:var(--room-stroke)}
     .room.open .body{fill:var(--open);stroke:var(--open-stroke);stroke-dasharray:4 3}
+    .door{fill:var(--accent);stroke:var(--bg2);stroke-width:2;pointer-events:none}
+    .door-main{fill:none;stroke:var(--accent);stroke-width:2;pointer-events:none}
+    .door-snap{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:3 3;pointer-events:none}
     .room .lbl{font-family:var(--head);font-weight:600;fill:var(--muted);text-anchor:middle;dominant-baseline:middle;pointer-events:none;font-size:11px}
     .path-halo{fill:none;stroke:rgba(79,255,176,.25);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
     .path-line{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -148,7 +151,8 @@
         <div class="help">
             <b>Déplacer</b> : glisse un point (libre). La <b>destination ★</b> est déplaçable, le <b>QR</b> et l'<b>ascenseur ↕</b> sont fixes.<br>
             <b>Ajouter</b> : survole un segment, ou double-clic sur la ligne.<br>
-            <b>Supprimer</b> : sélectionne + <kbd>Suppr</kbd>, ou clic droit.
+            <b>Supprimer</b> : sélectionne + <kbd>Suppr</kbd>, ou clic droit.<br>
+            <b>Portes</b> : ● porte, ◎ porte principale. En glissant la destination ★ près d'une porte, elle s'y aimante.
         </div>
 
         <div class="sec">Infos</div>
@@ -292,6 +296,21 @@ function smoothPathD(pts){
 }
 const straightD=pts=>'M '+pts.map(p=>`${pxX(p[0])} ${pxY(p[1])}`).join(' L ');
 
+// Portes d'une pièce : 'doors' (liste) + ancien 'door', sans doublon
+function doorsOf(r){
+    const raw=[...(Array.isArray(r.doors)?r.doors:[]),...(r.door?[r.door]:[])], out=[];
+    raw.forEach(d=>{
+        if(!d||!isFinite(+d.x)||!isFinite(+d.y))return;
+        const o=out.find(e=>Math.abs(e.x-d.x)<0.05&&Math.abs(e.y-d.y)<0.05);
+        if(o){o.main=o.main||!!d.main;return;}
+        out.push({x:+d.x,y:+d.y,main:!!d.main,room:r.name||'',key:(+d.x)+','+(+d.y)});
+    });
+    return out;
+}
+function allDoors(){return rooms.flatMap(doorsOf);}
+const DOOR_SNAP=2.5; // en % du plan
+var snapDoor=null;   // porte sur laquelle l'arrivée est aimantée pendant le glisser
+
 function render(){
     while(svg.firstChild)svg.removeChild(svg.firstChild);
     const defs=add('defs',{});
@@ -303,6 +322,15 @@ function render(){
         const g=add('g',{class:`room ${isOpen(r)?'open':'salle'}`});
         roomBody(r,g);
         if(r.name)add('text',{class:'lbl',x:pxX(r.x+r.w/2),y:pxY(r.y+r.h/2)},g).textContent=r.name;
+    });
+
+    // Portes des pièces (● porte, ◎ porte principale) — l'arrivée ★ s'y aimante
+    allDoors().forEach(d=>{
+        const g=add('g',{});
+        add('title',{},g).textContent=(d.main?'Porte principale':'Porte')+(d.room?' — '+d.room:'');
+        add('circle',{class:'door',cx:pxX(d.x),cy:pxY(d.y),r:5},g);
+        if(d.main)add('circle',{class:'door-main',cx:pxX(d.x),cy:pxY(d.y),r:9},g);
+        if(snapDoor===d.key)add('circle',{class:'door-snap',cx:pxX(d.x),cy:pxY(d.y),r:15},g);
     });
 
     if(anchors.length){
@@ -365,10 +393,19 @@ function onAnchorDown(e,i){e.stopPropagation();sel=i;drag={i};svg.setPointerCapt
 svg.addEventListener('pointermove',e=>{
     if(!drag)return;
     const [x,y]=svgPt(e);
-    anchors[drag.i]=[Math.max(0,Math.min(100,+x.toFixed(1))),Math.max(0,Math.min(100,+y.toFixed(1)))];
+    let pt=[Math.max(0,Math.min(100,+x.toFixed(1))),Math.max(0,Math.min(100,+y.toFixed(1)))];
+    // L'arrivée ★ s'aimante sur une porte proche
+    const s=curSeg();
+    if(s&&s.editable_end&&drag.i===anchors.length-1){
+        let best=null,bd=DOOR_SNAP;
+        allDoors().forEach(d=>{const dd=Math.hypot(d.x-pt[0],d.y-pt[1]);if(dd<bd){bd=dd;best=d;}});
+        snapDoor=best?best.key:null;
+        if(best)pt=[best.x,best.y];
+    }
+    anchors[drag.i]=pt;
     markEdited();saveAnchorsToSeg();render();
 });
-svg.addEventListener('pointerup',()=>{drag=null;buildLegs();});
+svg.addEventListener('pointerup',()=>{drag=null;if(snapDoor){snapDoor=null;render();}buildLegs();});
 svg.addEventListener('dblclick',e=>{
     if(!anchors.length)return;
     const [x,y]=svgPt(e); let best=-1,bd=Infinity;
