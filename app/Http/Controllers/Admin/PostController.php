@@ -1,7 +1,7 @@
 <?php
 // app/Http/Controllers/Admin/PostController.php
 //
-// Gestion du blog par l'équipe QRMap (accès : Gate « staff », voir config/qrmap.php).
+// Gestion du blog — réservée aux super administrateurs (users.role = super_admin).
 //   /admin/blog                 liste
 //   /admin/blog/create, /{post}/edit
 //   POST /admin/blog/preview    aperçu Markdown → HTML
