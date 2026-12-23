@@ -36,6 +36,8 @@ Route::view('/signaletique', 'signaletique')->name('signaletique');
 Route::view('/mentions-legales', 'mentions-legales')->name('legal');
 Route::view('/confidentialite', 'confidentialite')->name('privacy');
 Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog');
+Route::get('/blog/rss.xml', [\App\Http\Controllers\BlogController::class, 'rss'])->name('blog.rss');
+Route::get('/sitemap.xml', [\App\Http\Controllers\BlogController::class, 'sitemap'])->name('sitemap');
 Route::get('/blog/{slug}', [\App\Http\Controllers\BlogController::class, 'show'])
     ->where('slug', '[a-z0-9-]+')->name('blog.show');
 Route::get('/contact', [\App\Http\Controllers\ContactController::class, 'show'])->name('contact');
@@ -63,6 +65,16 @@ Route::middleware('auth')->group(function () {
  
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Blog (équipe QRMap uniquement — Gate « staff »)
+    Route::middleware('can:staff')->prefix('admin/blog')->name('admin.blog.')->group(function () {
+        Route::post('preview', [\App\Http\Controllers\Admin\PostController::class, 'preview'])->name('preview');
+        Route::post('upload',  [\App\Http\Controllers\Admin\PostController::class, 'upload'])->middleware('throttle:30,1')->name('upload');
+    });
+    Route::middleware('can:staff')->prefix('admin')->name('admin.')->group(function () {
+        Route::resource('blog', \App\Http\Controllers\Admin\PostController::class)
+            ->parameters(['blog' => 'post'])->except(['show']);
+    });
  
     // Recherche globale
     Route::get('/search', [SearchController::class, 'index'])->name('search');
