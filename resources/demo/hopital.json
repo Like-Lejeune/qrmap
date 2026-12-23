@@ -1,0 +1,565 @@
+{
+ "title": "Hôpital sur 2 niveaux",
+ "subtitle": "Urgences, radiologie, maternité au 1er étage…",
+ "location_label": "Entrée principale",
+ "width_m": 80,
+ "depth_m": 50,
+ "try": "Maternité",
+ "bundle": {
+  "floors": {
+   "100": {
+    "id": 100,
+    "level": 0,
+    "label": "Rez-de-chaussée",
+    "rooms": [
+     {
+      "id": "F0CP",
+      "name": "Couloir principal",
+      "x": 4,
+      "y": 64,
+      "w": 92,
+      "h": 10
+     },
+     {
+      "id": "F0CC",
+      "name": "Couloir central",
+      "x": 45,
+      "y": 8,
+      "w": 10,
+      "h": 78
+     },
+     {
+      "id": "F0CN",
+      "name": "Couloir nord",
+      "x": 4,
+      "y": 30,
+      "w": 92,
+      "h": 8
+     },
+     {
+      "id": "F0ESC",
+      "name": "Escalier",
+      "x": 4,
+      "y": 8,
+      "w": 10,
+      "h": 22
+     },
+     {
+      "id": "F0ASC",
+      "name": "Ascenseur",
+      "x": 15,
+      "y": 8,
+      "w": 9,
+      "h": 22
+     },
+     {
+      "id": "F0HALL",
+      "name": "Hall d'entrée",
+      "x": 35,
+      "y": 86,
+      "w": 30,
+      "h": 12
+     },
+     {
+      "id": "F0ACC",
+      "name": "Accueil & Admissions",
+      "x": 66,
+      "y": 86,
+      "w": 30,
+      "h": 11
+     },
+     {
+      "id": "F0URG",
+      "name": "Urgences",
+      "x": 4,
+      "y": 74,
+      "w": 28,
+      "h": 22,
+      "door": {
+       "x": 18.0,
+       "y": 74
+      }
+     },
+     {
+      "id": "F0CAI",
+      "name": "Caisse & Facturation",
+      "x": 66,
+      "y": 74,
+      "w": 14,
+      "h": 11,
+      "door": {
+       "x": 73.0,
+       "y": 74
+      }
+     },
+     {
+      "id": "F0PHA",
+      "name": "Pharmacie",
+      "x": 81,
+      "y": 74,
+      "w": 15,
+      "h": 11,
+      "door": {
+       "x": 88.5,
+       "y": 74
+      }
+     },
+     {
+      "id": "F0RAD",
+      "name": "Radiologie & Imagerie",
+      "x": 4,
+      "y": 38,
+      "w": 19,
+      "h": 26,
+      "door": {
+       "x": 13.5,
+       "y": 64
+      }
+     },
+     {
+      "id": "F0LAB",
+      "name": "Laboratoire d'analyses",
+      "x": 24,
+      "y": 38,
+      "w": 20,
+      "h": 26,
+      "door": {
+       "x": 34.0,
+       "y": 64
+      }
+     },
+     {
+      "id": "F0ATT",
+      "name": "Salle d'attente consultations",
+      "x": 56,
+      "y": 38,
+      "w": 14,
+      "h": 26
+     },
+     {
+      "id": "F0CON1",
+      "name": "Consultation 1",
+      "x": 71,
+      "y": 38,
+      "w": 12,
+      "h": 26,
+      "door": {
+       "x": 77.0,
+       "y": 64
+      }
+     },
+     {
+      "id": "F0CON2",
+      "name": "Consultation 2",
+      "x": 84,
+      "y": 38,
+      "w": 12,
+      "h": 26,
+      "door": {
+       "x": 90.0,
+       "y": 64
+      }
+     },
+     {
+      "id": "F0WC",
+      "name": "Toilettes",
+      "x": 25,
+      "y": 8,
+      "w": 19,
+      "h": 22,
+      "door": {
+       "x": 34.5,
+       "y": 30
+      }
+     },
+     {
+      "id": "F0KIN",
+      "name": "Kinésithérapie",
+      "x": 56,
+      "y": 8,
+      "w": 20,
+      "h": 22,
+      "door": {
+       "x": 66.0,
+       "y": 30
+      }
+     },
+     {
+      "id": "F0SOR",
+      "name": "Sortie de secours",
+      "x": 78,
+      "y": 8,
+      "w": 18,
+      "h": 10
+     },
+     {
+      "id": "F0CAF",
+      "name": "Cafétéria",
+      "x": 78,
+      "y": 19,
+      "w": 18,
+      "h": 11,
+      "door": {
+       "x": 87.0,
+       "y": 30
+      }
+     }
+    ]
+   },
+   "101": {
+    "id": 101,
+    "level": 1,
+    "label": "1er étage",
+    "rooms": [
+     {
+      "id": "F1CP",
+      "name": "Couloir principal",
+      "x": 4,
+      "y": 64,
+      "w": 92,
+      "h": 10
+     },
+     {
+      "id": "F1CC",
+      "name": "Couloir central",
+      "x": 45,
+      "y": 8,
+      "w": 10,
+      "h": 78
+     },
+     {
+      "id": "F1CN",
+      "name": "Couloir nord",
+      "x": 4,
+      "y": 30,
+      "w": 92,
+      "h": 8
+     },
+     {
+      "id": "F1ESC",
+      "name": "Escalier",
+      "x": 4,
+      "y": 8,
+      "w": 10,
+      "h": 22
+     },
+     {
+      "id": "F1ASC",
+      "name": "Ascenseur",
+      "x": 15,
+      "y": 8,
+      "w": 9,
+      "h": 22
+     },
+     {
+      "id": "F1MAT",
+      "name": "Maternité",
+      "x": 4,
+      "y": 74,
+      "w": 28,
+      "h": 22,
+      "door": {
+       "x": 18.0,
+       "y": 74
+      }
+     },
+     {
+      "id": "F1NEO",
+      "name": "Néonatologie",
+      "x": 66,
+      "y": 74,
+      "w": 30,
+      "h": 22,
+      "door": {
+       "x": 81.0,
+       "y": 74
+      }
+     },
+     {
+      "id": "F1PED",
+      "name": "Pédiatrie",
+      "x": 4,
+      "y": 38,
+      "w": 19,
+      "h": 26,
+      "door": {
+       "x": 13.5,
+       "y": 64
+      }
+     },
+     {
+      "id": "F1CAR",
+      "name": "Cardiologie",
+      "x": 24,
+      "y": 38,
+      "w": 20,
+      "h": 26,
+      "door": {
+       "x": 34.0,
+       "y": 64
+      }
+     },
+     {
+      "id": "F1ATT",
+      "name": "Salle d'attente étage",
+      "x": 56,
+      "y": 38,
+      "w": 14,
+      "h": 26
+     },
+     {
+      "id": "F1BLOC",
+      "name": "Bloc opératoire",
+      "x": 71,
+      "y": 38,
+      "w": 25,
+      "h": 26,
+      "door": {
+       "x": 83.5,
+       "y": 64
+      }
+     },
+     {
+      "id": "F1WC",
+      "name": "Toilettes étage",
+      "x": 25,
+      "y": 8,
+      "w": 19,
+      "h": 22,
+      "door": {
+       "x": 34.5,
+       "y": 30
+      }
+     },
+     {
+      "id": "F1HOS",
+      "name": "Hospitalisation — Chambres 101 à 120",
+      "x": 56,
+      "y": 8,
+      "w": 40,
+      "h": 22,
+      "door": {
+       "x": 76.0,
+       "y": 30
+      }
+     },
+     {
+      "id": "F1SOR",
+      "name": "Sortie de secours étage",
+      "x": 35,
+      "y": 86,
+      "w": 30,
+      "h": 10
+     }
+    ]
+   }
+  },
+  "destinations": [
+   {
+    "floor_label": "Rez-de-chaussée",
+    "destinations": [
+     {
+      "id": 1,
+      "label": "Urgences",
+      "category": "medical",
+      "room_id": "F0URG",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 2,
+      "label": "Accueil & Admissions",
+      "category": "admin",
+      "room_id": "F0ACC",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 3,
+      "label": "Caisse & Facturation",
+      "category": "admin",
+      "room_id": "F0CAI",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 4,
+      "label": "Pharmacie",
+      "category": "medical",
+      "room_id": "F0PHA",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 5,
+      "label": "Radiologie & Imagerie",
+      "category": "medical",
+      "room_id": "F0RAD",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 6,
+      "label": "Laboratoire d'analyses",
+      "category": "medical",
+      "room_id": "F0LAB",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 7,
+      "label": "Consultation — Médecine générale",
+      "category": "medical",
+      "room_id": "F0CON1",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 8,
+      "label": "Consultation — Ophtalmologie",
+      "category": "medical",
+      "room_id": "F0CON2",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 9,
+      "label": "Salle d'attente consultations",
+      "category": "service",
+      "room_id": "F0ATT",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 10,
+      "label": "Kinésithérapie",
+      "category": "medical",
+      "room_id": "F0KIN",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 11,
+      "label": "Cafétéria",
+      "category": "service",
+      "room_id": "F0CAF",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 12,
+      "label": "Toilettes",
+      "category": "service",
+      "room_id": "F0WC",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     },
+     {
+      "id": 13,
+      "label": "Sortie de secours",
+      "category": "exit",
+      "room_id": "F0SOR",
+      "floor_id": 100,
+      "same_floor": true,
+      "icon": "🏥"
+     }
+    ]
+   },
+   {
+    "floor_label": "1er étage",
+    "destinations": [
+     {
+      "id": 14,
+      "label": "Maternité",
+      "category": "medical",
+      "room_id": "F1MAT",
+      "floor_id": 101,
+      "same_floor": false,
+      "icon": "🏥"
+     },
+     {
+      "id": 15,
+      "label": "Néonatologie",
+      "category": "medical",
+      "room_id": "F1NEO",
+      "floor_id": 101,
+      "same_floor": false,
+      "icon": "🏥"
+     },
+     {
+      "id": 16,
+      "label": "Pédiatrie",
+      "category": "medical",
+      "room_id": "F1PED",
+      "floor_id": 101,
+      "same_floor": false,
+      "icon": "🏥"
+     },
+     {
+      "id": 17,
+      "label": "Cardiologie",
+      "category": "medical",
+      "room_id": "F1CAR",
+      "floor_id": 101,
+      "same_floor": false,
+      "icon": "🏥"
+     },
+     {
+      "id": 18,
+      "label": "Bloc opératoire",
+      "category": "medical",
+      "room_id": "F1BLOC",
+      "floor_id": 101,
+      "same_floor": false,
+      "icon": "🏥"
+     },
+     {
+      "id": 19,
+      "label": "Hospitalisation — Chambres 101 à 120",
+      "category": "medical",
+      "room_id": "F1HOS",
+      "floor_id": 101,
+      "same_floor": false,
+      "icon": "🏥"
+     },
+     {
+      "id": 20,
+      "label": "Salle d'attente étage",
+      "category": "service",
+      "room_id": "F1ATT",
+      "floor_id": 101,
+      "same_floor": false,
+      "icon": "🏥"
+     },
+     {
+      "id": 21,
+      "label": "Toilettes étage",
+      "category": "service",
+      "room_id": "F1WC",
+      "floor_id": 101,
+      "same_floor": false,
+      "icon": "🏥"
+     }
+    ]
+   }
+  ],
+  "qr": {
+   "floor_id": 100,
+   "pos_x": 50,
+   "pos_y": 94
+  },
+  "overrides": {}
+ }
+}

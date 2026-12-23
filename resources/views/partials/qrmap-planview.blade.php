@@ -267,7 +267,15 @@
             });
 
             // portes
-            rooms.forEach(r => { if (r.door && r.door.x != null) { const p = S(M(r.door)); if (vis(p)) h += `<circle class="qpv-door" cx="${p.x}" cy="${p.y}" r="4"/>`; } });
+            rooms.forEach(r => {
+                const ds = (Array.isArray(r.doors) ? r.doors : []).concat(r.door ? [r.door] : []);
+                const seen = [];
+                ds.forEach(d => {
+                    if (!d || d.x == null || seen.some(o => Math.abs(o.x - d.x) < .05 && Math.abs(o.y - d.y) < .05)) return;
+                    seen.push(d);
+                    const p = S(M(d)); if (vis(p)) h += `<circle class="qpv-door" cx="${p.x}" cy="${p.y}" r="4"/>`;
+                });
+            });
 
             // chevrons de direction sur la partie restante du tracé
             const todo = routePts.slice(splitIdx);

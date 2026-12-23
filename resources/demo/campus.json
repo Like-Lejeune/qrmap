@@ -1,0 +1,184 @@
+{
+ "title": "Campus et parkings",
+ "subtitle": "Bâtiments, halls, parkings et allées extérieures",
+ "location_label": "Allée piétonne",
+ "width_m": 40,
+ "depth_m": 25,
+ "try": "Bâtiment nord",
+ "bundle": {
+  "floors": {
+   "41": {
+    "id": 41,
+    "level": 0,
+    "label": "Rez-de-chaussée",
+    "rooms": [
+     {
+      "id": "F0R1",
+      "name": "PARKEN HRW",
+      "x": 46,
+      "y": 1,
+      "w": 19,
+      "h": 29
+     },
+     {
+      "id": "F0R2",
+      "name": "Parking ouest P",
+      "x": 15,
+      "y": 6,
+      "w": 13,
+      "h": 37
+     },
+     {
+      "id": "F0R3",
+      "name": "Bâtiment nord",
+      "x": 29,
+      "y": 2,
+      "w": 16,
+      "h": 32
+     },
+     {
+      "id": "F0R4",
+      "name": "Bâtiment principal HRW",
+      "x": 15,
+      "y": 59,
+      "w": 71,
+      "h": 40
+     },
+     {
+      "id": "F0R5",
+      "name": "Hall - EINGANG HRW",
+      "x": 29,
+      "y": 35,
+      "w": 19,
+      "h": 12
+     },
+     {
+      "id": "F0R6",
+      "name": "Allée FUSSWEG",
+      "x": 49,
+      "y": 31,
+      "w": 51,
+      "h": 24
+     },
+     {
+      "id": "F0R7",
+      "name": "T verte ouest",
+      "x": 1,
+      "y": 6,
+      "w": 13,
+      "h": 92
+     },
+     {
+      "id": "F0R8",
+      "name": null,
+      "x": 66,
+      "y": 7,
+      "w": 11,
+      "h": 22
+     },
+     {
+      "id": "F0R9",
+      "name": "T verte nord-est",
+      "x": 82,
+      "y": 1,
+      "w": 16,
+      "h": 18
+     },
+     {
+      "id": "F0R10",
+      "name": null,
+      "x": 87,
+      "y": 20,
+      "w": 10,
+      "h": 10
+     }
+    ]
+   }
+  },
+  "destinations": [
+   {
+    "floor_label": "Rez-de-chaussée",
+    "destinations": [
+     {
+      "id": 1,
+      "label": "PARKEN HRW",
+      "category": "service",
+      "room_id": "F0R1",
+      "floor_id": 41,
+      "same_floor": true,
+      "icon": "📍"
+     },
+     {
+      "id": 2,
+      "label": "Parking ouest P",
+      "category": "service",
+      "room_id": "F0R2",
+      "floor_id": 41,
+      "same_floor": true,
+      "icon": "📍"
+     },
+     {
+      "id": 3,
+      "label": "Bâtiment nord",
+      "category": "service",
+      "room_id": "F0R3",
+      "floor_id": 41,
+      "same_floor": true,
+      "icon": "📍"
+     },
+     {
+      "id": 4,
+      "label": "Bâtiment principal HRW",
+      "category": "service",
+      "room_id": "F0R4",
+      "floor_id": 41,
+      "same_floor": true,
+      "icon": "📍"
+     },
+     {
+      "id": 5,
+      "label": "Hall - EINGANG HRW",
+      "category": "service",
+      "room_id": "F0R5",
+      "floor_id": 41,
+      "same_floor": true,
+      "icon": "📍"
+     },
+     {
+      "id": 6,
+      "label": "Allée FUSSWEG",
+      "category": "service",
+      "room_id": "F0R6",
+      "floor_id": 41,
+      "same_floor": true,
+      "icon": "📍"
+     },
+     {
+      "id": 7,
+      "label": "T verte ouest",
+      "category": "service",
+      "room_id": "F0R7",
+      "floor_id": 41,
+      "same_floor": true,
+      "icon": "📍"
+     },
+     {
+      "id": 9,
+      "label": "T verte nord-est",
+      "category": "service",
+      "room_id": "F0R9",
+      "floor_id": 41,
+      "same_floor": true,
+      "icon": "📍"
+     }
+    ]
+   }
+  ],
+  "qr": {
+   "floor_id": 41,
+   "pos_x": 88,
+   "pos_y": 62
+  },
+  "overrides": {}
+ }
+}

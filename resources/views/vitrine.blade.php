@@ -1,781 +1,553 @@
-<!DOCTYPE html>
-<html lang="fr" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>QRMap — Navigation intérieure 2D/3D</title>
-    <meta name="description" content="Transformez un simple QR code en guide interactif 2D/3D. Sans GPS, sans application.">
+{{-- resources/views/vitrine.blade.php — page d'accueil (refonte décembre 2026) --}}
+@extends('layouts.site')
 
-    <!-- Favicon (losange vert de la marque, SVG inline) -->
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='25' y='25' width='50' height='50' fill='%230AAB6E' transform='rotate(45 50 50)'/%3E%3C/svg%3E">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://qrmap.app">
-    <meta property="og:site_name" content="QRMap">
-    <meta property="og:title" content="QRMap — Le GPS s'arrête à l'entrée. QRMap commence là.">
-    <meta property="og:description" content="Navigation intérieure sans application : scannez un QR code, suivez votre itinéraire pas à pas dans les hôpitaux, banques, universités, administrations et événements. Lancement le 6 juillet 2026.">
-    <meta property="og:image" content="https://qrmap.app/og-image.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:locale" content="fr_FR">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="QRMap — Le GPS s'arrête à l'entrée. QRMap commence là.">
-    <meta name="twitter:description" content="Navigation intérieure sans application. Scannez, suivez, arrivez.">
-    <meta name="twitter:image" content="https://qrmap.app/og-image.png">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: { DEFAULT: '#0AAB6E', dark: '#078a58', foreground: '#ffffff' },
-                        ink: { DEFAULT: '#1A202C', 2: '#2D3748' },
-                        mist: '#F4F8F6',
-                        background: '#ffffff',
-                        foreground: '#1A202C',
-                        muted: { foreground: '#6B7280' },
-                        border: 'rgba(26,32,44,0.10)',
-                    },
-                    fontFamily: {
-                        display: ['Syne', 'sans-serif'],
-                        body: ['DM Sans', 'sans-serif'],
-                    },
-                },
-            },
-        };
-    </script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Google Analytics 4 -->
-    <!-- TODO: demander l'ID de mesure au propriétaire, puis remplacer G-XXXXXXXXXX -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-XXXXXXXXXX');
-        function trackEvent(name, params){ try { gtag('event', name, params || {}); } catch(e){} }
-    </script>
-
-    <style>
-        body { font-family: 'DM Sans', sans-serif; }
-        .font-display { font-family: 'Syne', sans-serif; }
-
-        .grid-bg {
-            background-image:
-                linear-gradient(rgba(10,171,110,0.07) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(10,171,110,0.07) 1px, transparent 1px);
-            background-size: 40px 40px;
-        }
-        .glow-green { box-shadow: 0 0 0 1px rgba(10,171,110,0.3), 0 10px 40px -10px rgba(10,171,110,0.5); }
-
-        [data-reveal] { opacity: 0; }
-        .animate-reveal { animation: reveal .7s cubic-bezier(.16,1,.3,1) forwards; }
-        @keyframes reveal { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-
-        .animate-float-slow { animation: float 6s ease-in-out infinite; }
-        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
-
-        .animate-pulse-ring { animation: ring 2s ease-out infinite; }
-        @keyframes ring { 0% { transform: scale(.8); opacity:.7; } 100% { transform: scale(2.2); opacity:0; } }
-        .animate-pulse-dot { animation: dot 2s ease-in-out infinite; }
-        @keyframes dot { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
-
-        .lucide { width: 1em; height: 1em; display: inline-block; vertical-align: -0.125em; }
-    </style>
-</head>
-<body class="bg-background text-foreground">
-
-<!-- NAVBAR -->
-<header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-white/70 border-b border-border">
-    <div class="mx-auto max-w-7xl px-5 sm:px-8 h-16 flex items-center justify-between">
-        <a href="#top" class="flex items-center gap-2 font-display font-bold text-lg">
-            <span class="text-primary text-xl">◆</span><span class="text-ink">QRMap</span>
-        </a>
-        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-ink-2">
-            <a href="#produit" class="hover:text-primary transition">Produit</a>
-            <a href="#marches" class="hover:text-primary transition">Marchés</a>
-            <a href="/demo" class="hover:text-primary transition inline-flex items-center gap-1"><i data-lucide="play" class="w-3.5 h-3.5"></i> Démo</a>
-            <a href="/presentation/" onclick="trackEvent('click_presentation',{source:'navbar'})" class="hover:text-primary transition">Présentation</a>
-            <a href="#tarifs" class="hover:text-primary transition">Tarifs</a>
-            <a href="#faq" class="hover:text-primary transition">FAQ</a>
-            <a href="#contact" class="hover:text-primary transition">Contact</a>
-            <span class="flex items-center gap-1 text-xs font-semibold">
-                <button type="button" onclick="setLang('fr')" data-lang-btn="fr" class="lang-btn text-primary">FR</button>
-                <span class="text-ink-2/30">/</span>
-                <button type="button" onclick="setLang('en')" data-lang-btn="en" class="lang-btn hover:text-primary">EN</button>
-            </span>
-        </nav>
-        <div class="flex items-center gap-3">
-            <a href="/presentation/" onclick="trackEvent('click_presentation',{source:'navbar'})" class="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-dark transition glow-green">
-                Voir la présentation <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </a>
-            <!-- Bouton hamburger (mobile uniquement) -->
-            <button id="menuBtn" onclick="toggleMenu()" aria-label="Ouvrir le menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-border text-ink hover:border-primary transition">
-                <i data-lucide="menu" id="menuIcon" class="w-5 h-5"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- Menu mobile déroulant -->
-    <div id="mobileMenu" class="md:hidden hidden border-t border-border bg-white/95 backdrop-blur-md">
-        <nav class="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex flex-col gap-1 text-sm font-medium text-ink-2">
-            <a href="#produit" onclick="closeMenu()" class="py-3 border-b border-border/60 hover:text-primary transition">Produit</a>
-            <a href="#marches" onclick="closeMenu()" class="py-3 border-b border-border/60 hover:text-primary transition">Marchés</a>
-            <a href="/demo" onclick="closeMenu();trackEvent('click_demo',{source:'mobile_menu'})" class="py-3 border-b border-border/60 hover:text-primary transition inline-flex items-center gap-1.5"> Démo</a>
-            <a href="/presentation/" onclick="closeMenu();trackEvent('click_presentation',{source:'mobile_menu'})" class="py-3 border-b border-border/60 hover:text-primary transition"><i data-lucide="play" class="w-3.5 h-3.5"></i> Présentation</a>
-            <a href="#tarifs" onclick="closeMenu()" class="py-3 border-b border-border/60 hover:text-primary transition">Tarifs</a>
-            <a href="#faq" onclick="closeMenu()" class="py-3 border-b border-border/60 hover:text-primary transition">FAQ</a>
-            <a href="#contact" onclick="closeMenu()" class="py-3 border-b border-border/60 hover:text-primary transition">Contact</a>
-            <div class="py-3 flex items-center gap-2 text-sm font-semibold">
-                <span class="text-muted-foreground">Langue :</span>
-                <button type="button" onclick="setLang('fr');closeMenu()" data-lang-btn="fr" class="lang-btn text-primary">FR</button>
-                <span class="text-ink-2/30">/</span>
-                <button type="button" onclick="setLang('en');closeMenu()" data-lang-btn="en" class="lang-btn hover:text-primary">EN</button>
-            </div>
-        </nav>
-    </div>
-</header>
-
+@section('content')
 <!-- HERO -->
-<section id="top" class="relative min-h-screen pt-32 pb-24 bg-ink text-white overflow-hidden">
-    <div class="absolute inset-0 grid-bg opacity-60"></div>
-    <div class="absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-primary/20 blur-[120px]"></div>
-    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-primary-dark/30 blur-[140px]"></div>
+<section id="top" style="position: relative; overflow: hidden; background: radial-gradient(900px 520px at 78% 30%, rgba(79,255,176,.10), transparent 70%), #0b0d12">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(#ffffff07 1px, transparent 1px), linear-gradient(90deg, #ffffff07 1px, transparent 1px); background-size: 56px 56px"></div>
+  <div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 96px 32px 110px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+    <div style="flex: 999 1 520px; min-width: 0">
+      <p style="margin: 0 0 28px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border: 1px solid #2a3a33; border-radius: 999px; font-size: 14px; font-weight: 600; color: #4fffb0; background: rgba(79,255,176,.06)">
+        <span style="width: 7px; height: 7px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Navigation intérieure · guide IA · sans application</p>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(40px, 4.4vw, 66px); line-height: 1.04; letter-spacing: -0.03em">Le GPS s'arrête à l'entrée.<br><span style="color: #4fffb0">QRMap commence là.</span></h1>
+      <p style="margin: 28px 0 0; max-width: 560px; font-size: 20px; line-height: 1.55; color: #b4bcc9">Un QR code imprimé suffit. Vos visiteurs le scannent, choisissent leur destination et suivent l'itinéraire pas à pas jusqu'à la bonne porte, d'un étage à l'autre, sur n'importe quel smartphone.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px">
+        <a href="https://qrmap.app/demo" style="display: inline-flex; align-items: center; gap: 10px; padding: 18px 28px; border-radius: 999px; background: #4fffb0; color: #0b0d12; font-weight: 700; font-size: 17px; box-shadow: 0 12px 40px rgba(79,255,176,.25)">Essayer sur un vrai plan
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#parcours" style="display: inline-flex; align-items: center; gap: 10px; padding: 18px 26px; border-radius: 999px; border: 1px solid #343b49; color: #eef1f5; font-weight: 600; font-size: 17px">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg>Voir la démo en 30 s</a>
+      </div>
+      <ul style="list-style: none; margin: 44px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; font-size: 15px; color: #9aa3b2">
+        <li style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Rien à installer</li>
+        <li style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Pensé pour les réseaux lents</li>
+        <li style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Multi-étages, portes, ascenseurs</li>
+        <li style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Guide IA à l'écrit ou à la voix</li>
+      </ul>
+    </div>
 
-    <div class="absolute top-32 left-10 hidden lg:block animate-float-slow opacity-30"><i data-lucide="qr-code" class="w-16 h-16 text-primary"></i></div>
-    <div class="absolute bottom-40 left-1/3 hidden lg:block animate-float-slow opacity-20" style="animation-delay:1.2s"><i data-lucide="qr-code" class="w-10 h-10 text-primary"></i></div>
+    <!-- Visuel : on scanne le QR code → le plan s'ouvre -->
+    <div class="hero-visual" style="flex: 0 0 560px; max-width: none; margin: 0 auto; display: flex; align-items: center; gap: 0">
+      <figure style="margin: 0; flex: 0 0 168px; display: flex; flex-direction: column; align-items: center; gap: 16px">
+        <div class="glow" style="position: relative; overflow: hidden; width: 168px; height: 168px; padding: 16px; border-radius: 26px; background: #ffffff; box-shadow: 0 0 0 4px #4fffb0, 0 24px 60px rgba(0,0,0,.5), 0 0 60px rgba(79,255,176,.25)">
+          <svg role="img" aria-label="QR code QRMap" viewBox="0 0 25 25" width="100%" height="100%" shape-rendering="crispEdges" style="display: block"><path fill="#0b0d12" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM24 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM12 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM8 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM23 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1z"/></svg>
+        </div>
+        <figcaption style="text-align: center; font-size: 15px; line-height: 1.4; color: #b4bcc9"><strong style="display: block; color: #eef1f5; font-size: 16px">1. Le visiteur scanne</strong>le QR code collé à l'accueil</figcaption>
+      </figure>
 
-    <div class="relative mx-auto max-w-7xl px-5 sm:px-8 grid lg:grid-cols-2 gap-16 items-center">
+      <div aria-hidden="true" style="flex: 1 1 auto; min-width: 70px; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 52px">
+        <svg width="100%" height="28" viewBox="0 0 100 28" preserveAspectRatio="none" style="display: block">
+          <line class="flow" x1="4" y1="14" x2="84" y2="14" stroke="#4fffb0" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <svg aria-hidden="true" width="26" height="34" viewBox="0 0 26 34" style="flex: none; margin: 0 6px 52px -14px"><path d="M2 2l20 15L2 32" fill="none" stroke="#4fffb0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+      <figure style="margin: 0; flex: 0 0 270px; display: flex; flex-direction: column; align-items: center; gap: 16px">
+        <div style="width: 270px; padding: 10px; border-radius: 44px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 40px 100px rgba(0,0,0,.6), 0 0 90px rgba(79,255,176,.12)">
+          <div style="position: relative; overflow: hidden; border-radius: 34px">
+            <img src="/images/vitrine/hero.jpg" alt="Écran QRMap : le plan s'ouvre avec l'itinéraire, puis le guidage pas à pas jusqu'à l'arrivée" style="display: block; width: 100%; height: auto">
+            <img class="scr" src="/images/vitrine/suit.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -12s">
+            <img class="scr" src="/images/vitrine/etage.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -8s">
+            <img class="scr" src="/images/vitrine/arrivee.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -4s">
+          </div>
+        </div>
+        <figcaption style="text-align: center; font-size: 15px; line-height: 1.4; color: #b4bcc9"><strong style="display: block; color: #eef1f5; font-size: 16px">2. Le plan s'ouvre</strong>avec l'itinéraire jusqu'à la bonne porte</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- PREUVES -->
+<section aria-label="Repères" style="border-top: 1px solid #1c212c; border-bottom: 1px solid #1c212c; background: #0d1016">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 30px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 44px; font-size: 15px; color: #9aa3b2">
+    <p style="margin: 0; display: flex; align-items: center; gap: 10px"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #eef1f5">Meta</span>Présenté au Global AI Developer Hackathon 2026</p>
+    <p style="margin: 0; display: flex; align-items: center; gap: 10px"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #eef1f5">CM</span>Conçu et développé à Yaoundé</p>
+    <a href="#demo" style="margin-left: auto; padding: 10px 18px; border: 1px dashed #3a4a43; border-radius: 12px; font-weight: 600">Votre établissement ici ?</a>
+  </div>
+</section>
+
+<!-- CONSTAT -->
+<section style="background: #f4f6f3; color: #10141b">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 110px 32px">
+    <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #0f7a3a"><span style="width: 8px; height: 8px; background: #0f7a3a; transform: rotate(45deg); display: block"></span>Le constat</p>
+    <h2 style="margin: 0; max-width: 820px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.025em">Dans un grand bâtiment, chaque visiteur perdu coûte à quelqu'un.</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; margin-top: 56px">
+      <div style="padding: 32px; border-radius: 24px; background: #ffffff; border: 1px solid #e1e6df">
+        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Le patient arrive en retard</p>
+        <p style="margin: 12px 0 0; font-size: 17px; line-height: 1.55; color: #4a5260">Il cherche la radiologie entre deux bâtiments et trois étages. Le rendez-vous glisse, le service prend du retard.</p>
+      </div>
+      <div style="padding: 32px; border-radius: 24px; background: #ffffff; border: 1px solid #e1e6df">
+        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">L'accueil répète la même phrase</p>
+        <p style="margin: 12px 0 0; font-size: 17px; line-height: 1.55; color: #4a5260">« Au fond du couloir, puis à gauche. » Toute la journée, au lieu de s'occuper des vraies demandes.</p>
+      </div>
+      <div style="padding: 32px; border-radius: 24px; background: #ffffff; border: 1px solid #e1e6df">
+        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Les panneaux ont un service de retard</p>
+        <p style="margin: 12px 0 0; font-size: 17px; line-height: 1.55; color: #4a5260">Un service déménage, des travaux ferment un couloir : la signalétique imprimée, elle, ne bouge pas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AVANT / APRÈS -->
+<section style="background: #0b0d12">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 64px">
+    <div style="flex: 1 1 420px; min-width: 0">
+      <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Nouveau</p>
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.025em">La carte prend<br><span style="color: #4fffb0">tout l'écran.</span></h2>
+      <p style="margin: 24px 0 0; font-size: 19px; line-height: 1.6; color: #b4bcc9">Avant, un petit plan coincé dans la page. Maintenant, une vraie carte qu'on manipule au doigt, comme une application de cartographie.</p>
+      <ul style="list-style: none; margin: 36px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px; font-size: 17px">
+        <li style="display: flex; gap: 14px"><span style="flex: none; width: 30px; height: 30px; border-radius: 9px; background: rgba(79,255,176,.12); color: #4fffb0; display: grid; place-items: center; font-weight: 700; font-size: 14px">1</span><span><strong style="color: #eef1f5">La caméra suit</strong><span style="color: #9aa3b2"> : chaque virage est cadré automatiquement.</span></span></li>
+        <li style="display: flex; gap: 14px"><span style="flex: none; width: 30px; height: 30px; border-radius: 9px; background: rgba(79,255,176,.12); color: #4fffb0; display: grid; place-items: center; font-weight: 700; font-size: 14px">2</span><span><strong style="color: #eef1f5">Glisser, pincer, zoomer</strong><span style="color: #9aa3b2"> : fluide, avec inertie.</span></span></li>
+        <li style="display: flex; gap: 14px"><span style="flex: none; width: 30px; height: 30px; border-radius: 9px; background: rgba(79,255,176,.12); color: #4fffb0; display: grid; place-items: center; font-weight: 700; font-size: 14px">3</span><span><strong style="color: #eef1f5">Vue d'ensemble</strong><span style="color: #9aa3b2"> : tout l'itinéraire en un geste.</span></span></li>
+      </ul>
+    </div>
+    <div style="flex: 1 1 480px; min-width: 0; display: flex; justify-content: center; align-items: flex-end; gap: 28px">
+      <figure style="margin: 0; width: 210px; opacity: .55">
+        <div style="padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/avant.jpg" alt="Ancienne interface : petit plan dans la page" style="display: block; width: 100%; border-radius: 27px; filter: grayscale(.6)"></div>
+        <figcaption style="margin-top: 16px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .14em; color: #9aa3b2">AVANT</figcaption>
+      </figure>
+      <figure style="margin: 0; width: 280px">
+        <div style="padding: 10px; border-radius: 44px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 30px 80px rgba(0,0,0,.6), 0 0 80px rgba(79,255,176,.14)"><img src="/images/vitrine/hero.jpg" alt="Nouvelle interface : carte en plein écran" style="display: block; width: 100%; border-radius: 34px"></div>
+        <figcaption style="margin-top: 16px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .14em; color: #4fffb0">MAINTENANT</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- PARCOURS -->
+<section id="parcours" style="background: #0d1016; border-top: 1px solid #1c212c">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px">
+    <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Le parcours du visiteur</p>
+    <h2 style="margin: 0; max-width: 760px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.025em">Du QR code à la bonne porte, en quatre gestes.</h2>
+    <div style="position: relative; margin-top: 72px">
+      <div aria-hidden="true" style="position: absolute; left: 6%; right: 6%; top: 21px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #4fffb0 0 14px, transparent 14px 26px); opacity: .7"></div>
+      <ol style="list-style: none; margin: 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 32px">
+        <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
+          <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">1</span>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/hero.jpg" alt="Plan ouvert après le scan" style="display: block; width: 100%; border-radius: 27px"></div>
+          <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Scanner</p>
+          <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">L'appareil photo suffit. Le plan s'ouvre, sans téléchargement.</p>
+        </li>
+        <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
+          <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">2</span>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/suit.jpg" alt="Instruction : tournez à droite, la carte zoome sur le virage" style="display: block; width: 100%; border-radius: 27px"></div>
+          <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Suivre</p>
+          <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">« Tournez à droite. » La carte se cale sur chaque virage, avec guidage vocal.</p>
+        </li>
+        <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
+          <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">3</span>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/etage.jpg" alt="Changement d'étage à l'hôpital, vers la maternité" style="display: block; width: 100%; border-radius: 27px"></div>
+          <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Changer d'étage</p>
+          <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">Ascenseur ou escalier : le plan bascule seul au bon niveau.</p>
+        </li>
+        <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
+          <span style="width: 46px; height: 46px; border-radius: 50%; background: #0b0d12; color: #4fffb0; border: 3px solid #4fffb0; box-sizing: border-box; display: grid; place-items: center; box-shadow: 0 0 0 8px #0d1016"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 0 60px rgba(79,255,176,.15)"><img src="/images/vitrine/arrivee.jpg" alt="Vous êtes arrivé : le Bâtiment nord est devant vous" style="display: block; width: 100%; border-radius: 27px"></div>
+          <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Arriver</p>
+          <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">Devant la bonne porte. Pas devant le mur d'à côté.</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- GUIDE IA -->
+<section id="ia" style="position: relative; overflow: hidden; background: radial-gradient(800px 500px at 15% 40%, rgba(79,255,176,.09), transparent 70%), #0b0d12; border-top: 1px solid #1c212c">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px; display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 64px">
+
+    <!-- Conversation -->
+    <div style="flex: 1 1 420px; min-width: 0; max-width: 480px; margin: 0 auto; padding: 22px; border-radius: 32px; background: #121722; border: 1px solid #252c3a; box-shadow: 0 40px 100px rgba(0,0,0,.5)">
+      <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #252c3a">
+        <span style="width: 40px; height: 40px; border-radius: 12px; background: rgba(79,255,176,.12); display: grid; place-items: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .7-.8 2-.8-2-2-.7 2-.8z"/></svg></span>
+        <div><p style="margin: 0; font-size: 16px; font-weight: 700">Guide QRMap</p><p style="margin: 2px 0 0; font-size: 13px; color: #9aa3b2">Hôpital · Rez-de-chaussée, hall d'accueil</p></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px; padding: 22px 0">
+        <p style="margin: 0; align-self: flex-end; max-width: 78%; padding: 12px 16px; border-radius: 18px 18px 4px 18px; background: #4fffb0; color: #0b0d12; font-size: 15px; font-weight: 500">Où se trouve la maternité ?</p>
+        <div style="align-self: flex-start; max-width: 88%; padding: 14px 16px; border-radius: 18px 18px 18px 4px; background: #1b2230; font-size: 15px; line-height: 1.5; color: #dfe4ec">
+          La maternité est au 1er étage. Prenez l'ascenseur sur votre droite, puis suivez le couloir jusqu'au bout : c'est la dernière porte à gauche.
+          <a href="#parcours" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: rgba(79,255,176,.14); font-size: 14px; font-weight: 700">Suivre sur le plan
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <p style="margin: 0; align-self: flex-end; max-width: 78%; padding: 12px 16px; border-radius: 18px 18px 4px 18px; background: #4fffb0; color: #0b0d12; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Et les toilettes les plus proches ?</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 999px; background: #0b0d12; border: 1px solid #252c3a">
+        <label for="iaQ" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Votre question</label>
+        <input id="iaQ" placeholder="Posez votre question…" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #eef1f5; font: inherit; font-size: 15px; outline: none">
+        <button aria-label="Parler" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+    </div>
+
+    <div style="flex: 999 1 460px; min-width: 0">
+      <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Guide IA</p>
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.025em">Posez la question.<br><span style="color: #4fffb0">L'IA vous y conduit.</span></h2>
+      <p style="margin: 24px 0 0; max-width: 560px; font-size: 19px; line-height: 1.6; color: #b4bcc9">Plus besoin de connaître le nom exact du service. Le visiteur écrit ou parle, en français ou en anglais. Le guide IA connaît le plan du bâtiment, répond simplement et lance l'itinéraire pas à pas.</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px; margin-top: 36px">
+        <div style="padding: 20px; border-radius: 18px; background: #121722; border: 1px solid #252c3a">
+          <p style="margin: 0; font-size: 17px; font-weight: 700">À l'écrit ou à la voix</p>
+          <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #9aa3b2">Utile pour les personnes âgées ou peu à l'aise avec l'écrit.</p>
+        </div>
+        <div style="padding: 20px; border-radius: 18px; background: #121722; border: 1px solid #252c3a">
+          <p style="margin: 0; font-size: 17px; font-weight: 700">Réponses lues à voix haute</p>
+          <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #9aa3b2">On écoute en marchant, les yeux sur le couloir.</p>
+        </div>
+        <div style="padding: 20px; border-radius: 18px; background: #121722; border: 1px solid #252c3a">
+          <p style="margin: 0; font-size: 17px; font-weight: 700">Relié à la carte</p>
+          <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #9aa3b2">Un bouton « Suivre sur le plan » démarre le guidage.</p>
+        </div>
+      </div>
+      <div style="margin-top: 28px; display: flex; gap: 16px; align-items: flex-start; padding: 22px; border-radius: 18px; border: 1px dashed #3a4a43">
+        <svg aria-hidden="true" style="flex: none; margin-top: 2px" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+        <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #b4bcc9"><strong style="color: #eef1f5">Côté gestionnaire aussi.</strong> Une photo ou un PDF de vos plans suffit : l'IA repère les pièces et les couloirs et prépare la carte numérique, que notre équipe vérifie avant la mise en ligne.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GESTIONNAIRES -->
+<section id="gestion" style="background: #f4f6f3; color: #10141b">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px">
+    <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #0f7a3a"><span style="width: 8px; height: 8px; background: #0f7a3a; transform: rotate(45deg); display: block"></span>Pour les gestionnaires</p>
+    <h2 style="margin: 0; max-width: 860px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.025em">Aucun capteur, aucun câble. Tout se pilote à distance.</h2>
+
+    <ol style="list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px">
+      <li style="padding: 30px; border-radius: 24px; background: #10141b; color: #eef1f5">
+        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px; color: #4fffb0">01</p>
+        <p style="margin: 14px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 21px">On cartographie</p>
+        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: #b4bcc9">Une photo ou un PDF de vos plans suffit : l'IA repère pièces et couloirs, nous vérifions.</p>
+      </li>
+      <li style="padding: 30px; border-radius: 24px; background: #10141b; color: #eef1f5">
+        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px; color: #4fffb0">02</p>
+        <p style="margin: 14px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 21px">On pose les QR codes</p>
+        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: #b4bcc9">Imprimés et placés aux entrées, halls et paliers. Aucun matériel spécifique.</p>
+      </li>
+      <li style="padding: 30px; border-radius: 24px; background: #10141b; color: #eef1f5">
+        <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px; color: #4fffb0">03</p>
+        <p style="margin: 14px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 21px">Vos visiteurs s'orientent</p>
+        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: #b4bcc9">Mise en service en quelques jours à quelques semaines selon la taille du site.</p>
+      </li>
+    </ol>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 36px 40px; margin-top: 72px">
+      <div>
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f7a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        <p style="margin: 14px 0 0; font-size: 19px; font-weight: 700">Plan modifié en un clic</p>
+        <p style="margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: #4a5260">Un service déménage ? On met à jour le plan. Les QR codes déjà collés restent valables.</p>
+      </div>
+      <div>
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f7a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <p style="margin: 14px 0 0; font-size: 19px; font-weight: 700">Statistiques de scans</p>
+        <p style="margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: #4a5260">Quels QR codes servent le plus, quelles destinations sont les plus cherchées.</p>
+      </div>
+      <div>
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f7a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l6-4 6 4v13M15 21V11l6 3v7M3 21h18M8 12h2M8 16h2"/></svg>
+        <p style="margin: 14px 0 0; font-size: 19px; font-weight: 700">Plusieurs bâtiments, un seul espace</p>
+        <p style="margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: #4a5260">Un hôpital, un campus ou un réseau d'agences, gérés au même endroit.</p>
+      </div>
+      <div>
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f7a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12h.01"/></svg>
+        <p style="margin: 14px 0 0; font-size: 19px; font-weight: 700">L'itinéraire respecte le bâtiment</p>
+        <p style="margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: #4a5260">Il passe par les vraies portes, choisit la porte principale pour sortir et ne traverse jamais un mur.</p>
+      </div>
+    </div>
+
+    <ul aria-label="Secteurs" style="list-style: none; margin: 72px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px">
+      <li style="padding: 12px 20px; border-radius: 999px; background: #ffffff; border: 1px solid #d6ddd3; font-size: 16px; font-weight: 600">Hôpitaux &amp; cliniques</li>
+      <li style="padding: 12px 20px; border-radius: 999px; background: #ffffff; border: 1px solid #d6ddd3; font-size: 16px; font-weight: 600">Administrations</li>
+      <li style="padding: 12px 20px; border-radius: 999px; background: #ffffff; border: 1px solid #d6ddd3; font-size: 16px; font-weight: 600">Banques</li>
+      <li style="padding: 12px 20px; border-radius: 999px; background: #ffffff; border: 1px solid #d6ddd3; font-size: 16px; font-weight: 600">Universités</li>
+      <li style="padding: 12px 20px; border-radius: 999px; background: #ffffff; border: 1px solid #d6ddd3; font-size: 16px; font-weight: 600">Centres commerciaux</li>
+      <li style="padding: 12px 20px; border-radius: 999px; background: #ffffff; border: 1px solid #d6ddd3; font-size: 16px; font-weight: 600">Salons &amp; événements</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SIMULATEUR -->
+<section id="simulateur" style="background: #0d1016; border-top: 1px solid #1c212c">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px">
+    <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Simulateur</p>
+    <h2 style="margin: 0; max-width: 820px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.025em">Combien vous coûte l'orientation <span style="color: #4fffb0">aujourd'hui ?</span></h2>
+    <p style="margin: 22px 0 0; max-width: 680px; font-size: 19px; line-height: 1.6; color: #b4bcc9">Décrivez votre bâtiment : le simulateur estime le temps que votre accueil passe à indiquer le chemin, la formule QRMap adaptée et le délai pour la rentabiliser. Toutes les hypothèses sont visibles et modifiables.</p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; margin-top: 56px; align-items: flex-start">
+      <!-- Paramètres -->
+      <div style="flex: 1 1 400px; min-width: 0; padding: 30px; border-radius: 28px; background: #121722; border: 1px solid #252c3a; display: flex; flex-direction: column; gap: 26px">
         <div>
-            <div class="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary mb-6">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Navigation intérieure · Safe buildings
-            </div>
-            <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.05] tracking-tight">
-                Le GPS s'arrête à l'entrée. <span class="text-primary">QRMap commence là.</span>
-            </h1>
-            <p class="mt-6 text-lg sm:text-xl text-white/70 max-w-xl leading-relaxed">
-                Transformez un simple QR code imprimé en guide interactif 2D/3D. Sans GPS. Sans application. Depuis n'importe quel smartphone.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-4">
-                <a href="/demo" onclick="trackEvent('click_demo',{source:'hero'})" class="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-semibold text-primary-foreground hover:bg-primary-dark transition glow-green">Essayer la démo <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
-                <a href="#produit" class="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-4 text-sm font-semibold text-white hover:bg-white/10 transition">En savoir plus</a>
-            </div>
-            <div class="mt-10 flex items-center gap-6 text-xs text-white/50">
-                <span class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-primary"></i> Sans GPS</span>
-                <span class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-primary"></i> Sans app store</span>
-                <span class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-primary"></i> Offline-ready</span>
-            </div>
+          <label for="simType" style="display: block; font-size: 15px; font-weight: 600; color: #dfe4ec">Type de bâtiment</label>
+          <select id="simType" data-k="type" style="margin-top: 10px; width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid #343b49; background: #0b0d12; color: #eef1f5; font: inherit; font-size: 16px">
+            <option value="hopital">Hôpital ou clinique</option>
+            <option value="admin">Administration ou ministère</option>
+            <option value="banque">Agence bancaire</option>
+            <option value="campus">Université ou campus</option>
+            <option value="mall">Centre commercial</option>
+          </select>
+        </div>
+          <div>
+            <label for="simFloors" style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; color: #dfe4ec"><span>Étages ou niveaux</span><span style="color: #4fffb0; font-weight: 700; white-space: nowrap"><span data-out="floorsLabel"></span></span></label>
+            <input id="simFloors" type="range" min="1" max="12" step="1" value="3" data-k="floors" style="width: 100%; margin-top: 10px; accent-color: #4fffb0; cursor: pointer">
+          </div>
+          <div>
+            <label for="simRooms" style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; color: #dfe4ec"><span>Destinations (services, bureaux, salles)</span><span style="color: #4fffb0; font-weight: 700; white-space: nowrap"><span data-out="roomsLabel"></span></span></label>
+            <input id="simRooms" type="range" min="5" max="150" step="5" value="25" data-k="rooms" style="width: 100%; margin-top: 10px; accent-color: #4fffb0; cursor: pointer">
+          </div>
+          <div>
+            <label for="simVisitors" style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; color: #dfe4ec"><span>Visiteurs par jour</span><span style="color: #4fffb0; font-weight: 700; white-space: nowrap"><span data-out="visitorsLabel"></span></span></label>
+            <input id="simVisitors" type="range" min="50" max="5000" step="50" value="800" data-k="visitors" style="width: 100%; margin-top: 10px; accent-color: #4fffb0; cursor: pointer">
+          </div>
+          <div>
+            <label for="simChanges" style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; color: #dfe4ec"><span>Changements de plan par an</span><span style="color: #4fffb0; font-weight: 700; white-space: nowrap"><span data-out="changesLabel"></span></span></label>
+            <input id="simChanges" type="range" min="0" max="30" step="1" value="10" data-k="changes" style="width: 100%; margin-top: 10px; accent-color: #4fffb0; cursor: pointer"><p style="margin: 6px 0 0; font-size: 13px; color: #8f99a8">Déménagement de service, travaux, nouveau bureau…</p>
+          </div>
+
+        <div style="padding-top: 22px; border-top: 1px solid #252c3a; display: flex; flex-direction: column; gap: 22px">
+          <p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8f99a8">Hypothèses — ajustez-les à votre réalité</p>
+          <div>
+            <label for="simPct" style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; color: #dfe4ec"><span>Visiteurs qui demandent leur chemin</span><span style="color: #4fffb0; font-weight: 700; white-space: nowrap"><span data-out="pctLabel"></span></span></label>
+            <input id="simPct" type="range" min="5" max="60" step="5" value="30" data-k="pct" style="width: 100%; margin-top: 10px; accent-color: #4fffb0; cursor: pointer">
+          </div>
+          <div>
+            <label for="simMin" style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; color: #dfe4ec"><span>Temps de l'accueil par demande</span><span style="color: #4fffb0; font-weight: 700; white-space: nowrap"><span data-out="minutesLabel"></span></span></label>
+            <input id="simMin" type="range" min="0.5" max="5" step="0.5" value="1.5" data-k="minutes" style="width: 100%; margin-top: 10px; accent-color: #4fffb0; cursor: pointer">
+          </div>
+          <div>
+            <label for="simCost" style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; color: #dfe4ec"><span>Coût horaire du personnel d'accueil</span><span style="color: #4fffb0; font-weight: 700; white-space: nowrap"><span data-out="hourlyLabel"></span></span></label>
+            <input id="simCost" type="range" min="500" max="5000" step="250" value="1000" data-k="hourly" style="width: 100%; margin-top: 10px; accent-color: #4fffb0; cursor: pointer"><p style="margin: 6px 0 0; font-size: 13px; color: #8f99a8">Salaire chargé divisé par les heures travaillées.</p>
+          </div>
+        </div>
+        <label for="simSign" style="display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 16px; background: #0b0d12; border: 1px solid #343b49; cursor: pointer">
+          <input id="simSign" type="checkbox" checked data-k="sign" style="width: 22px; height: 22px; margin: 0; accent-color: #4fffb0; flex: none">
+          <span style="font-size: 15px; line-height: 1.5; color: #b4bcc9"><strong style="display: block; color: #eef1f5">Inclure la signalétique physique QRMap</strong>Supports de QR codes, plan d'accueil imprimé et fléchage essentiel, posés par notre équipe. <a href="/signaletique" style="color: #4fffb0; font-weight: 600">Découvrir le service →</a></span>
+        </label>
+      </div>
+
+      <!-- Résultats -->
+      <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+        <div style="padding: 30px; border-radius: 28px; background: radial-gradient(500px 260px at 100% 0%, rgba(79,255,176,.16), transparent 70%), #10141b; border: 1px solid #2a3a33">
+          <p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #4fffb0">Temps d'accueil libéré</p>
+          <p style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 56px; line-height: 1; letter-spacing: -0.03em"><span data-out="hoursMonth"></span> <span style="font-size: 24px; color: #b4bcc9">heures / mois</span></p>
+          <p style="margin: 12px 0 0; font-size: 17px; color: #b4bcc9">soit <strong style="color: #eef1f5"><span data-out="valueYear"></span></strong> par an, plus <strong style="color: #eef1f5"><span data-out="reprintYear"></span></strong> de réimpressions évitées.</p>
         </div>
 
-        <!-- Phone mockup -->
-        <div class="relative mx-auto">
-            <div class="relative w-[300px] sm:w-[340px] h-[620px] rounded-[3rem] bg-gradient-to-b from-ink-2 to-black border border-white/10 p-4 shadow-2xl">
-                <div class="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-full"></div>
-                <div class="w-full h-full rounded-[2.2rem] bg-mist overflow-hidden relative">
-                   <div class="absolute top-0 inset-x-0 h-10 flex items-center justify-between px-5 text-[10px] text-ink-2 font-medium">
-                        <span id="live-clock">9:41</span>
-                        <span><span class="text-primary text-xs">◆</span>QRMap</span>
-                    </div>
-                    <svg viewBox="0 0 300 540" class="absolute inset-0 w-full h-full">
-                        <defs>
-                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#0AAB6E" stroke-opacity="0.08" stroke-width="1"/></pattern>
-                        </defs>
-                        <rect width="300" height="540" fill="url(#grid)" />
-                        <rect x="30" y="60" width="100" height="80" rx="4" fill="white" stroke="#1A202C" stroke-opacity="0.15" stroke-width="1.5"/>
-                        <rect x="150" y="60" width="120" height="120" rx="4" fill="white" stroke="#1A202C" stroke-opacity="0.15" stroke-width="1.5"/>
-                        <rect x="30" y="160" width="100" height="100" rx="4" fill="white" stroke="#1A202C" stroke-opacity="0.15" stroke-width="1.5"/>
-                        <rect x="150" y="200" width="120" height="80" rx="4" fill="#0AAB6E" fill-opacity="0.08" stroke="#0AAB6E" stroke-width="1.5"/>
-                        <rect x="30" y="280" width="240" height="60" rx="4" fill="white" stroke="#1A202C" stroke-opacity="0.15" stroke-width="1.5"/>
-                        <rect x="30" y="360" width="110" height="120" rx="4" fill="white" stroke="#1A202C" stroke-opacity="0.15" stroke-width="1.5"/>
-                        <rect x="160" y="360" width="110" height="120" rx="4" fill="white" stroke="#1A202C" stroke-opacity="0.15" stroke-width="1.5"/>
-                        <path d="M 80 300 L 80 220 L 200 220" stroke="#0AAB6E" stroke-width="3" stroke-dasharray="6 6" fill="none" stroke-linecap="round"/>
-                        <text x="40" y="105" font-size="12" fill="#1A202C" opacity="0.6" font-family="DM Sans">Accueil</text>
-                        <text x="160" y="125" font-size="12" fill="#1A202C" opacity="0.6" font-family="DM Sans">Pédiatrie</text>
-                        <text x="40" y="210" font-size="12" fill="#1A202C" opacity="0.6" font-family="DM Sans">Pharmacie</text>
-                        <text x="160" y="245" font-size="14" fill="#0AAB6E" font-weight="600" font-family="DM Sans">Cardiologie</text>
-                    </svg>
-                    <div class="absolute" style="left:70px;top:330px">
-                        <span class="absolute inset-0 w-5 h-5 rounded-full bg-primary animate-pulse-ring"></span>
-                        <span class="relative block w-5 h-5 rounded-full bg-primary border-2 border-white shadow-lg animate-pulse-dot"></span>
-                    </div>
-                    <div class="absolute bottom-4 inset-x-4 rounded-2xl bg-white shadow-xl p-4 border border-border">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center"><i data-lucide="map-pin" class="w-5 h-5 text-primary"></i></div>
-                            <div class="flex-1 min-w-0"><p class="text-[11px] text-muted-foreground">Destination</p><p class="text-sm font-semibold text-ink truncate">Service Cardiologie</p></div>
-                            <span class="text-xs font-bold text-primary">2 min</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="absolute -left-6 top-16 hidden sm:flex items-center gap-2 rounded-full bg-white text-ink px-4 py-2 text-xs font-semibold shadow-lg animate-float-slow">
-                <i data-lucide="scan-line" class="w-4 h-4 text-primary"></i> QR scanné
-            </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 18px">
+          <div style="padding: 24px; border-radius: 22px; background: #121722; border: 1px solid #252c3a">
+            <p style="margin: 0; font-size: 14px; color: #9aa3b2">Formule recommandée</p>
+            <p style="margin: 6px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 26px; color: #4fffb0"><span data-out="planName"></span></p>
+            <p style="margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: #b4bcc9"><span data-out="qrCount"></span> QR codes conseillés · <span data-out="planWhy"></span></p>
+          </div>
+          <div style="padding: 24px; border-radius: 22px; background: #121722; border: 1px solid #252c3a">
+            <p style="margin: 0; font-size: 14px; color: #9aa3b2">Rentabilisé en</p>
+            <p style="margin: 6px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 26px"><span data-out="payback"></span></p>
+            <p style="margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: #b4bcc9"><span data-out="paybackNote"></span></p>
+          </div>
         </div>
+
+        <div style="padding: 24px; border-radius: 22px; background: #121722; border: 1px solid #252c3a">
+          <p style="margin: 0 0 14px; font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8f99a8">Votre estimation</p>
+          <div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #252c3a; font-size: 16px"><span style="color: #b4bcc9">Mise en place <span data-out="planName"></span></span><strong><span data-out="install"></span></strong></div>
+          <div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #252c3a; font-size: 16px"><span style="color: #b4bcc9">Abonnement annuel</span><strong><span data-out="annual"></span></strong></div>
+          <div data-show="sign">
+            <div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #252c3a; font-size: 16px"><span style="color: #b4bcc9">Signalétique physique (<span data-out="qrCount"></span> supports + plan d'accueil)</span><strong>Sur devis</strong></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 0 0; font-size: 17px"><span style="color: #eef1f5; font-weight: 600">Gain net estimé la 1re année</span><strong data-out="netYear1" data-color="netColor"></strong></div>
+        </div>
+
+        <a href="mailto:contact@qrmap.app" data-href="mailto" style="display: flex; justify-content: center; align-items: center; gap: 10px; padding: 20px 28px; border-radius: 999px; background: #4fffb0; color: #0b0d12; font-weight: 700; font-size: 17px; text-align: center">Recevoir mon diagnostic personnalisé
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8f99a8">Estimation indicative, hors taxes. Calcul : visiteurs × part qui demande son chemin × temps par demande, sur 26 jours ouvrés, valorisé au coût horaire indiqué ; réimpressions évitées à 20 000 FCFA par changement. Le devis définitif est établi après visite du bâtiment.</p>
+      </div>
     </div>
+  </div>
 </section>
 
-<!-- PROBLEM -->
-<section class="relative bg-ink-2 text-white py-28">
-    <div class="absolute inset-0 grid-bg opacity-30"></div>
-    <div class="relative mx-auto max-w-7xl px-5 sm:px-8">
-        <div class="max-w-3xl" data-reveal>
-            <p class="text-primary font-semibold text-sm uppercase tracking-wider mb-4">Le constat</p>
-            <h2 class="font-display text-4xl sm:text-5xl font-bold leading-tight">Le GPS s'arrête à l'entrée des bâtiments.</h2>
+<!-- DEMANDE DE DÉMO -->
+<section id="demo" style="background: #0b0d12">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px">
+    <div style="position: relative; overflow: hidden; border-radius: 36px; border: 1px solid #2a3a33; background: radial-gradient(700px 400px at 90% 0%, rgba(79,255,176,.14), transparent 70%), #10141b; padding: 64px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
+      <div style="flex: 999 1 460px; min-width: 0">
+        <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>Démo gratuite</p>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.025em">Voyez QRMap sur un bâtiment<br><span style="color: #4fffb0">comme le vôtre.</span></h2>
+        <p style="margin: 24px 0 0; max-width: 520px; font-size: 19px; line-height: 1.6; color: #b4bcc9">En 30 minutes, nous vous montrons le parcours complet d'un visiteur, le guide IA et l'espace de gestion, puis nous regardons ensemble ce que demanderait votre site.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px">
+          <a href="mailto:contact@qrmap.app?subject=Demande%20de%20d%C3%A9mo%20QRMap" style="padding: 18px 28px; border-radius: 999px; background: #4fffb0; color: #0b0d12; font-weight: 700; font-size: 17px">Demander une démo</a>
+          <a href="https://wa.me/237695249549" style="display: inline-flex; align-items: center; gap: 10px; padding: 18px 26px; border-radius: 999px; border: 1px solid #343b49; color: #eef1f5; font-weight: 600; font-size: 17px">WhatsApp +237 695 249 549</a>
         </div>
-        <div class="mt-16 grid md:grid-cols-3 gap-6">
-            <div data-reveal class="rounded-2xl border border-white/10 bg-white/[0.03] p-8 hover:border-primary/40 transition">
-                <p class="font-display text-5xl font-bold text-primary leading-none">10 à 25 min</p>
-                <p class="mt-3 text-white font-semibold">perdues par visiteur</p>
-                <p class="mt-3 text-white/60 text-sm leading-relaxed">dans les grands bâtiments à cause d'une signalétique insuffisante : hôpitaux, administrations, campus, centres commerciaux.</p>
-            </div>
-            <div data-reveal style="animation-delay:120ms" class="rounded-2xl border border-white/10 bg-white/[0.03] p-8 hover:border-primary/40 transition">
-                <p class="font-display text-5xl font-bold text-primary leading-none">0 solution</p>
-                <p class="mt-3 text-white font-semibold">locale déployée</p>
-                <p class="mt-3 text-white/60 text-sm leading-relaxed">aucune navigation intérieure commerciale n'est déployée au Cameroun aujourd'hui, quel que soit le type de bâtiment.</p>
-            </div>
-            <div data-reveal style="animation-delay:240ms" class="rounded-2xl border border-white/10 bg-white/[0.03] p-8 hover:border-primary/40 transition">
-                <p class="font-display text-5xl font-bold text-primary leading-none">Des milliers</p>
-                <p class="mt-3 text-white font-semibold">de visiteurs par jour</p>
-                <p class="mt-3 text-white/60 text-sm leading-relaxed">dans les hôpitaux, banques, administrations et grands événements — sans aucun système d'orientation dynamique.</p>
-            </div>
-        </div>
+      </div>
+      <ul style="flex: 1 1 340px; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+        <li style="display: flex; gap: 14px; padding: 20px 22px; border-radius: 18px; background: #151a23; font-size: 17px"><svg aria-hidden="true" style="flex: none; margin-top: 2px" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>En visio ou sur place à Yaoundé</li>
+        <li style="display: flex; gap: 14px; padding: 20px 22px; border-radius: 18px; background: #151a23; font-size: 17px"><svg aria-hidden="true" style="flex: none; margin-top: 2px" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Un vrai parcours : hôpital multi-étages, bureaux</li>
+        <li style="display: flex; gap: 14px; padding: 20px 22px; border-radius: 18px; background: #151a23; font-size: 17px"><svg aria-hidden="true" style="flex: none; margin-top: 2px" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Le guide IA et l'espace de gestion en direct</li>
+        <li style="display: flex; gap: 14px; padding: 20px 22px; border-radius: 18px; background: #151a23; font-size: 17px"><svg aria-hidden="true" style="flex: none; margin-top: 2px" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4fffb0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Une proposition adaptée à votre site</li>
+      </ul>
     </div>
+  </div>
 </section>
 
-<!-- HOW IT WORKS -->
-<section id="produit" class="bg-mist py-28">
-    <div class="mx-auto max-w-7xl px-5 sm:px-8">
-        <div class="text-center max-w-2xl mx-auto" data-reveal>
-            <p class="text-primary font-semibold text-sm uppercase tracking-wider mb-4">Comment ça marche</p>
-            <h2 class="font-display text-4xl sm:text-5xl font-bold text-ink leading-tight">3 étapes. Aucune infrastructure.</h2>
+<!-- ÉQUIPE -->
+<section id="equipe" style="background: #0d1016; border-top: 1px solid #1c212c">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 120px 32px">
+    <p style="margin: 0 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4fffb0"><span style="width: 8px; height: 8px; background: #4fffb0; transform: rotate(45deg); display: block"></span>L'équipe</p>
+    <h2 style="margin: 0; max-width: 760px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.025em">Conçu pour moderniser nos bâtiments.</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; margin-top: 56px">
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; padding: 20px; border-radius: 28px; background: #10141b; border: 1px solid #1f2633">
+        <div data-picture-slot style="flex: 0 0 180px; width: 180px; aspect-ratio: 4 / 5; border-radius: 20px; background: #1a2029; color: #9aa3b2; display: grid; place-items: center; font-size: 14px">Photo</div>
+        <div style="flex: 1 1 200px; min-width: 0">
+          <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.2">Yves Jourdan Fouda Ondoa</p>
+          <p style="margin: 8px 0 0; font-size: 16px; color: #4fffb0; font-weight: 600">Fondateur · produit et technique</p>
         </div>
-        <div class="mt-20 relative">
-            <div class="hidden md:block absolute top-12 left-[16%] right-[16%] h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"></div>
-            <div class="grid md:grid-cols-3 gap-10">
-                <div class="relative text-center" data-reveal>
-                    <div class="relative mx-auto w-24 h-24 rounded-2xl bg-white border border-border flex items-center justify-center shadow-sm">
-                        <i data-lucide="map" class="w-10 h-10 text-primary"></i>
-                        <span class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-primary text-primary-foreground text-xs font-bold font-display flex items-center justify-center shadow">01</span>
-                    </div>
-                    <h3 class="mt-6 text-xl font-bold text-ink">On cartographie</h3>
-                    <p class="mt-3 text-muted-foreground leading-relaxed max-w-xs mx-auto">Nous modélisons votre bâtiment : étages, salles, couloirs, points d'intérêt.</p>
-                </div>
-                <div class="relative text-center" data-reveal style="animation-delay:150ms">
-                    <div class="relative mx-auto w-24 h-24 rounded-2xl bg-white border border-border flex items-center justify-center shadow-sm">
-                        <i data-lucide="qr-code" class="w-10 h-10 text-primary"></i>
-                        <span class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-primary text-primary-foreground text-xs font-bold font-display flex items-center justify-center shadow">02</span>
-                    </div>
-                    <h3 class="mt-6 text-xl font-bold text-ink">On installe les QR codes</h3>
-                    <p class="mt-3 text-muted-foreground leading-relaxed max-w-xs mx-auto">Impression et placement aux points stratégiques. Aucun matériel spécifique.</p>
-                </div>
-                <div class="relative text-center" data-reveal style="animation-delay:300ms">
-                    <div class="relative mx-auto w-24 h-24 rounded-2xl bg-white border border-border flex items-center justify-center shadow-sm">
-                        <i data-lucide="smartphone" class="w-10 h-10 text-primary"></i>
-                        <span class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-primary text-primary-foreground text-xs font-bold font-display flex items-center justify-center shadow">03</span>
-                    </div>
-                    <h3 class="mt-6 text-xl font-bold text-ink">Vos visiteurs scannent</h3>
-                    <p class="mt-3 text-muted-foreground leading-relaxed max-w-xs mx-auto">Un scan suffit pour ouvrir le plan interactif. Aucune installation requise.</p>
-                </div>
-            </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; padding: 20px; border-radius: 28px; background: #10141b; border: 1px solid #1f2633">
+        <div data-picture-slot style="flex: 0 0 180px; width: 180px; aspect-ratio: 4 / 5; border-radius: 20px; background: #1a2029; color: #9aa3b2; display: grid; place-items: center; font-size: 14px">Photo</div>
+        <div style="flex: 1 1 200px; min-width: 0">
+          <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.2">Parfait de Juan Angoua Messanga</p>
+          <p style="margin: 8px 0 0; font-size: 16px; color: #4fffb0; font-weight: 600">Business developer · partenariats et déploiements</p>
         </div>
-        <div class="mt-16 flex justify-center" data-reveal>
-            <div class="rounded-3xl bg-white border border-border p-8 flex flex-col items-center text-center shadow-sm max-w-xs">
-                <div class="hidden md:block w-[160px] h-[160px]"><svg viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" width="100%" height="100%" fill="#0d0f14"><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="22" y="2" width="1" height="1"/><rect x="23" y="2" width="1" height="1"/><rect x="24" y="2" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="17" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="17" y="6" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="13" y="7" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="20" y="7" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="20" y="8" width="1" height="1"/><rect x="21" y="8" width="1" height="1"/><rect x="22" y="8" width="1" height="1"/><rect x="23" y="8" width="1" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="25" y="8" width="1" height="1"/><rect x="26" y="8" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="12" y="9" width="1" height="1"/><rect x="14" y="9" width="1" height="1"/><rect x="17" y="9" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="18" y="10" width="1" height="1"/><rect x="19" y="10" width="1" height="1"/><rect x="20" y="10" width="1" height="1"/><rect x="21" y="10" width="1" height="1"/><rect x="22" y="10" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="26" y="10" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="12" y="11" width="1" height="1"/><rect x="14" y="11" width="1" height="1"/><rect x="15" y="11" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/><rect x="17" y="11" width="1" height="1"/><rect x="18" y="11" width="1" height="1"/><rect x="19" y="11" width="1" height="1"/><rect x="22" y="11" width="1" height="1"/><rect x="23" y="11" width="1" height="1"/><rect x="25" y="11" width="1" height="1"/><rect x="2" y="12" width="1" height="1"/><rect x="3" y="12" width="1" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="14" y="12" width="1" height="1"/><rect x="16" y="12" width="1" height="1"/><rect x="17" y="12" width="1" height="1"/><rect x="19" y="12" width="1" height="1"/><rect x="21" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="24" y="12" width="1" height="1"/><rect x="3" y="13" width="1" height="1"/><rect x="4" y="13" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/><rect x="7" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="12" y="13" width="1" height="1"/><rect x="16" y="13" width="1" height="1"/><rect x="17" y="13" width="1" height="1"/><rect x="18" y="13" width="1" height="1"/><rect x="19" y="13" width="1" height="1"/><rect x="20" y="13" width="1" height="1"/><rect x="24" y="13" width="1" height="1"/><rect x="25" y="13" width="1" height="1"/><rect x="2" y="14" width="1" height="1"/><rect x="3" y="14" width="1" height="1"/><rect x="4" y="14" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="7" y="14" width="1" height="1"/><rect x="8" y="14" width="1" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="11" y="14" width="1" height="1"/><rect x="12" y="14" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="19" y="14" width="1" height="1"/><rect x="20" y="14" width="1" height="1"/><rect x="23" y="14" width="1" height="1"/><rect x="24" y="14" width="1" height="1"/><rect x="25" y="14" width="1" height="1"/><rect x="26" y="14" width="1" height="1"/><rect x="2" y="15" width="1" height="1"/><rect x="4" y="15" width="1" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="9" y="15" width="1" height="1"/><rect x="10" y="15" width="1" height="1"/><rect x="14" y="15" width="1" height="1"/><rect x="16" y="15" width="1" height="1"/><rect x="17" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="22" y="15" width="1" height="1"/><rect x="25" y="15" width="1" height="1"/><rect x="8" y="16" width="1" height="1"/><rect x="10" y="16" width="1" height="1"/><rect x="12" y="16" width="1" height="1"/><rect x="13" y="16" width="1" height="1"/><rect x="14" y="16" width="1" height="1"/><rect x="16" y="16" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/><rect x="20" y="16" width="1" height="1"/><rect x="21" y="16" width="1" height="1"/><rect x="22" y="16" width="1" height="1"/><rect x="23" y="16" width="1" height="1"/><rect x="24" y="16" width="1" height="1"/><rect x="4" y="17" width="1" height="1"/><rect x="6" y="17" width="1" height="1"/><rect x="11" y="17" width="1" height="1"/><rect x="12" y="17" width="1" height="1"/><rect x="13" y="17" width="1" height="1"/><rect x="16" y="17" width="1" height="1"/><rect x="21" y="17" width="1" height="1"/><rect x="22" y="17" width="1" height="1"/><rect x="24" y="17" width="1" height="1"/><rect x="25" y="17" width="1" height="1"/><rect x="2" y="18" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="4" y="18" width="1" height="1"/><rect x="5" y="18" width="1" height="1"/><rect x="6" y="18" width="1" height="1"/><rect x="8" y="18" width="1" height="1"/><rect x="10" y="18" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="17" y="18" width="1" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="19" y="18" width="1" height="1"/><rect x="20" y="18" width="1" height="1"/><rect x="21" y="18" width="1" height="1"/><rect x="22" y="18" width="1" height="1"/><rect x="23" y="18" width="1" height="1"/><rect x="24" y="18" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="16" y="19" width="1" height="1"/><rect x="18" y="19" width="1" height="1"/><rect x="22" y="19" width="1" height="1"/><rect x="2" y="20" width="1" height="1"/><rect x="3" y="20" width="1" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="5" y="20" width="1" height="1"/><rect x="6" y="20" width="1" height="1"/><rect x="7" y="20" width="1" height="1"/><rect x="8" y="20" width="1" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="15" y="20" width="1" height="1"/><rect x="16" y="20" width="1" height="1"/><rect x="18" y="20" width="1" height="1"/><rect x="20" y="20" width="1" height="1"/><rect x="22" y="20" width="1" height="1"/><rect x="2" y="21" width="1" height="1"/><rect x="8" y="21" width="1" height="1"/><rect x="14" y="21" width="1" height="1"/><rect x="16" y="21" width="1" height="1"/><rect x="17" y="21" width="1" height="1"/><rect x="18" y="21" width="1" height="1"/><rect x="22" y="21" width="1" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="24" y="21" width="1" height="1"/><rect x="25" y="21" width="1" height="1"/><rect x="26" y="21" width="1" height="1"/><rect x="2" y="22" width="1" height="1"/><rect x="4" y="22" width="1" height="1"/><rect x="5" y="22" width="1" height="1"/><rect x="6" y="22" width="1" height="1"/><rect x="8" y="22" width="1" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="11" y="22" width="1" height="1"/><rect x="12" y="22" width="1" height="1"/><rect x="13" y="22" width="1" height="1"/><rect x="15" y="22" width="1" height="1"/><rect x="16" y="22" width="1" height="1"/><rect x="18" y="22" width="1" height="1"/><rect x="19" y="22" width="1" height="1"/><rect x="20" y="22" width="1" height="1"/><rect x="21" y="22" width="1" height="1"/><rect x="22" y="22" width="1" height="1"/><rect x="23" y="22" width="1" height="1"/><rect x="24" y="22" width="1" height="1"/><rect x="25" y="22" width="1" height="1"/><rect x="26" y="22" width="1" height="1"/><rect x="2" y="23" width="1" height="1"/><rect x="4" y="23" width="1" height="1"/><rect x="5" y="23" width="1" height="1"/><rect x="6" y="23" width="1" height="1"/><rect x="8" y="23" width="1" height="1"/><rect x="12" y="23" width="1" height="1"/><rect x="14" y="23" width="1" height="1"/><rect x="16" y="23" width="1" height="1"/><rect x="19" y="23" width="1" height="1"/><rect x="20" y="23" width="1" height="1"/><rect x="21" y="23" width="1" height="1"/><rect x="24" y="23" width="1" height="1"/><rect x="25" y="23" width="1" height="1"/><rect x="26" y="23" width="1" height="1"/><rect x="2" y="24" width="1" height="1"/><rect x="4" y="24" width="1" height="1"/><rect x="5" y="24" width="1" height="1"/><rect x="6" y="24" width="1" height="1"/><rect x="8" y="24" width="1" height="1"/><rect x="12" y="24" width="1" height="1"/><rect x="13" y="24" width="1" height="1"/><rect x="14" y="24" width="1" height="1"/><rect x="15" y="24" width="1" height="1"/><rect x="16" y="24" width="1" height="1"/><rect x="17" y="24" width="1" height="1"/><rect x="18" y="24" width="1" height="1"/><rect x="19" y="24" width="1" height="1"/><rect x="20" y="24" width="1" height="1"/><rect x="23" y="24" width="1" height="1"/><rect x="25" y="24" width="1" height="1"/><rect x="2" y="25" width="1" height="1"/><rect x="8" y="25" width="1" height="1"/><rect x="13" y="25" width="1" height="1"/><rect x="15" y="25" width="1" height="1"/><rect x="19" y="25" width="1" height="1"/><rect x="21" y="25" width="1" height="1"/><rect x="22" y="25" width="1" height="1"/><rect x="23" y="25" width="1" height="1"/><rect x="24" y="25" width="1" height="1"/><rect x="25" y="25" width="1" height="1"/><rect x="2" y="26" width="1" height="1"/><rect x="3" y="26" width="1" height="1"/><rect x="4" y="26" width="1" height="1"/><rect x="5" y="26" width="1" height="1"/><rect x="6" y="26" width="1" height="1"/><rect x="7" y="26" width="1" height="1"/><rect x="8" y="26" width="1" height="1"/><rect x="10" y="26" width="1" height="1"/><rect x="11" y="26" width="1" height="1"/><rect x="12" y="26" width="1" height="1"/><rect x="14" y="26" width="1" height="1"/><rect x="15" y="26" width="1" height="1"/><rect x="17" y="26" width="1" height="1"/><rect x="19" y="26" width="1" height="1"/><rect x="20" y="26" width="1" height="1"/><rect x="24" y="26" width="1" height="1"/><rect x="25" y="26" width="1" height="1"/><rect x="26" y="26" width="1" height="1"/></svg></div>
-                <a href="/demo" onclick="trackEvent('click_demo',{source:'qr_card_mobile'})" class="md:hidden inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary-dark transition glow-green">Ouvrir la démo <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
-                <p class="mt-5 text-sm font-semibold text-ink">Scannez, comme vos visiteurs le feront.</p>
-                <p class="mt-1 text-xs text-muted-foreground">Ce QR ouvre la démo QRMap.</p>
-            </div>
-        </div>
+      </div>
     </div>
-</section>
-
-<!-- FEATURES -->
-<section class="relative bg-ink text-white py-28">
-    <div class="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-primary/10 blur-[140px]"></div>
-    <div class="relative mx-auto max-w-7xl px-5 sm:px-8">
-        <div class="max-w-2xl" data-reveal>
-            <p class="text-primary font-semibold text-sm uppercase tracking-wider mb-4">Produit</p>
-            <h2 class="font-display text-4xl sm:text-5xl font-bold leading-tight">Une plateforme. Six super-pouvoirs.</h2>
-        </div>
-        <div class="mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <!-- feature cards -->
-            <div data-reveal class="group rounded-2xl bg-white/[0.04] border border-white/10 border-l-4 border-l-primary p-7 hover:bg-white/[0.07] hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center mb-5"><i data-lucide="map" class="w-6 h-6 text-primary"></i></div>
-                <h3 class="font-display text-lg font-bold">Navigation 2D interactive</h3>
-                <p class="mt-2 text-sm text-white/60 leading-relaxed">Plans d'étage dynamiques mis à jour en temps réel.</p>
-            </div>
-            <div data-reveal style="animation-delay:80ms" class="group rounded-2xl bg-white/[0.04] border border-white/10 border-l-4 border-l-primary p-7 hover:bg-white/[0.07] hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center mb-5"><i data-lucide="building-2" class="w-6 h-6 text-primary"></i></div>
-                <h3 class="font-display text-lg font-bold">Visualisation immersive</h3>
-                <p class="mt-2 text-sm text-white/60 leading-relaxed">Rendu du bâtiment et exploration libre.</p>
-            </div>
-            <div data-reveal style="animation-delay:160ms" class="group rounded-2xl bg-white/[0.04] border border-white/10 border-l-4 border-l-primary p-7 hover:bg-white/[0.07] hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center mb-5"><i data-lucide="smartphone" class="w-6 h-6 text-primary"></i></div>
-                <h3 class="font-display text-lg font-bold">PWA offline-ready</h3>
-                <p class="mt-2 text-sm text-white/60 leading-relaxed">Fonctionne en 2G/3G. Aucun téléchargement sur app store.</p>
-            </div>
-            <div data-reveal style="animation-delay:240ms" class="group rounded-2xl bg-white/[0.04] border border-white/10 border-l-4 border-l-primary p-7 hover:bg-white/[0.07] hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center mb-5"><i data-lucide="bar-chart-3" class="w-6 h-6 text-primary"></i></div>
-                <h3 class="font-display text-lg font-bold">Tableau de bord analytique</h3>
-                <p class="mt-2 text-sm text-white/60 leading-relaxed">Statistiques de scans en temps réel, données d'affluence, rapports.</p>
-            </div>
-            <div data-reveal style="animation-delay:320ms" class="group rounded-2xl bg-white/[0.04] border border-white/10 border-l-4 border-l-primary p-7 hover:bg-white/[0.07] hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center mb-5"><i data-lucide="network" class="w-6 h-6 text-primary"></i></div>
-                <h3 class="font-display text-lg font-bold">Architecture multi-sites</h3>
-                <p class="mt-2 text-sm text-white/60 leading-relaxed">Une plateforme pour un réseau hospitalier, une université ou une banque.</p>
-            </div>
-            <div data-reveal style="animation-delay:400ms" class="group rounded-2xl bg-white/[0.04] border border-white/10 border-l-4 border-l-primary p-7 hover:bg-white/[0.07] hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center mb-5"><i data-lucide="siren" class="w-6 h-6 text-primary"></i></div>
-                <h3 class="font-display text-lg font-bold">Module évacuation d'urgence</h3>
-                <p class="mt-2 text-sm text-white/60 leading-relaxed">Guidage dynamique vers les sorties, conforme sécurité incendie.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- MARKETS -->
-<section id="marches" class="bg-mist py-28">
-    <div class="mx-auto max-w-7xl px-5 sm:px-8">
-        <div class="text-center max-w-2xl mx-auto" data-reveal>
-            <p class="text-primary font-semibold text-sm uppercase tracking-wider mb-4">Marchés</p>
-            <h2 class="font-display text-4xl sm:text-5xl font-bold text-ink leading-tight">Conçu pour les infrastructures qui comptent.</h2>
-        </div>
-        <div class="mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <div data-reveal class="group rounded-2xl bg-white border border-border p-7 hover:border-primary hover:-translate-y-1 transition-all duration-300">
-                <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-5"><i data-lucide="heart-pulse" class="w-7 h-7 text-primary"></i></div>
-                <h3 class="font-display text-xl font-bold text-ink">Santé</h3>
-                <p class="mt-2 text-sm text-muted-foreground leading-relaxed">Hôpitaux, cliniques, centres d'urgence.</p>
-            </div>
-            <div data-reveal style="animation-delay:100ms" class="group rounded-2xl bg-white border border-border p-7 hover:border-primary hover:-translate-y-1 transition-all duration-300">
-                <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-5"><i data-lucide="banknote" class="w-7 h-7 text-primary"></i></div>
-                <h3 class="font-display text-xl font-bold text-ink">Banques</h3>
-                <p class="mt-2 text-sm text-muted-foreground leading-relaxed">Agences multi-niveaux, expérience client.</p>
-            </div>
-            <div data-reveal style="animation-delay:200ms" class="group rounded-2xl bg-white border border-border p-7 hover:border-primary hover:-translate-y-1 transition-all duration-300">
-                <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-5"><i data-lucide="landmark" class="w-7 h-7 text-primary"></i></div>
-                <h3 class="font-display text-xl font-bold text-ink">Administrations</h3>
-                <p class="mt-2 text-sm text-muted-foreground leading-relaxed">Ministères, mairies, CNPS.</p>
-            </div>
-            <div data-reveal style="animation-delay:300ms" class="group rounded-2xl bg-white border border-border p-7 hover:border-primary hover:-translate-y-1 transition-all duration-300">
-                <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-5"><i data-lucide="graduation-cap" class="w-7 h-7 text-primary"></i></div>
-                <h3 class="font-display text-xl font-bold text-ink">Universités</h3>
-                <p class="mt-2 text-sm text-muted-foreground leading-relaxed">Campus, grandes écoles.</p>
-            </div>
-            <div data-reveal style="animation-delay:400ms" class="group rounded-2xl bg-white border border-border p-7 hover:border-primary hover:-translate-y-1 transition-all duration-300">
-                <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-5"><i data-lucide="building-2" class="w-7 h-7 text-primary"></i></div>
-                <h3 class="font-display text-xl font-bold text-ink">Entreprises</h3>
-                <p class="mt-2 text-sm text-muted-foreground leading-relaxed">Bâtiments privés à multiniveaux.</p>
-            </div>
-            <div data-reveal style="animation-delay:500ms" class="group rounded-2xl bg-white border border-border p-7 hover:border-primary hover:-translate-y-1 transition-all duration-300">
-                <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-5"><i data-lucide="tent" class="w-7 h-7 text-primary"></i></div>
-                <h3 class="font-display text-xl font-bold text-ink">Événements</h3>
-                <p class="mt-2 text-sm text-muted-foreground leading-relaxed">Foires, salons, conférences, concerts : un plan temporaire déployé en quelques jours.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- STATS BANNER -->
-<section class="bg-primary text-primary-foreground py-20 relative overflow-hidden">
-    <div class="absolute inset-0 grid-bg opacity-30"></div>
-    <div class="relative mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-2 lg:grid-cols-4 gap-10">
-        <div data-reveal class="text-center lg:text-left"><p class="font-display text-4xl sm:text-5xl font-bold leading-none">&lt; 2 min</p><p class="mt-3 font-semibold">Délai d'orientation visé</p><p class="mt-1 text-sm text-white/70">vs 10–25 min aujourd'hui</p></div>
-        <div data-reveal style="animation-delay:100ms" class="text-center lg:text-left"><p class="font-display text-4xl sm:text-5xl font-bold leading-none">200 sites</p><p class="mt-3 font-semibold">Marché adressable</p><p class="mt-1 text-sm text-white/70">au Cameroun</p></div>
-        <div data-reveal style="animation-delay:200ms" class="text-center lg:text-left"><p class="font-display text-4xl sm:text-5xl font-bold leading-none">84%</p><p class="mt-3 font-semibold">Pénétration mobile</p><p class="mt-1 text-sm text-white/70">au Cameroun</p></div>
-        <div data-reveal style="animation-delay:300ms" class="text-center lg:text-left"><p class="font-display text-4xl sm:text-5xl font-bold leading-none">0 FCFA</p><p class="mt-3 font-semibold">Matériel spécifique</p><p class="mt-1 text-sm text-white/70">requis</p></div>
-    </div>
-</section>
-
-<!-- PRICING -->
-<section id="tarifs" class="bg-mist py-28">
-    <div class="mx-auto max-w-7xl px-5 sm:px-8">
-        <div class="text-center max-w-2xl mx-auto" data-reveal>
-            <p class="text-primary font-semibold text-sm uppercase tracking-wider mb-4">Tarifs</p>
-            <h2 class="font-display text-4xl sm:text-5xl font-bold text-ink leading-tight">Une offre pour chaque bâtiment.</h2>
-            <p class="mt-5 text-muted-foreground leading-relaxed">Chaque forfait comprend une <strong class="text-ink">installation</strong> (paiement unique) et un <strong class="text-ink">abonnement annuel</strong> à la plateforme. Le tarif s'adapte à la taille de votre site.</p>
-        </div>
-
-        <div class="mt-16 grid lg:grid-cols-3 gap-6 items-stretch">
-
-            <!-- STARTER -->
-            <div data-reveal class="flex flex-col rounded-3xl bg-white border border-border p-8">
-                <p class="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Starter</p>
-                <h3 class="mt-2 font-display text-2xl font-bold text-ink">Le site unique</h3>
-                <p class="mt-2 text-sm text-muted-foreground leading-relaxed">Pour une clinique, une agence bancaire ou une administration à site unique.</p>
-                <div class="mt-6 pb-6 border-b border-border">
-                    <p class="font-display text-3xl font-bold text-ink">Sur devis</p>
-                    <p class="text-xs text-muted-foreground mt-1">Installation + abonnement annuel</p>
-                </div>
-                <ul class="mt-6 space-y-3 text-sm text-ink-2 flex-1">
-                    <li class="flex gap-3"><i data-lucide="building" class="w-5 h-5 text-primary shrink-0"></i>1 bâtiment · jusqu'à 3 étages</li>
-                    <li class="flex gap-3"><i data-lucide="qr-code" class="w-5 h-5 text-primary shrink-0"></i>Jusqu'à 10 QR codes</li>
-                    <li class="flex gap-3"><i data-lucide="map-pin" class="w-5 h-5 text-primary shrink-0"></i>Jusqu'à 20 destinations</li>
-                    <li class="flex gap-3"><i data-lucide="map" class="w-5 h-5 text-primary shrink-0"></i>Navigation 2D interactive</li>
-                    <li class="flex gap-3"><i data-lucide="refresh-cw" class="w-5 h-5 text-primary shrink-0"></i>Mises à jour à distance</li>
-                    <li class="flex gap-3"><i data-lucide="message-circle" class="w-5 h-5 text-primary shrink-0"></i>Support email & WhatsApp</li>
-                </ul>
-                <a href="#contact" onclick="trackEvent('click_pricing',{plan:'starter'})" class="mt-8 inline-flex w-full justify-center rounded-full border border-ink px-6 py-3.5 text-sm font-semibold text-ink hover:bg-ink hover:text-white transition">Demander un devis</a>
-            </div>
-
-            <!-- PRO (mis en avant) -->
-            <div data-reveal style="animation-delay:100ms" class="relative flex flex-col rounded-3xl bg-ink text-white p-8 border border-primary glow-green lg:scale-[1.03]">
-                <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-xs font-bold text-primary-foreground whitespace-nowrap">Le plus choisi</span>
-                <p class="text-sm font-semibold text-primary uppercase tracking-wider">Pro</p>
-                <h3 class="mt-2 font-display text-2xl font-bold">Le bâtiment complexe</h3>
-                <p class="mt-2 text-sm text-white/60 leading-relaxed">Pour un hôpital, un centre commercial, une université ou un grand siège.</p>
-                <div class="mt-6 pb-6 border-b border-white/10">
-                    <p class="font-display text-3xl font-bold">Sur devis</p>
-                    <p class="text-xs text-white/50 mt-1">Installation + abonnement annuel</p>
-                </div>
-                <ul class="mt-6 space-y-3 text-sm text-white/85 flex-1">
-                    <li class="flex gap-3"><i data-lucide="building-2" class="w-5 h-5 text-primary shrink-0"></i>Jusqu'à 3 bâtiments · étages étendus</li>
-                    <li class="flex gap-3"><i data-lucide="qr-code" class="w-5 h-5 text-primary shrink-0"></i>Jusqu'à 25 QR codes</li>
-                    <li class="flex gap-3"><i data-lucide="map-pin" class="w-5 h-5 text-primary shrink-0"></i>Jusqu'à 60 destinations</li>
-                    <li class="flex gap-3"><i data-lucide="box" class="w-5 h-5 text-primary shrink-0"></i>Tout le Starter</li>
-                    <li class="flex gap-3"><i data-lucide="bar-chart-3" class="w-5 h-5 text-primary shrink-0"></i>Tableau de bord analytique</li>
-                    <li class="flex gap-3"><i data-lucide="siren" class="w-5 h-5 text-primary shrink-0"></i>Module évacuation d'urgence</li>
-                    <li class="flex gap-3"><i data-lucide="zap" class="w-5 h-5 text-primary shrink-0"></i>Support prioritaire</li>
-                </ul>
-                <a href="#contact" onclick="trackEvent('click_pricing',{plan:'pro'})" class="mt-8 inline-flex w-full justify-center rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary-dark transition">Demander un devis</a>
-            </div>
-
-            <!-- ENTERPRISE -->
-            <div data-reveal style="animation-delay:200ms" class="flex flex-col rounded-3xl bg-white border border-border p-8">
-                <p class="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Enterprise</p>
-                <h3 class="mt-2 font-display text-2xl font-bold text-ink">Le réseau multi-sites</h3>
-                <p class="mt-2 text-sm text-muted-foreground leading-relaxed">Pour un réseau hospitalier, un groupe bancaire ou une université multi-campus.</p>
-                <div class="mt-6 pb-6 border-b border-border">
-                    <p class="font-display text-3xl font-bold text-ink">Sur mesure</p>
-                    <p class="text-xs text-muted-foreground mt-1">Tarification dédiée</p>
-                </div>
-                <ul class="mt-6 space-y-3 text-sm text-ink-2 flex-1">
-                    <li class="flex gap-3"><i data-lucide="network" class="w-5 h-5 text-primary shrink-0"></i>Bâtiments, étages, QR & destinations illimités</li>
-                    <li class="flex gap-3"><i data-lucide="layout-dashboard" class="w-5 h-5 text-primary shrink-0"></i>Tout le Pro + gestion multi-sites centralisée</li>
-                    <li class="flex gap-3"><i data-lucide="plug" class="w-5 h-5 text-primary shrink-0"></i>Intégrations sur mesure</li>
-                    <li class="flex gap-3"><i data-lucide="user-check" class="w-5 h-5 text-primary shrink-0"></i>Accompagnement dédié</li>
-                    <li class="flex gap-3"><i data-lucide="shield-check" class="w-5 h-5 text-primary shrink-0"></i>Engagement de service (SLA)</li>
-                </ul>
-                <a href="#contact" onclick="trackEvent('click_pricing',{plan:'enterprise'})" class="mt-8 inline-flex w-full justify-center rounded-full border border-ink px-6 py-3.5 text-sm font-semibold text-ink hover:bg-ink hover:text-white transition">Nous consulter</a>
-            </div>
-        </div>
-
-        <p class="mt-10 text-center text-sm text-muted-foreground max-w-2xl mx-auto">
-            Besoin de dépasser les limites d'un forfait (QR codes ou destinations supplémentaires) ? C'est possible : <a href="#contact" class="text-primary hover:underline">parlons de votre projet</a>.
-        </p>
-    </div>
-</section>
-
-<!-- À PROPOS -->
-<section id="apropos" class="relative bg-ink text-white py-28 overflow-hidden">
-    <div class="absolute inset-0 grid-bg opacity-30"></div>
-    <div class="relative mx-auto max-w-3xl px-5 sm:px-8 text-center" data-reveal>
-        <p class="text-primary font-semibold text-sm uppercase tracking-wider mb-4">À propos</p>
-        <h2 class="font-display text-4xl sm:text-5xl font-bold leading-tight">Conçu au Cameroun, pensé pour tous.</h2>
-        <p class="mt-8 text-lg text-white/70 leading-relaxed">QRMap est né d'un constat simple : chaque jour, des milliers de visiteurs se perdent dans nos hôpitaux, banques, universités et administrations, faute de repères. Nous avons créé la première solution de navigation intérieure conçue pour nos réalités : mobile-first, légère, sans application à installer et sans infrastructure coûteuse. Notre ambition : qu'on ne se perde plus jamais dans un bâtiment, à Yaoundé comme partout ailleurs.</p>
-        <!-- TODO: ajouter photo/équipe quand disponible -->
-    </div>
+  </div>
 </section>
 
 <!-- FAQ -->
-<section id="faq" class="bg-mist py-28">
-    <div class="mx-auto max-w-3xl px-5 sm:px-8">
-        <div class="text-center max-w-2xl mx-auto" data-reveal>
-            <p class="text-primary font-semibold text-sm uppercase tracking-wider mb-4">FAQ</p>
-            <h2 class="font-display text-4xl sm:text-5xl font-bold text-ink leading-tight">Questions fréquentes.</h2>
-        </div>
-        <div class="mt-14 space-y-4">
-            <details class="group rounded-2xl bg-white border border-border px-6 py-5 transition hover:border-primary/40" data-reveal>
-                <summary class="flex items-center justify-between cursor-pointer list-none font-display font-bold text-ink text-lg"><span>Faut-il installer une application ?</span><i data-lucide="plus" class="w-5 h-5 text-primary shrink-0 transition-transform group-open:rotate-45"></i></summary>
-                <p class="mt-4 text-muted-foreground leading-relaxed">Non. QRMap fonctionne directement dans le navigateur de votre téléphone. Scannez le QR code, le plan s'ouvre immédiatement.</p>
-            </details>
-            <details class="group rounded-2xl bg-white border border-border px-6 py-5 transition hover:border-primary/40" data-reveal>
-                <summary class="flex items-center justify-between cursor-pointer list-none font-display font-bold text-ink text-lg"><span>Faut-il une connexion internet ?</span><i data-lucide="plus" class="w-5 h-5 text-primary shrink-0 transition-transform group-open:rotate-45"></i></summary>
-                <p class="mt-4 text-muted-foreground leading-relaxed">Une connexion suffit au premier chargement. QRMap est conçu pour les connexions lentes (2G/3G) et reste utilisable ensuite même si le réseau est instable à l'intérieur du bâtiment.</p>
-            </details>
-            <details class="group rounded-2xl bg-white border border-border px-6 py-5 transition hover:border-primary/40" data-reveal>
-                <summary class="flex items-center justify-between cursor-pointer list-none font-display font-bold text-ink text-lg"><span>Ça marche sur tous les téléphones ?</span><i data-lucide="plus" class="w-5 h-5 text-primary shrink-0 transition-transform group-open:rotate-45"></i></summary>
-                <p class="mt-4 text-muted-foreground leading-relaxed">Oui, sur tout smartphone capable de scanner un QR code — soit via l'appareil photo, soit via une application de scan. Aucun téléphone récent ou haut de gamme n'est nécessaire.</p>
-            </details>
-            <details class="group rounded-2xl bg-white border border-border px-6 py-5 transition hover:border-primary/40" data-reveal>
-                <summary class="flex items-center justify-between cursor-pointer list-none font-display font-bold text-ink text-lg"><span>Combien de temps prend le déploiement ?</span><i data-lucide="plus" class="w-5 h-5 text-primary shrink-0 transition-transform group-open:rotate-45"></i></summary>
-                <p class="mt-4 text-muted-foreground leading-relaxed">Selon la taille du bâtiment, de quelques jours à quelques semaines : cartographie, génération des QR codes, impression et pose. Aucun capteur, aucune balise, aucun câblage.</p>
-            </details>
-            <details class="group rounded-2xl bg-white border border-border px-6 py-5 transition hover:border-primary/40" data-reveal>
-                <summary class="flex items-center justify-between cursor-pointer list-none font-display font-bold text-ink text-lg"><span>Et si mon bâtiment change (travaux, nouveaux services) ?</span><i data-lucide="plus" class="w-5 h-5 text-primary shrink-0 transition-transform group-open:rotate-45"></i></summary>
-                <p class="mt-4 text-muted-foreground leading-relaxed">Le plan est mis à jour à distance depuis notre plateforme. Les QR codes déjà affichés restent valables : ils pointent toujours vers la version à jour.</p>
-            </details>
-            <details class="group rounded-2xl bg-white border border-border px-6 py-5 transition hover:border-primary/40" data-reveal>
-                <summary class="flex items-center justify-between cursor-pointer list-none font-display font-bold text-ink text-lg"><span>QRMap fonctionne-t-il pour un événement temporaire ?</span><i data-lucide="plus" class="w-5 h-5 text-primary shrink-0 transition-transform group-open:rotate-45"></i></summary>
-                <p class="mt-4 text-muted-foreground leading-relaxed">Oui. Foires, salons, conférences, concerts : nous déployons un plan temporaire en quelques jours, retiré à la fin de l'événement.</p>
-            </details>
-        </div>
+<section style="background: #f4f6f3; color: #10141b">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 110px 32px">
+    <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1">Questions fréquentes</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 56px; margin-top: 40px">
+      <div style="padding: 26px 0; border-top: 1px solid #d6ddd3">
+        <p style="margin: 0; font-size: 19px; font-weight: 700">Faut-il installer une application ?</p>
+        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">Non. QRMap s'ouvre dans le navigateur du téléphone dès le scan.</p>
+      </div>
+      <div style="padding: 26px 0; border-top: 1px solid #d6ddd3">
+        <p style="margin: 0; font-size: 19px; font-weight: 700">Et si le réseau est mauvais dans le bâtiment ?</p>
+        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">Une connexion suffit au premier chargement : l'itinéraire est calculé sur le téléphone ensuite.</p>
+      </div>
+      <div style="padding: 26px 0; border-top: 1px solid #d6ddd3">
+        <p style="margin: 0; font-size: 19px; font-weight: 700">Ça marche sur tous les téléphones ?</p>
+        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">Sur tout smartphone capable de scanner un QR code, pas besoin d'un modèle récent.</p>
+      </div>
+      <div style="padding: 26px 0; border-top: 1px solid #d6ddd3">
+        <p style="margin: 0; font-size: 19px; font-weight: 700">Et pour un événement temporaire ?</p>
+        <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4a5260">Salons, foires, conférences : un plan dédié est déployé en quelques jours, puis retiré.</p>
+      </div>
     </div>
+  </div>
 </section>
 
-<!-- CTA -->
-<section id="contact" class="relative bg-ink text-white py-32 overflow-hidden">
-    <div class="absolute inset-0 grid-bg opacity-40"></div>
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-primary/20 blur-[160px]"></div>
-    <div class="relative mx-auto max-w-4xl px-5 sm:px-8 text-center" data-reveal>
-        <h2 class="font-display text-4xl sm:text-6xl font-bold leading-tight">Prêt à cartographier <span class="text-primary">votre bâtiment</span> ?</h2>
-        <p class="mt-6 text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">Rejoignez les organisations qui transforment l'expérience de leurs visiteurs.</p>
-        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-5">
-            <a href="mailto:contact@qrmap.app" class="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-semibold text-primary-foreground hover:bg-primary-dark transition glow-green">Planifier une démonstration gratuite <i data-lucide="arrow-right" class="w-5 h-5"></i></a>
-            <a href="#" class="text-sm font-medium text-white/70 hover:text-primary underline underline-offset-4">Télécharger le dossier de présentation</a>
-        </div>
-
-        <!-- Formulaire de capture de leads -->
-        <!-- TODO: brancher sur un backend/CRM plus tard -->
-        <div class="mt-14 max-w-2xl mx-auto text-left rounded-2xl border border-white/10 bg-white/[0.04] p-8 backdrop-blur">
-            <p class="font-display text-xl font-bold text-white">Parlez-nous de votre bâtiment</p>
-            <p class="mt-2 text-sm text-white/60">Remplissez ce formulaire, nous vous recontactons rapidement.</p>
-            <form id="leadForm" class="mt-6 grid sm:grid-cols-2 gap-4" onsubmit="return sendLead(event)">
-                <div class="sm:col-span-1">
-                    <label class="block text-xs text-white/50 mb-1.5">Nom complet *</label>
-                    <input name="nom" type="text" required class="w-full rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-primary focus:outline-none transition" placeholder="Votre nom">
-                </div>
-                <div class="sm:col-span-1">
-                    <label class="block text-xs text-white/50 mb-1.5">Organisation *</label>
-                    <input name="org" type="text" required class="w-full rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-primary focus:outline-none transition" placeholder="Votre structure">
-                </div>
-                <div class="sm:col-span-1">
-                    <label class="block text-xs text-white/50 mb-1.5">Téléphone / WhatsApp *</label>
-                    <input name="tel" type="tel" required class="w-full rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-primary focus:outline-none transition" placeholder="+237 6XX XXX XXX">
-                </div>
-                <div class="sm:col-span-1">
-                    <label class="block text-xs text-white/50 mb-1.5">Email</label>
-                    <input name="email" type="email" class="w-full rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-primary focus:outline-none transition" placeholder="vous@exemple.com">
-                </div>
-                <div class="sm:col-span-2">
-                    <label class="block text-xs text-white/50 mb-1.5">Type de bâtiment</label>
-                    <select name="type" class="w-full rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-sm text-white focus:border-primary focus:outline-none transition">
-                        <option class="bg-ink" value="Hôpital / Clinique">Hôpital / Clinique</option>
-                        <option class="bg-ink" value="Banque">Banque</option>
-                        <option class="bg-ink" value="Administration">Administration</option>
-                        <option class="bg-ink" value="Université / École">Université / École</option>
-                        <option class="bg-ink" value="Centre commercial">Centre commercial</option>
-                        <option class="bg-ink" value="Événement (foire, salon, concert)">Événement (foire, salon, concert)</option>
-                        <option class="bg-ink" value="Autre">Autre</option>
-                    </select>
-                </div>
-                <div class="sm:col-span-2">
-                    <label class="block text-xs text-white/50 mb-1.5">Message</label>
-                    <textarea name="message" rows="3" class="w-full rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-primary focus:outline-none transition resize-none" placeholder="Décrivez votre besoin..."></textarea>
-                </div>
-                <div class="sm:col-span-2">
-                    <button type="submit" class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary-dark transition glow-green">
-                        Être recontacté <i data-lucide="send" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </form>
-        </div>
+<!-- APPEL FINAL -->
+<section style="position: relative; overflow: hidden; background: #0b0d12">
+  <svg aria-hidden="true" viewBox="0 0 1440 420" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%">
+    <path class="flow" d="M-20 400 C 260 400, 420 330, 720 372 S 1160 320, 1460 360" fill="none" stroke="#4fffb0" stroke-opacity=".35" stroke-width="3"/>
+  </svg>
+  <div style="position: relative; max-width: 900px; margin: 0 auto; padding: 130px 32px; text-align: center">
+    <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(36px, 4vw, 58px); line-height: 1.06; letter-spacing: -0.03em">Plus personne ne se perd dans <span style="color: #4fffb0">votre bâtiment.</span></h2>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 44px">
+      <a href="#demo" style="padding: 18px 28px; border-radius: 999px; background: #4fffb0; color: #0b0d12; font-weight: 700; font-size: 17px">Demander une démo</a>
+      <a href="https://qrmap.app/demo" style="padding: 18px 26px; border-radius: 999px; border: 1px solid #343b49; color: #eef1f5; font-weight: 600; font-size: 17px">Essayer la démo</a>
     </div>
+  </div>
 </section>
 
-<!-- MENTIONS LÉGALES + CONFIDENTIALITÉ -->
-<section id="legal" class="bg-mist border-t border-border py-20">
-    <div class="mx-auto max-w-4xl px-5 sm:px-8 grid md:grid-cols-2 gap-10 text-sm text-muted-foreground leading-relaxed">
-        <div id="mentions">
-            <p class="text-primary font-semibold text-xs uppercase tracking-wider mb-3">Mentions légales</p>
-            <p><strong class="text-ink">Éditeur :</strong> QRMap, Yaoundé, Cameroun.</p>
-            <p class="mt-2"><strong class="text-ink">Contact :</strong> <a class="text-primary hover:underline" href="mailto:contact@qrmap.app">contact@qrmap.app</a> · WhatsApp <a class="text-primary hover:underline" href="https://wa.me/237695249549">+237 695 249 549</a>.</p>
-            <p class="mt-2"><strong class="text-ink">Hébergement sécurisé</strong> <!-- TODO: renseigner l'hébergeur retenu --></p>
-        </div>
-        <div id="confidentialite">
-            <p class="text-primary font-semibold text-xs uppercase tracking-wider mb-3">Confidentialité</p>
-            <p>Les informations transmises via le formulaire (nom, organisation, téléphone, email, message) sont utilisées <strong class="text-ink">uniquement pour vous recontacter</strong>.</p>
-            <p class="mt-2">Elles ne sont ni revendues, ni cédées à des tiers. Vous pouvez demander leur suppression à tout moment via <a class="text-primary hover:underline" href="mailto:contact@qrmap.app">contact@qrmap.app</a>.</p>
-        </div>
-    </div>
-</section>
 
-<!-- FOOTER -->
-<footer class="bg-ink-2 text-white/70 border-t-2 border-primary">
-    <div class="mx-auto max-w-7xl px-5 sm:px-8 py-16 grid md:grid-cols-4 gap-10">
-        <div class="md:col-span-2">
-            <div class="flex items-center gap-2 font-display font-bold text-xl text-white"><span class="text-primary text-2xl">◆</span> QRMap</div>
-            <p class="mt-4 text-sm max-w-sm leading-relaxed">Le GPS s'arrête à l'entrée. QRMap commence là.</p>
-            <p class="mt-6 text-xs text-white/40">Navigation intérieure 2D/3D · Sans GPS · Sans installation · Activé par un scan QR</p>
-            <!-- Réseaux sociaux -->
-            <!-- TODO: remplacer par les URLs des pages LinkedIn et Facebook une fois créées -->
-            <div class="mt-6 flex items-center gap-3">
-                <a href="#" aria-label="LinkedIn" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/70 hover:text-primary hover:border-primary transition"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
-                <a href="#" aria-label="Facebook" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/70 hover:text-primary hover:border-primary transition"><i data-lucide="facebook" class="w-4 h-4"></i></a>
-            </div>
-        </div>
-        <div>
-            <p class="font-display font-bold text-white mb-4">Navigation</p>
-            <ul class="space-y-2 text-sm">
-                <li><a href="#produit" class="hover:text-primary">Produit</a></li>
-                <li><a href="#marches" class="hover:text-primary">Marchés</a></li>
-                <li><a href="#tarifs" class="hover:text-primary">Tarifs</a></li>
-                <li><a href="#apropos" class="hover:text-primary">À propos</a></li>
-                <li><a href="#contact" class="hover:text-primary">Contact</a></li>
-            </ul>
-        </div>
-        <div>
-            <p class="font-display font-bold text-white mb-4">Contact</p>
-            <ul class="space-y-2 text-sm">
-                <li>Gare marchande - Yaoundé, Cameroun</li>
-                <li><a class="hover:text-primary" href="mailto:contact@qrmap.app">contact@qrmap.app</a></li>
-                <li><a class="hover:text-primary" href="https://wa.me/237695249549">WhatsApp : +237 695 249 549</a></li>
-            </ul>
-        </div>
-    </div>
-    <div class="border-t border-white/10">
-        <div class="mx-auto max-w-7xl px-5 sm:px-8 py-6 text-xs text-white/40 flex flex-wrap items-center justify-between gap-3">
-            <p>© 2026 QRMap · Gare marchande - Yaoundé, Cameroun · contact@qrmap.app</p>
-            <p class="flex items-center gap-3"><a href="#mentions" class="hover:text-primary">Mentions légales</a><span class="text-white/20">·</span><a href="#confidentialite" class="hover:text-primary">Confidentialité</a><span class="text-white/20">·</span><span>Made with ◆ in Africa</span></p>
-        </div>
-    </div>
-</footer>
+@endsection
 
-<!-- Bouton flottant WhatsApp -->
-<a href="https://wa.me/237695249549" target="_blank" rel="noopener" aria-label="Contacter sur WhatsApp" onclick="trackEvent('click_whatsapp_float')"
-   class="fixed bottom-6 right-6 z-[9999] w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-transform">
-    <i data-lucide="message-circle" class="w-7 h-7"></i>
-</a>
-
+@push('scripts')
+@verbatim
 <script>
-    // Menu mobile (hamburger)
-    function toggleMenu(){
-        const m = document.getElementById('mobileMenu');
-        const btn = document.getElementById('menuBtn');
-        const open = m.classList.toggle('hidden') === false;
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        document.getElementById('menuIcon').setAttribute('data-lucide', open ? 'x' : 'menu');
-        lucide.createIcons();
+/* Simulateur QRMap — même calcul que la maquette.
+   Grille tarifaire et hypothèses par défaut : à ajuster ici. */
+(function () {
+  const root = document.getElementById('simulateur');
+  if (!root) return;
+  const PRESETS = {
+    hopital: { visitors: 800,  pct: 30, minutes: 1.5 },
+    admin:   { visitors: 400,  pct: 35, minutes: 1.5 },
+    banque:  { visitors: 250,  pct: 20, minutes: 1 },
+    campus:  { visitors: 1500, pct: 10, minutes: 1 },
+    mall:    { visitors: 3000, pct: 5,  minutes: 1 },
+  };
+  const PLANS = {
+    Starter:    { install: 250000,  annual: 240000,  maxFloors: 3,  maxRooms: 20,  maxQr: 10 },
+    Pro:        { install: 600000,  annual: 600000,  maxFloors: 8,  maxRooms: 60,  maxQr: 25 },
+    Enterprise: { install: 1500000, annual: 1500000, maxFloors: 99, maxRooms: 9999, maxQr: 9999 },
+  };
+  const TYPES = { hopital: 'Hôpital ou clinique', admin: 'Administration', banque: 'Agence bancaire', campus: 'Université ou campus', mall: 'Centre commercial' };
+  const num = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  const fmt = n => num(n) + ' FCFA';
+  const field = k => root.querySelector('[data-k="' + k + '"]');
+
+  function read() {
+    const s = {};
+    ['floors', 'rooms', 'visitors', 'changes', 'pct', 'minutes', 'hourly'].forEach(k => s[k] = parseFloat(field(k).value));
+    s.type = field('type').value;
+    s.sign = field('sign').checked;
+    return s;
+  }
+
+  function compute(s) {
+    const asksPerDay = s.visitors * s.pct / 100;
+    const hoursMonth = asksPerDay * s.minutes * 26 / 60;
+    const valueYear = hoursMonth * 12 * s.hourly;
+    const reprintYear = s.changes * 20000;
+    const gainYear = valueYear + reprintYear;
+    const qrCount = Math.max(3, 1 + s.floors * 2 + Math.floor(s.rooms / 15));
+    let planName = 'Enterprise';
+    for (const k of ['Starter', 'Pro']) {
+      const p = PLANS[k];
+      if (s.floors <= p.maxFloors && s.rooms <= p.maxRooms && qrCount <= p.maxQr) { planName = k; break; }
     }
-    function closeMenu(){
-        const m = document.getElementById('mobileMenu');
-        if (!m.classList.contains('hidden')) {
-            m.classList.add('hidden');
-            document.getElementById('menuBtn').setAttribute('aria-expanded','false');
-            document.getElementById('menuIcon').setAttribute('data-lucide','menu');
-            lucide.createIcons();
-        }
-    }
-
-    // Icônes Lucide
-    lucide.createIcons();
-
-    // Formulaire de leads -> WhatsApp pré-rempli (sans backend)
-    // TODO: brancher sur un backend/CRM plus tard
-    function sendLead(e){
-        e.preventDefault();
-        const f = e.target;
-        const nom = f.nom.value.trim();
-        const org = f.org.value.trim();
-        const tel = f.tel.value.trim();
-        const email = f.email.value.trim();
-        const type = f.type.value;
-        const message = f.message.value.trim();
-
-        let txt = `Bonjour QRMap, je suis ${nom} de ${org}. `;
-        txt += `Type de bâtiment : ${type}. `;
-        if (message) txt += `${message}. `;
-        txt += `Me recontacter au ${tel}.`;
-        if (email) txt += ` Email : ${email}.`;
-
-        trackEvent('submit_lead_form',{type:type});
-        const url = 'https://wa.me/237695249549?text=' + encodeURIComponent(txt);
-        window.open(url, '_blank');
-        return false;
-    }
-
-    // Reveal on scroll
-    const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-            if (e.isIntersecting) { e.target.classList.add('animate-reveal'); io.unobserve(e.target); }
-        });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
-</script>
-
-<script>
-// ===== Traduction FR <-> EN (échange de texte, sans toucher au HTML) =====
-(function(){
-    const DICT = {"Produit": "Product", "Marchés": "Markets", "Démo": "Demo", "Présentation": "Presentation", "Tarifs": "Pricing", "FAQ": "FAQ", "Contact": "Contact", "Essayer la démo": "Try the demo", "Navigation intérieure · Safe buildings": "Indoor navigation · Safe buildings", "Le GPS s'arrête à l'entrée.": "GPS stops at the entrance.", "QRMap commence là.": "QRMap takes over.", "Transformez un simple QR code imprimé en guide interactif 2D/3D. Sans GPS. Sans application. Depuis n'importe quel smartphone.": "Turn a simple printed QR code into an interactive 2D/3D guide. No GPS. No app. From any smartphone.", "Voir la présentation": "View presentation", "En savoir plus": "Learn more", "Sans GPS": "No GPS", "Sans app store": "No app store", "Offline-ready": "Offline-ready", "Destination": "Destination", "Service Cardiologie": "Cardiology Dept.", "2 min": "2 min", "QR scanné": "QR scanned", "Le constat": "The problem", "Le GPS s'arrête à l'entrée des bâtiments.": "GPS stops at the door of buildings.", "10 à 25 min": "10 to 25 min", "perdues par visiteur": "lost per visitor", "dans les grands bâtiments à cause d'une signalétique insuffisante : hôpitaux, administrations, campus, centres commerciaux.": "in large buildings due to poor signage: hospitals, government offices, campuses, shopping malls.", "0 solution": "0 solution", "locale déployée": "deployed locally", "aucune navigation intérieure commerciale n'est déployée au Cameroun aujourd'hui, quel que soit le type de bâtiment.": "no commercial indoor navigation is deployed in Cameroon today, whatever the building type.", "Des milliers": "Thousands", "de visiteurs par jour": "of visitors per day", "dans les hôpitaux, banques, administrations et grands événements — sans aucun système d'orientation dynamique.": "in hospitals, banks, government offices and large events — with no dynamic wayfinding system.", "Comment ça marche": "How it works", "3 étapes. Aucune infrastructure.": "3 steps. No infrastructure.", "On cartographie": "We map it", "Nous modélisons votre bâtiment : étages, salles, couloirs, points d'intérêt.": "We model your building: floors, rooms, corridors, points of interest.", "On installe les QR codes": "We install the QR codes", "Impression et placement aux points stratégiques. Aucun matériel spécifique.": "Printed and placed at key points. No special hardware.", "Vos visiteurs scannent": "Your visitors scan", "Un scan suffit pour ouvrir le plan interactif. Aucune installation requise.": "One scan opens the interactive map. No install required.", "Ouvrir la démo": "Open the demo", "Scannez, comme vos visiteurs le feront.": "Scan it, just like your visitors will.", "Ce QR ouvre la démo QRMap.": "This QR opens the QRMap demo.", "Une plateforme. Six super-pouvoirs.": "One platform. Six superpowers.", "Navigation 2D interactive": "Interactive 2D navigation", "Plans d'étage dynamiques mis à jour en temps réel.": "Dynamic floor plans updated in real time.", "Visualisation 3D immersive": "Immersive 3D visualization", "Rendu THREE.js du bâtiment, rotation et exploration libre.": "THREE.js building render, free rotation and exploration.", "PWA offline-ready": "Offline-ready PWA", "Fonctionne en 2G/3G. Aucun téléchargement sur app store.": "Works on 2G/3G. No app store download.", "Tableau de bord analytique": "Analytics dashboard", "Statistiques de scans en temps réel, données d'affluence, rapports.": "Real-time scan stats, footfall data, reports.", "Architecture multi-sites": "Multi-site architecture", "Une plateforme pour un réseau hospitalier, une université ou une banque.": "One platform for a hospital network, a university or a bank.", "Module évacuation d'urgence": "Emergency evacuation module", "Guidage dynamique vers les sorties, conforme sécurité incendie.": "Dynamic guidance to exits, fire-safety compliant.", "Conçu pour les infrastructures qui comptent.": "Built for the infrastructure that matters.", "Santé": "Healthcare", "Hôpitaux, cliniques, centres d'urgence.": "Hospitals, clinics, emergency centers.", "Banques": "Banks", "Agences multi-niveaux, expérience client.": "Multi-level branches, customer experience.", "Administrations": "Government", "Ministères, mairies, CNPS.": "Ministries, city halls, public agencies.", "Universités": "Universities", "Campus, grandes écoles.": "Campuses, higher-education schools.", "Entreprises": "Enterprises", "Bâtiments privés à multiniveaux.": "Private multi-level buildings.", "Événements": "Events", "Foires, salons, conférences, concerts : un plan temporaire déployé en quelques jours.": "Fairs, expos, conferences, concerts: a temporary map deployed in a few days.", "< 2 min": "< 2 min", "Délai d'orientation visé": "Target wayfinding time", "vs 10–25 min aujourd'hui": "vs 10–25 min today", "200 sites": "200 sites", "Marché adressable": "Addressable market", "au Cameroun": "in Cameroon", "Pénétration mobile": "Mobile penetration", "0 FCFA": "0 FCFA", "Matériel spécifique": "Special hardware", "requis": "required", "Une offre pour chaque bâtiment.": "A plan for every building.", "installation": "installation", "abonnement annuel": "annual subscription", "à la plateforme. Le tarif s'adapte à la taille de votre site.": "to the platform. Pricing scales with the size of your site.", "Starter": "Starter", "Le site unique": "The single site", "Pour une clinique, une agence bancaire ou une administration à site unique.": "For a clinic, a bank branch or a single-site government office.", "Sur devis": "On quote", "Installation + abonnement annuel": "Installation + annual subscription", "1 bâtiment · jusqu'à 3 étages": "1 building · up to 3 floors", "Jusqu'à 10 QR codes": "Up to 10 QR codes", "Jusqu'à 20 destinations": "Up to 20 destinations", "Mises à jour à distance": "Remote updates", "Support email & WhatsApp": "Email & WhatsApp support", "Demander un devis": "Request a quote", "Le plus choisi": "Most popular", "Pro": "Pro", "Le bâtiment complexe": "The complex building", "Pour un hôpital, un centre commercial, une université ou un grand siège.": "For a hospital, a mall, a university or a large HQ.", "Jusqu'à 3 bâtiments · étages étendus": "Up to 3 buildings · extended floors", "Jusqu'à 40 QR codes": "Up to 40 QR codes", "Jusqu'à 60 destinations": "Up to 60 destinations", "Tout le Starter + vue 3D immersive": "Everything in Starter + immersive 3D view", "Support prioritaire": "Priority support", "Enterprise": "Enterprise", "Le réseau multi-sites": "The multi-site network", "Pour un réseau hospitalier, un groupe bancaire ou une université multi-campus.": "For a hospital network, a banking group or a multi-campus university.", "Sur mesure": "Custom", "Tarification dédiée": "Dedicated pricing", "Bâtiments, étages, QR & destinations illimités": "Unlimited buildings, floors, QR codes & destinations", "Tout le Pro + gestion multi-sites centralisée": "Everything in Pro + centralized multi-site management", "Intégrations sur mesure": "Custom integrations", "Accompagnement dédié": "Dedicated onboarding", "Engagement de service (SLA)": "Service-level agreement (SLA)", "Nous consulter": "Contact us", "parlons de votre projet": "let's talk about your project", "À propos": "About", "Conçu au Cameroun, pensé pour l'Afrique.": "Built in Cameroon, made for Africa.", "QRMap est né d'un constat simple : chaque jour, des milliers de visiteurs se perdent dans nos hôpitaux, banques, universités et administrations, faute de repères. Nous avons créé la première solution de navigation intérieure conçue pour nos réalités : mobile-first, légère, sans application à installer et sans infrastructure coûteuse. Notre ambition : qu'on ne se perde plus jamais dans un bâtiment, à Yaoundé comme partout en Afrique.": "QRMap was born from a simple observation: every day, thousands of visitors get lost in our hospitals, banks, universities and government offices, for lack of guidance. We built the first indoor navigation solution designed for our realities: mobile-first, lightweight, with no app to install and no costly infrastructure. Our ambition: that no one ever gets lost in a building again, in Yaoundé as everywhere in Africa.", "Questions fréquentes.": "Frequently asked questions.", "Faut-il installer une application ?": "Do I need to install an app?", "Non. QRMap fonctionne directement dans le navigateur de votre téléphone. Scannez le QR code, le plan s'ouvre immédiatement.": "No. QRMap runs directly in your phone's browser. Scan the QR code and the map opens instantly.", "Faut-il une connexion internet ?": "Do I need an internet connection?", "Une connexion suffit au premier chargement. QRMap est conçu pour les connexions lentes (2G/3G) et reste utilisable ensuite même si le réseau est instable à l'intérieur du bâtiment.": "A connection is only needed for the first load. QRMap is built for slow connections (2G/3G) and stays usable even if the network is unstable inside the building.", "Ça marche sur tous les téléphones ?": "Does it work on all phones?", "Oui, sur tout smartphone capable de scanner un QR code — soit via l'appareil photo, soit via une application de scan. Aucun téléphone récent ou haut de gamme n'est nécessaire.": "Yes, on any smartphone that can scan a QR code — either via the camera or a scanning app. No recent or high-end phone required.", "Combien de temps prend le déploiement ?": "How long does deployment take?", "Selon la taille du bâtiment, de quelques jours à quelques semaines : cartographie, génération des QR codes, impression et pose. Aucun capteur, aucune balise, aucun câblage.": "Depending on the building size, from a few days to a few weeks: mapping, QR code generation, printing and installation. No sensors, no beacons, no wiring.", "Et si mon bâtiment change (travaux, nouveaux services) ?": "What if my building changes (renovations, new services)?", "Le plan est mis à jour à distance depuis notre plateforme. Les QR codes déjà affichés restent valables : ils pointent toujours vers la version à jour.": "The map is updated remotely from our platform. QR codes already posted stay valid: they always point to the latest version.", "QRMap fonctionne-t-il pour un événement temporaire ?": "Does QRMap work for a temporary event?", "Oui. Foires, salons, conférences, concerts : nous déployons un plan temporaire en quelques jours, retiré à la fin de l'événement.": "Yes. Fairs, expos, conferences, concerts: we deploy a temporary map in a few days, removed at the end of the event.", "votre bâtiment": "your building", "Les premiers déploiements pilotes sont en préparation. Rejoignez les organisations qui transforment l'expérience de leurs visiteurs.": "The first pilot deployments are underway. Join the organizations transforming their visitors' experience.", "Planifier une démonstration gratuite": "Schedule a free demo", "Télécharger le dossier de présentation": "Download the pitch deck", "Parlez-nous de votre bâtiment": "Tell us about your building", "Remplissez ce formulaire, nous vous recontactons rapidement.": "Fill in this form and we'll get back to you quickly.", "Nom complet *": "Full name *", "Organisation *": "Organization *", "Téléphone / WhatsApp *": "Phone / WhatsApp *", "Email": "Email", "Type de bâtiment": "Building type", "Hôpital / Clinique": "Hospital / Clinic", "Banque": "Bank", "Administration": "Government office", "Université / École": "University / School", "Centre commercial": "Shopping mall", "Événement (foire, salon, concert)": "Event (fair, expo, concert)", "Autre": "Other", "Message": "Message", "Être recontacté": "Get contacted", "Mentions légales": "Legal notice", "Éditeur :": "Publisher:", "QRMap, Yaoundé, Cameroun.": "QRMap, Yaoundé, Cameroon.", "Contact :": "Contact:", "· WhatsApp": "· WhatsApp", "Hébergeur :": "Host:", "à renseigner.": "to be provided.", "Confidentialité": "Privacy", "Les informations transmises via le formulaire (nom, organisation, téléphone, email, message) sont utilisées": "The information submitted via the form (name, organization, phone, email, message) is used", "uniquement pour vous recontacter": "solely to contact you back", "Elles ne sont ni revendues, ni cédées à des tiers. Vous pouvez demander leur suppression à tout moment via": "It is never resold or shared with third parties. You may request its deletion at any time via", "Le GPS s'arrête à l'entrée. QRMap commence là.": "GPS stops at the entrance. QRMap takes over.", "Navigation intérieure 2D/3D · Sans GPS · Sans installation · Activé par un scan QR": "Indoor navigation 2D/3D · No GPS · No install · Powered by a QR scan", "Navigation": "Navigation", "Yaoundé, Cameroun": "Yaoundé, Cameroon", "WhatsApp : +237 695 249 549": "WhatsApp: +237 695 249 549", "© 2026 QRMap · Yaoundé, Cameroun · contact@qrmap.app": "© 2026 QRMap · Yaoundé, Cameroon · contact@qrmap.app", "Made with ◆ in Africa": "Made with ◆ in Africa", "Votre nom": "Your name", "Votre structure": "Your organization", "+237 6XX XXX XXX": "+237 6XX XXX XXX", "vous@exemple.com": "you@example.com", "Décrivez votre besoin...": "Describe your need..."};           // FR -> EN
-    let snapshot = null;             // textes FR d'origine (nœuds + placeholders)
-
-    function collectNodes(){
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-            acceptNode(n){
-                if(!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-                const p = n.parentNode;
-                if(p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE')) return NodeFilter.FILTER_REJECT;
-                return NodeFilter.FILTER_ACCEPT;
-            }
-        });
-        const nodes = []; let n;
-        while(n = walker.nextNode()) nodes.push(n);
-        return nodes;
-    }
-
-    function snap(){
-        // mémorise le FR d'origine une seule fois
-        const nodes = collectNodes();
-        snapshot = { text: nodes.map(n => ({node:n, fr:n.nodeValue})),
-                     ph: Array.from(document.querySelectorAll('[placeholder]')).map(e => ({el:e, fr:e.getAttribute('placeholder')})) };
-    }
-
-    window.setLang = function(lang){
-        if(!snapshot) snap();
-        const toEN = (lang === 'en');
-        // Textes
-        snapshot.text.forEach(item => {
-            const raw = item.fr;
-            const key = raw.trim();
-            if(toEN && DICT[key]){
-                item.node.nodeValue = raw.replace(key, DICT[key]);
-            } else {
-                item.node.nodeValue = raw; // restaure FR
-            }
-        });
-        // Placeholders
-        snapshot.ph.forEach(item => {
-            const key = (item.fr||'').trim();
-            item.el.setAttribute('placeholder', (toEN && DICT[key]) ? DICT[key] : item.fr);
-        });
-        // <html lang> + mémorisation
-        document.documentElement.setAttribute('lang', lang);
-        try { localStorage.setItem('qrmap-lang', lang); } catch(e){}
-        // état visuel des boutons
-        document.querySelectorAll('[data-lang-btn]').forEach(b => {
-            const on = b.getAttribute('data-lang-btn') === lang;
-            b.classList.toggle('text-primary', on);
-            b.classList.toggle('font-bold', on);
-        });
-        try { trackEvent('switch_lang', { lang: lang }); } catch(e){}
+    const plan = PLANS[planName];
+    const planWhy = planName === 'Starter' ? 'jusqu’à 3 étages et 20 destinations'
+                  : planName === 'Pro' ? 'jusqu’à 60 destinations, statistiques et module d’urgence'
+                  : 'sites multiples, destinations illimitées, accompagnement dédié';
+    const year1Cost = plan.install + plan.annual;
+    const net1 = gainYear - year1Cost;
+    const months = gainYear > 0 ? year1Cost / (gainYear / 12) : Infinity;
+    const ok = months <= 24;
+    const body = [
+      'Bonjour, je souhaite un diagnostic QRMap pour mon bâtiment.', '',
+      'Type : ' + TYPES[s.type] + ' · ' + s.floors + ' niveaux · ' + s.rooms + ' destinations',
+      'Visiteurs par jour : ' + s.visitors + ' · Changements par an : ' + s.changes,
+      'Formule estimée : ' + planName + (s.sign ? ' + signalétique physique' : ''), '',
+      'Nom :', 'Établissement :', 'Téléphone / WhatsApp :'
+    ].join('\n');
+    return {
+      floorsLabel: s.floors + (s.floors > 1 ? ' niveaux' : ' niveau'),
+      roomsLabel: s.rooms + ' destinations',
+      visitorsLabel: num(s.visitors) + ' / jour',
+      changesLabel: s.changes + ' / an',
+      pctLabel: s.pct + ' %',
+      minutesLabel: String(s.minutes).replace('.', ',') + ' min',
+      hourlyLabel: fmt(s.hourly) + ' / h',
+      hoursMonth: num(hoursMonth), valueYear: fmt(valueYear), reprintYear: fmt(reprintYear),
+      planName, planWhy, qrCount: String(qrCount),
+      install: fmt(plan.install), annual: fmt(plan.annual),
+      payback: ok ? '≈ ' + Math.max(1, Math.ceil(months)) + ' mois' : 'Plus de 2 ans',
+      paybackNote: ok ? 'Mise en place et première année d’abonnement remboursées par le temps d’accueil libéré.'
+                      : 'Avec ces hypothèses, le gain principal n’est pas financier : confort des visiteurs, image, accessibilité.',
+      netYear1: (net1 >= 0 ? '+ ' : '− ') + fmt(Math.abs(net1)),
+      netColor: net1 >= 0 ? '#4fffb0' : '#ffb4a8',
+      mailto: 'mailto:contact@qrmap.app?subject=' + encodeURIComponent('Diagnostic QRMap — ' + planName) + '&body=' + encodeURIComponent(body),
+      _plan: planName,
     };
+  }
 
-    // Appliquer la préférence mémorisée au chargement (défaut FR)
-    document.addEventListener('DOMContentLoaded', function(){
-        let saved = 'fr';
-        try { saved = localStorage.getItem('qrmap-lang') || 'fr'; } catch(e){}
-        if(saved === 'en') setLang('en'); else setLang('fr');
-    });
+  function render() {
+    const s = read(), v = compute(s);
+    root.querySelectorAll('[data-out]').forEach(el => { const k = el.dataset.out; if (k in v) el.textContent = v[k]; });
+    root.querySelectorAll('[data-color]').forEach(el => { el.style.color = v[el.dataset.color]; });
+    root.querySelectorAll('[data-href]').forEach(el => { el.href = v[el.dataset.href]; });
+    root.querySelectorAll('[data-show]').forEach(el => { el.hidden = !s[el.dataset.show]; });
+    return v;
+  }
+
+  field('type').addEventListener('change', e => {
+    const p = PRESETS[e.target.value] || {};
+    Object.keys(p).forEach(k => { field(k).value = p[k]; });
+    render();
+  });
+  root.querySelectorAll('input[data-k]').forEach(el => el.addEventListener('input', render));
+  root.querySelector('[data-href="mailto"]').addEventListener('click', () => {
+    const v = render();
+    if (window.trackEvent) trackEvent('simulator_lead', { plan: v._plan, type: field('type').value });
+  });
+  render();
 })();
 </script>
-<script>
-    function updateClock() {
-        const now = new Date();
-        let hours = now.getHours();
-        const minutes = now.getMinutes().toString().padStart(2, '0');
-        document.getElementById('live-clock').textContent = `${hours}:${minutes}`;
-    }
-
-    updateClock();
-    setInterval(updateClock, 1000 * 30); // met à jour toutes les 30 secondes
-</script>
-</body>
-</html>
+@endverbatim
+@endpush

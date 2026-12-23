@@ -221,6 +221,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
+@isset($demoBundle) @include('partials.demo-shim') @endisset
 @include('partials.room-types')
 @include('partials.qrmap-pathfinder')
 @include('partials.qrmap-planview')
