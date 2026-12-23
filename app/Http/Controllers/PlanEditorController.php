@@ -690,9 +690,9 @@ class PlanEditorController extends Controller
     }
 
     /**
-     * POST /plan-editor/translate — bouton « Traduire en anglais (IA) » de l'éditeur.
-     * Body : { items: [{key, text}], context?: "Site — Bâtiment" }
-     * Réponse : { translations: { key: "English text" } }
+     * POST /plan-editor/translate — bouton « Compléter FR ⇄ EN (IA) » de l'éditeur.
+     * Body : { items: [{key, text}], context?: "Site — Bâtiment" }  (texte en français OU en anglais)
+     * Réponse : { translations: { key: {lang: "fr"|"en"|"other", fr: "…", en: "…"} } }
      * Rien n'est enregistré ici : l'éditeur remplit ses champs, l'admin relit puis enregistre.
      */
     public function translate(Request $request): JsonResponse
@@ -710,7 +710,7 @@ class PlanEditorController extends Controller
         }
 
         try {
-            $out = \App\Services\Ai\Translator::fromConfig()->toEnglish($texts, (string) ($data['context'] ?? ''));
+            $out = \App\Services\Ai\Translator::fromConfig()->bilingual($texts, (string) ($data['context'] ?? ''));
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('Traduction IA impossible', ['error' => $e->getMessage()]);
             return response()->json(['message' => "Le service de traduction ne répond pas. Réessayez dans un instant."], 503);

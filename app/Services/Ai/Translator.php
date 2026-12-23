@@ -1,14 +1,16 @@
 <?php
 // app/Services/Ai/Translator.php
 //
-// Traduit en anglais les textes affichés aux visiteurs (noms d'étages, de pièces,
-// de destinations, emplacements des QR codes) pour le bouton « Traduire en
-// anglais (IA) » de l'éditeur de plan. Les traductions sont proposées, jamais
-// enregistrées d'office : l'admin les relit dans l'éditeur avant d'enregistrer.
+// Complète en français et en anglais les textes affichés aux visiteurs (noms
+// d'étages, de pièces, de destinations, emplacements des QR codes) pour le bouton
+// « Compléter FR ⇄ EN (IA) » de l'éditeur de plan. Chaque texte peut être saisi
+// dans l'une ou l'autre langue (clients francophones et anglophones). Les
+// traductions sont proposées, jamais enregistrées d'office : l'admin relit dans
+// l'éditeur avant d'enregistrer.
 //
-//   $t = Translator::fromConfig();
-//   $t->toEnglish(['t0' => 'Salle d\'attente', 't1' => 'Bâtiment B'], 'Hôpital Laquintinie');
-//   // ['t0' => 'Waiting room', 't1' => 'Building B']
+//   Translator::fromConfig()->bilingual(['t0' => "Salle d'attente", 't1' => 'Main corridor']);
+//   // ['t0' => ['lang'=>'fr','fr'=>"Salle d'attente",'en'=>'Waiting room'],
+//   //  't1' => ['lang'=>'en','fr'=>'Couloir principal','en'=>'Main corridor']]
 
 namespace App\Services\Ai;
 
@@ -31,11 +33,16 @@ class Translator
     }
 
     /**
-     * @param  array<string,string> $texts   clé => texte français
+     * Complète les deux langues : chaque texte peut être saisi en français OU en
+     * anglais (clients francophones et anglophones) ; le modèle détecte sa langue
+     * et renvoie la version française et la version anglaise.
+     *
+     * @param  array<string,string> $texts   clé => texte saisi (français ou anglais)
      * @param  string               $context nom du site / bâtiment, pour lever les ambiguïtés
-     * @return array<string,string>          clé => texte anglais (clés inconnues ignorées)
+     * @return array<string,array{lang:string,fr:string,en:string}>
+     *         lang : 'fr' | 'en' | 'other' (nom propre, autre langue : recopié tel quel)
      */
-    public function toEnglish(array $texts, string $context = ''): array
+    public function bilingual(array $texts, string $context = ''): array
     {
         $texts = array_filter(array_map(fn ($t) => trim((string) $t), $texts), fn ($t) => $t !== '');
         $out = [];
@@ -45,44 +52,55 @@ class Translator
         return $out;
     }
 
+    /**
+     * Ancienne interface : traduction vers l'anglais seulement.
+     * @return array<string,string> clé => texte anglais
+     */
+    public function toEnglish(array $texts, string $context = ''): array
+    {
+        return array_map(fn ($r) => $r['en'], $this->bilingual($texts, $context));
+    }
+
     private function batch(array $texts, string $context): array
     {
         $items = [];
         foreach ($texts as $k => $t) {
-            $items[] = ['key' => (string) $k, 'fr' => mb_substr($t, 0, 255)];
+            $items[] = ['key' => (string) $k, 'text' => mb_substr($t, 0, 255)];
         }
 
         $prompt = <<<TXT
-Tu traduis en anglais les textes d'une application de navigation intérieure (QRMap) : noms d'étages, de pièces, de services et d'emplacements, tels qu'un visiteur anglophone les verra sur son téléphone.
+Tu prépares les textes d'une application de navigation intérieure (QRMap) en français ET en anglais : noms d'étages, de pièces, de services et d'emplacements, tels qu'un visiteur les verra sur son téléphone. Chaque texte a été saisi soit en français, soit en anglais.
 
-Règles :
-- Anglais clair et court, comme sur une signalétique (« Salle d'attente » → « Waiting room », « Rez-de-chaussée » → « Ground floor », « 1er étage » → « 1st floor », « Urgences » → « Emergency »).
-- Garde tels quels les noms propres, sigles, codes et numéros (« Bâtiment B » → « Building B », « Salle 101 » → « Room 101 », « HRW » reste « HRW »).
-- Un texte qui n'est pas en français (déjà en anglais, en allemand, un nom propre) est recopié sans changement.
-- Une traduction par clé, sans ajouter d'explication.
+Pour chaque texte :
+- "lang" : la langue du texte saisi, "fr" ou "en". "other" si c'est un nom propre, un sigle ou une autre langue (allemand…).
+- "fr" : la version française ; "en" : la version anglaise. La version dans la langue saisie est le texte d'origine, sans changement.
+- Style signalétique, clair et court (« Salle d'attente » ↔ « Waiting room », « Rez-de-chaussée » ↔ « Ground floor », « 1er étage » ↔ « 1st floor », « Urgences » ↔ « Emergency », « Ascenseur » ↔ « Elevator »).
+- Garde tels quels les noms propres, sigles, codes et numéros (« Bâtiment B » ↔ « Building B », « Salle 101 » ↔ « Room 101 », « HRW » reste « HRW »). Pour "other", "fr" et "en" reprennent le texte d'origine.
+- Une réponse par clé, sans explication.
 TXT;
         if ($context !== '') {
             $prompt .= "\n\nLieu : " . mb_substr($context, 0, 200);
         }
         $prompt .= "\n\nTextes (JSON) :\n" . json_encode($items, JSON_UNESCAPED_UNICODE);
 
+        $str = ['type' => 'string'];
         $format = [
             'type'        => 'json_schema',
             'json_schema' => [
-                'name'   => 'qrmap_translations',
+                'name'   => 'qrmap_bilingual',
                 'schema' => [
                     'type'       => 'object',
                     'properties' => [
-                        'translations' => [
+                        'items' => [
                             'type'  => 'array',
                             'items' => [
                                 'type'       => 'object',
-                                'properties' => ['key' => ['type' => 'string'], 'en' => ['type' => 'string']],
-                                'required'   => ['key', 'en'],
+                                'properties' => ['key' => $str, 'lang' => ['type' => 'string', 'enum' => ['fr', 'en', 'other']], 'fr' => $str, 'en' => $str],
+                                'required'   => ['key', 'lang', 'fr', 'en'],
                             ],
                         ],
                     ],
-                    'required'   => ['translations'],
+                    'required'   => ['items'],
                 ],
             ],
         ];
@@ -92,24 +110,21 @@ TXT;
         if (!is_array($data)) {
             throw new RuntimeException('Réponse du modèle illisible');
         }
-
-        // Formats acceptés : {"translations":[{key,en}]} ou directement {"clé":"texte"}
-        $pairs = [];
-        if (isset($data['translations']) && is_array($data['translations'])) {
-            foreach ($data['translations'] as $row) {
-                if (is_array($row) && isset($row['key'], $row['en'])) {
-                    $pairs[(string) $row['key']] = $row['en'];
-                }
-            }
-        } else {
-            $pairs = $data;
-        }
+        $rows = $data['items'] ?? $data['translations'] ?? [];
 
         $out = [];
-        foreach ($pairs as $k => $en) {
-            if (array_key_exists($k, $texts) && is_string($en) && trim($en) !== '') {
-                $out[$k] = mb_substr(trim($en), 0, 255);
-            }
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            if (!is_array($row) || !isset($row['key']) || !array_key_exists((string) $row['key'], $texts)) continue;
+            $k = (string) $row['key'];
+            $orig = $texts[$k];
+            $lang = in_array($row['lang'] ?? null, ['fr', 'en', 'other'], true) ? $row['lang'] : 'fr';
+            $fr = is_string($row['fr'] ?? null) && trim($row['fr']) !== '' ? trim($row['fr']) : $orig;
+            $en = is_string($row['en'] ?? null) && trim($row['en']) !== '' ? trim($row['en']) : $orig;
+            // La langue saisie garde toujours le texte d'origine
+            if ($lang === 'fr') $fr = $orig;
+            if ($lang === 'en') $en = $orig;
+            if ($lang === 'other') { $fr = $orig; $en = $orig; }
+            $out[$k] = ['lang' => $lang, 'fr' => mb_substr($fr, 0, 255), 'en' => mb_substr($en, 0, 255)];
         }
         return $out;
     }
