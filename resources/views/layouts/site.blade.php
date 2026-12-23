@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="QRMap">
 <meta property="og:title" content="@yield('og_title', "QRMap — Le GPS s'arrête à l'entrée. QRMap commence là.")">
 <meta property="og:description" content="@yield('description', 'Navigation intérieure sans application : scannez un QR code, suivez votre itinéraire pas à pas jusqu\'à la bonne porte.')">
-<meta property="og:image" content="https://qrmap.app/og-image.png">
+<meta property="og:image" content="@yield('og_image', 'https://qrmap.app/og-image.png')">
 <meta property="og:locale" content="fr_FR">
 <meta name="theme-color" content="#0b0d12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,6 +65,7 @@ input[type=range]{height:24px}
 </style>
 @endverbatim
 @stack('styles')
+@stack('head')
 </head>
 <body>
 <div style="font-family: 'DM Sans', sans-serif; color: #eef1f5; background: #0b0d12; min-width: 0">

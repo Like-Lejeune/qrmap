@@ -128,6 +128,9 @@
     <a href="{{ route('qrcodes.index') }}" class="nav-link {{ request()->routeIs('qrcodes.*') && !request()->routeIs('qrcodes.print') ? 'active' : '' }}">QR Codes</a>
     <a href="{{ route('qrcodes.print') }}" class="nav-link {{ request()->routeIs('qrcodes.print') ? 'active' : '' }}">Impression</a>
     <a href="{{ route('stats.index') }}" class="nav-link {{ request()->routeIs('stats.*') ? 'active' : '' }}">Stats</a>
+    @can('staff')
+    <a href="{{ route('admin.blog.index') }}" class="nav-link {{ request()->routeIs('admin.blog.*') ? 'active' : '' }}">Blog</a>
+    @endcan
     <div class="nav-spacer"></div>
     <a href="{{ route('export.qrcodes') }}" class="nav-link" style="font-size:12px;padding:0 10px;" title="Exporter CSV">↓ CSV</a>
     <button class="theme-toggle" onclick="toggleTheme()" title="Changer le thème" aria-label="Basculer thème clair / sombre">
