@@ -114,8 +114,16 @@ class AStarPathfinder
         if ($destIdx !== null && !empty($to['any_door'])) {
             $goals = [];
             foreach ($this->doorsOf($rooms[$destIdx]) as $d) {
+                // 'only_door' : porte imposée par l'admin, on ne vise qu'elle
+                if (!empty($to['only_door'])
+                    && (abs($d['x'] - $to['x']) >= 0.05 || abs($d['y'] - $to['y']) >= 0.05)) {
+                    continue;
+                }
                 $o = $this->doorOpening($rooms[$destIdx], $d);
                 $goals[] = $o['goal'];
+            }
+            if (!$goals) {
+                $goals = [[$endX, $endY]];
             }
         }
 
@@ -341,6 +349,84 @@ class AStarPathfinder
             return $this->roomCenter($room);
         }
         return $door + ['any_door' => true];
+    }
+
+    /** Distance max (en %) pour considérer qu'un point est « sur » une porte. */
+    public const DOOR_TOL = 3.0;
+
+    /** Porte de la pièce la plus proche du point (à DOOR_TOL près), ou null. */
+    public function doorNear(array $room, $p, float $tol = self::DOOR_TOL): ?array
+    {
+        $pt = $this->point($p);
+        if ($pt === null) {
+            return null;
+        }
+        $best = null;
+        foreach ($this->doorsOf($room) as $d) {
+            $dist = hypot($d['x'] - $pt['x'], $d['y'] - $pt['y']);
+            if ($dist <= $tol) {
+                $tol  = $dist;
+                $best = $d;
+            }
+        }
+        return $best;
+    }
+
+    /**
+     * Point d'arrivée d'un trajet vers une pièce. Règles :
+     * - pièce avec portes : toujours une porte. Une porte choisie par l'admin
+     *   (end_point posé sur une porte) est respectée ; sinon l'A* vise toutes
+     *   les portes et garde celle qui donne le chemin le plus court.
+     * - pièce sans porte : end_point enregistré, sinon le centre.
+     *
+     * @return array{0: array, 1: bool}  [$to, $solidEnd]
+     */
+    public function arrival(?array $room, $savedEndPoint = null): array
+    {
+        $ep = $this->point($savedEndPoint);
+
+        if ($room && $this->hasDoor($room)) {
+            $d = $ep ? $this->doorNear($room, $ep) : null;
+            if ($d) {
+                return [['x' => $d['x'], 'y' => $d['y'], 'any_door' => true, 'only_door' => true], true];
+            }
+            return [$this->targetPoint($room), true];
+        }
+        if ($ep) {
+            return [$ep, true];
+        }
+        if ($room) {
+            return [$this->roomCenter($room), false];
+        }
+        return [['x' => 50, 'y' => 50], false];
+    }
+
+    /**
+     * Un tracé enregistré reste valable s'il a au moins 2 points et, quand la
+     * pièce d'arrivée a des portes, s'il se termine sur l'une d'elles (sinon
+     * c'est un ancien tracé vers le centre : on le recalcule).
+     */
+    public function savedPathUsable(?array $room, $waypoints): bool
+    {
+        if (!is_array($waypoints) || count($waypoints) < 2) {
+            return false;
+        }
+        if (!$room || !$this->hasDoor($room)) {
+            return true;
+        }
+        return $this->doorNear($room, end($waypoints)) !== null;
+    }
+
+    /** Normalise un point {x,y} ou [x,y] ; null si invalide. */
+    private function point($p): ?array
+    {
+        if (is_array($p) && isset($p['x'], $p['y']) && is_numeric($p['x']) && is_numeric($p['y'])) {
+            return ['x' => (float) $p['x'], 'y' => (float) $p['y']];
+        }
+        if (is_array($p) && isset($p[0], $p[1]) && is_numeric($p[0]) && is_numeric($p[1])) {
+            return ['x' => (float) $p[0], 'y' => (float) $p[1]];
+        }
+        return null;
     }
 
     /**

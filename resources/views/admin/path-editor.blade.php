@@ -152,7 +152,7 @@
             <b>Déplacer</b> : glisse un point (libre). La <b>destination ★</b> est déplaçable, le <b>QR</b> et l'<b>ascenseur ↕</b> sont fixes.<br>
             <b>Ajouter</b> : survole un segment, ou double-clic sur la ligne.<br>
             <b>Supprimer</b> : sélectionne + <kbd>Suppr</kbd>, ou clic droit.<br>
-            <b>Portes</b> : ● porte, ◎ porte principale. En glissant la destination ★ près d'une porte, elle s'y aimante.
+            <b>Portes</b> : ● porte, ◎ porte principale. Si la pièce d'arrivée a des portes, le calcul vise la plus rapide d'accès et la ★ reste toujours sur une porte ; sans porte, elle va au centre.
         </div>
 
         <div class="sec">Infos</div>
@@ -308,6 +308,8 @@ function doorsOf(r){
     return out;
 }
 function allDoors(){return rooms.flatMap(doorsOf);}
+// Portes de la pièce de destination du tronçon (vide si elle n'en a pas)
+function destDoors(s){const r=s&&s.dest_room_id!=null?rooms.find(x=>String(x.id)===String(s.dest_room_id)):null;return r?doorsOf(r):[];}
 const DOOR_SNAP=2.5; // en % du plan
 var snapDoor=null;   // porte sur laquelle l'arrivée est aimantée pendant le glisser
 
@@ -398,14 +400,26 @@ svg.addEventListener('pointermove',e=>{
     const s=curSeg();
     if(s&&s.editable_end&&drag.i===anchors.length-1){
         let best=null,bd=DOOR_SNAP;
-        allDoors().forEach(d=>{const dd=Math.hypot(d.x-pt[0],d.y-pt[1]);if(dd<bd){bd=dd;best=d;}});
+        destDoors(s).forEach(d=>{const dd=Math.hypot(d.x-pt[0],d.y-pt[1]);if(dd<bd){bd=dd;best=d;}});
         snapDoor=best?best.key:null;
         if(best)pt=[best.x,best.y];
     }
     anchors[drag.i]=pt;
     markEdited();saveAnchorsToSeg();render();
 });
-svg.addEventListener('pointerup',()=>{drag=null;if(snapDoor){snapDoor=null;render();}buildLegs();});
+svg.addEventListener('pointerup',()=>{
+    // Pièce d'arrivée avec portes : la ★ finit forcément sur une de ses portes
+    const s=curSeg(), last=anchors.length-1;
+    if(drag&&s&&s.editable_end&&drag.i===last){
+        const ds=destDoors(s);
+        if(ds.length){
+            const p=anchors[last];
+            const d=ds.reduce((a,b)=>Math.hypot(b.x-p[0],b.y-p[1])<Math.hypot(a.x-p[0],a.y-p[1])?b:a);
+            if(d.x!==p[0]||d.y!==p[1]){anchors[last]=[d.x,d.y];saveAnchorsToSeg();toast('Arrivée placée sur la porte la plus proche');}
+        }
+    }
+    drag=null;snapDoor=null;render();buildLegs();
+});
 svg.addEventListener('dblclick',e=>{
     if(!anchors.length)return;
     const [x,y]=svgPt(e); let best=-1,bd=Infinity;

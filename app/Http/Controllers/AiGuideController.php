@@ -101,17 +101,8 @@ class AiGuideController extends Controller
         $saved = $override ? $override->segmentsData() : [];
         $lastSaved = $saved[count($saved) - 1] ?? null;
 
-        $ep = $lastSaved['end_point'] ?? null;
-        if (is_array($ep) && isset($ep['x'], $ep['y'])) {
-            $to = ['x' => (float) $ep['x'], 'y' => (float) $ep['y']];
-            $solid = true;
-        } elseif ($destRoom) {
-            $to = $finder->targetPoint($destRoom);
-            $solid = $finder->hasDoor($destRoom);
-        } else {
-            $to = ['x' => 50, 'y' => 50];
-            $solid = false;
-        }
+        // Même règle que la carte : porte choisie > porte la plus rapide > centre
+        [$to, $solid] = $finder->arrival($destRoom, $lastSaved['end_point'] ?? null);
 
         $steps = [];
         $meters = 0.0;
@@ -125,7 +116,9 @@ class AiGuideController extends Controller
 
         if ($qr->floor_id === $dest->floor_id) {
             $rooms = $qr->floor->rooms ?? [];
-            $path = ($saved[0]['waypoints'] ?? null) ?: ($finder->find($rooms, $from, $to, $solid) ?? [$from, $to]);
+            $path = $finder->savedPathUsable($destRoom, $saved[0]['waypoints'] ?? null)
+                ? $saved[0]['waypoints']
+                : ($finder->find($rooms, $from, $to, $solid) ?? [$from, $to]);
             $steps = $describer->describe($rooms, $path, $W, $D, $destRoom);
             $meters = $len($path);
         } else {
@@ -139,7 +132,9 @@ class AiGuideController extends Controller
             $cD = $connD ? $finder->roomCenter($connD) : $cC;
 
             $leg1 = ($saved[0]['waypoints'] ?? null) ?: ($finder->find($cr, $from, $cC) ?? [$from, $cC]);
-            $leg2 = ($saved[1]['waypoints'] ?? null) ?: ($finder->find($dr, $cD, $to, $solid) ?? [$cD, $to]);
+            $leg2 = $finder->savedPathUsable($destRoom, $saved[1]['waypoints'] ?? null)
+                ? $saved[1]['waypoints']
+                : ($finder->find($dr, $cD, $to, $solid) ?? [$cD, $to]);
 
             $s1 = $describer->describe($cr, $leg1, $W, $D, $connC);
             array_pop($s1); // pas d'« arrivée » devant l'ascenseur

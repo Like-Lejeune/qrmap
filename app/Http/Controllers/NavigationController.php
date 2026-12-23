@@ -110,25 +110,13 @@ class NavigationController extends Controller
             ->where('destination_id', $dest->id)
             ->first();
 
-        // ── Point d'arrivée : porte enregistrée > porte du plan > centre ───
-        if ($override && $override->hasEndPoint()) {
-            $to       = ['x' => (float) $override->end_point['x'], 'y' => (float) $override->end_point['y']];
-            $solidEnd = true;
-        } elseif ($destRoom && $finder->hasDoor($destRoom)) {
-            $to       = $finder->targetPoint($destRoom);   // porte déclarée dans le plan
-            $solidEnd = true;
-        } elseif ($destRoom) {
-            $to       = $finder->roomCenter($destRoom);     // centre (historique)
-            $solidEnd = false;
-        } else {
-            $to       = ['x' => 50, 'y' => 50];
-            $solidEnd = false;
-        }
+        // ── Point d'arrivée : porte (choisie ou la plus rapide) > centre ───
+        [$to, $solidEnd] = $finder->arrival($destRoom, $override->end_point ?? null);
 
         // ── Chemin ─────────────────────────────────────────────────────────
-        // 1. tracé manuel complet enregistré → servi tel quel
-        // 2. sinon A* (re)calculé vers $to (porte ou centre)
-        if ($override && !empty($override->waypoints)) {
+        // 1. tracé manuel enregistré (s'il finit bien sur une porte) → tel quel
+        // 2. sinon A* (re)calculé vers $to
+        if ($override && $finder->savedPathUsable($destRoom, $override->waypoints)) {
             $path   = $override->waypoints;
             $smooth = (bool) $override->smooth;
         } else {
@@ -186,16 +174,10 @@ class NavigationController extends Controller
             ->where('destination_id', $dest->id)
             ->first();
 
-        if ($override && $override->hasEndPoint()) {
-            $to       = ['x' => (float) $override->end_point['x'], 'y' => (float) $override->end_point['y']];
-            $solidEnd = true;
-        } elseif ($destRoom) {
-            $to       = $finder->targetPoint($destRoom);
-            $solidEnd = $finder->hasDoor($destRoom);
-        } else {
-            $to       = ['x' => 50, 'y' => 50];
-            $solidEnd = false;
-        }
+        $saved2 = $override
+            ? (is_array($override->segments) ? ($override->segments[1]['end_point'] ?? null) : $override->end_point)
+            : null;
+        [$to, $solidEnd] = $finder->arrival($destRoom, $saved2);
 
         // ── Tronçon 1 : départ → connecteur (étage courant) ────────────────
         if ($connCurrent) {
