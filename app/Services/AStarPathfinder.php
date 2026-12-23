@@ -51,15 +51,24 @@ class AStarPathfinder
     // Tolérance (en %) pour rattacher un point d'arrivée posé sur un mur
     private const EDGE_TOL = 0.75;
 
+    // Mots-clés reconnus dans les noms de pièces, en français ET en anglais
+    // (un client anglophone nomme ses zones « Corridor », « Elevator »…).
+    // À garder identiques dans partials/qrmap-pathfinder.blade.php (calcul sur le téléphone)
+    // et dans la fonction typeOf() de admin/plan-editor.blade.php.
     public const OPEN_KEYWORDS = [
         'couloir', 'hall', 'accueil', 'sortie', 'entrée', 'entree',
         'escalier', 'ascenseur', 'attente', 'circulation', 'palier',
         'allée', 'allee', 'galerie', 'lobby', 'lounge', 'foyer',
         'terrasse', 'passage', 'rampe', 'esplanade', 'parvis',
+        // anglais
+        'corridor', 'reception', 'entrance', 'exit', 'stair', 'elevator', 'lift',
+        'landing', 'waiting', 'walkway', 'aisle', 'gallery', 'terrace', 'ramp',
+        'concourse', 'atrium',
     ];
 
     public const CONNECTOR_KEYWORDS = [
         'ascenseur', 'escalier', 'palier', 'élévateur', 'elevateur',
+        'stair', 'elevator', 'lift', 'landing',
     ];
 
     /**

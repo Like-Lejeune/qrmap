@@ -30,13 +30,17 @@
     const EDGE_TOL = 0.75;   // tolérance (%) d'un point d'arrivée posé sur un mur
     const DOOR_TOL = 3.0;    // distance (%) pour considérer un point « sur » une porte
 
+    // Identiques à AStarPathfinder::OPEN_KEYWORDS / CONNECTOR_KEYWORDS (français + anglais)
     const OPEN_KEYWORDS = [
         'couloir', 'hall', 'accueil', 'sortie', 'entrée', 'entree',
         'escalier', 'ascenseur', 'attente', 'circulation', 'palier',
         'allée', 'allee', 'galerie', 'lobby', 'lounge', 'foyer',
         'terrasse', 'passage', 'rampe', 'esplanade', 'parvis',
+        'corridor', 'reception', 'entrance', 'exit', 'stair', 'elevator', 'lift',
+        'landing', 'waiting', 'walkway', 'aisle', 'gallery', 'terrace', 'ramp',
+        'concourse', 'atrium',
     ];
-    const CONNECTOR_KEYWORDS = ['ascenseur', 'escalier', 'palier', 'élévateur', 'elevateur'];
+    const CONNECTOR_KEYWORDS = ['ascenseur', 'escalier', 'palier', 'élévateur', 'elevateur', 'stair', 'elevator', 'lift', 'landing'];
 
     // Réplique de round() PHP : 1) pré-arrondi à 15 chiffres significatifs, qui
     // absorbe les erreurs de flottant (28.5/100*100 = 28.499999999999996 → 28.5),
