@@ -177,7 +177,7 @@
                 <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></svg>
             </button>
             <button class="btn" id="visionBtn" title="Le modèle de Meta lit une photo ou un PDF du plan et propose les pièces">✦ Lire un plan (IA)</button>
-            <button class="btn" id="translateBtn" title="Remplit les noms anglais vides (étages, pièces, destinations, QR) avec l'IA. Relisez, puis enregistrez.">✦ Traduire en anglais (IA)</button>
+            <button class="btn" id="translateBtn" title="Saisissez les noms en français ou en anglais : l'IA complète l'autre langue (étages, pièces, destinations, QR). Relisez, puis enregistrez.">✦ Compléter FR ⇄ EN (IA)</button>
             <button class="btn" id="importBtn">Importer JSON</button>
             <button class="btn" id="exportBtn">Exporter</button>
             <button class="btn accent" id="saveBtn">Enregistrer</button>
@@ -237,7 +237,7 @@
 
         <div id="propRoom" style="display:none">
             <div class="sec-title">Pièce</div>
-            <label class="f">Nom <span style="color:var(--muted);font-weight:400">(facultatif)</span></label>
+            <label class="f">Nom <span style="color:var(--muted);font-weight:400">(facultatif — français, ou anglais : « Compléter FR ⇄ EN » fera le reste)</span></label>
             <input class="f" id="rName" placeholder="(sans nom)">
             <label class="f">Nom en anglais <span style="color:var(--muted);font-weight:400">(vide = nom français)</span></label>
             <input class="f" id="rNameEn" placeholder="(English name)" lang="en">
@@ -1123,28 +1123,43 @@ function openVision(){
 function closeVision(){$('#visionOverlay').classList.remove('show');}
 $('#visionBtn').onclick=openVision;
 
-// ═════════ Traduction anglaise par l'IA ═════════
-// Ne remplit que les champs anglais VIDES : une traduction relue ou corrigée n'est jamais écrasée.
-// Rien n'est enregistré : l'admin relit dans le panneau, puis clique sur « Enregistrer ».
+// ═════════ Compléter français ⇄ anglais par l'IA ═════════
+// Chaque nom peut être saisi en français OU en anglais (clients francophones et anglophones).
+// - champ principal rempli, champ anglais vide : l'IA détecte la langue ;
+//     saisi en français → elle remplit l'anglais ;
+//     saisi en anglais  → l'anglais passe dans le champ anglais et le champ principal reçoit le français ;
+// - seul le champ anglais est rempli : le champ principal reçoit le français.
+// Ne touche jamais une paire déjà complète. Rien n'est enregistré : l'admin relit puis clique sur « Enregistrer ».
 function collectToTranslate(){
-    const items=[], setters={};
-    const add=(text,set)=>{text=(text||'').trim();if(!text)return;const k='t'+items.length;items.push({key:k,text});setters[k]=set;};
+    const items=[], apply={};
+    // get/set : accès au texte principal (français) et au texte anglais d'un même nom
+    const pair=(getMain,setMain,getEn,setEn)=>{
+        const m=(getMain()||'').trim(), e=(getEn()||'').trim();
+        if(m&&e)return;                       // déjà complet
+        const text=m||e;if(!text)return;
+        const k='t'+items.length;items.push({key:k,text});
+        apply[k]=r=>{
+            if(!m){setMain(r.fr);return 'fr';}          // seul l'anglais était saisi
+            if(r.lang==='en'){setMain(r.fr);setEn(m);return 'swap';}
+            setEn(r.en);return 'en';
+        };
+    };
     state.floors.forEach(f=>{
-        if(!(f.label_en||'').trim())add(f.label,v=>f.label_en=v);
+        pair(()=>f.label,v=>f.label=v,()=>f.label_en,v=>f.label_en=v);
         f.rooms.forEach(r=>{
-            if(!(r.name_en||'').trim())add(r.name,v=>r.name_en=v);
+            pair(()=>r.name,v=>r.name=v,()=>r.name_en,v=>r.name_en=v);
             if(r._dest){
-                if(!(r._dest.label_en||'').trim())add(r._dest.label||r.name,v=>r._dest.label_en=v);
-                if(!(r._dest.description_en||'').trim())add(r._dest.description,v=>r._dest.description_en=v);
+                pair(()=>r._dest.label,v=>r._dest.label=v,()=>r._dest.label_en,v=>r._dest.label_en=v);
+                pair(()=>r._dest.description,v=>r._dest.description=v,()=>r._dest.description_en,v=>r._dest.description_en=v);
             }
         });
     });
-    state.qrcodes.forEach(q=>{if(!(q.label_en||'').trim())add(q.label,v=>q.label_en=v);});
-    return {items,setters};
+    state.qrcodes.forEach(q=>pair(()=>q.label,v=>q.label=v,()=>q.label_en,v=>q.label_en=v));
+    return {items,apply};
 }
 async function translateAll(){
-    const {items,setters}=collectToTranslate();
-    if(!items.length){toast('Tout est déjà traduit en anglais');return;}
+    const {items,apply}=collectToTranslate();
+    if(!items.length){toast('Tous les noms existent déjà en français et en anglais');return;}
     const btn=$('#translateBtn');btn.disabled=true;const prev=btn.textContent;btn.textContent='Traduction… ('+items.length+')';
     try{
         const res=await fetch(window.__URLS__.translate,{
@@ -1154,10 +1169,14 @@ async function translateAll(){
         });
         const data=await res.json().catch(()=>({}));
         if(!res.ok)throw new Error(data.message||('Erreur '+res.status));
-        let n=0;
-        Object.entries(data.translations||{}).forEach(([k,v])=>{if(setters[k]&&v){setters[k](v);n++;}});
-        syncProps();render();renderFloors();
-        toast(n+' texte(s) traduit(s) — relisez, puis cliquez sur Enregistrer');
+        let toEn=0,toFr=0;
+        Object.entries(data.translations||{}).forEach(([k,r])=>{
+            if(!apply[k]||!r||typeof r!=='object')return;
+            const how=apply[k](r);if(how==='en')toEn++;else toFr++;
+        });
+        syncProps();render();renderFloors();updateFloorPill();
+        const parts=[];if(toEn)parts.push(toEn+' en anglais');if(toFr)parts.push(toFr+' en français');
+        toast((parts.join(', ')||'Aucun texte')+' — relisez, puis cliquez sur Enregistrer');
     }catch(e){toast('Traduction impossible : '+e.message);}
     finally{btn.disabled=false;btn.textContent=prev;}
 }
