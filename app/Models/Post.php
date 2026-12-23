@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 class Post extends Model
 {
     protected $fillable = [
-        'title', 'slug', 'excerpt', 'body', 'cover', 'author',
+        'title', 'slug', 'locale', 'excerpt', 'body', 'cover', 'author',
         'status', 'published_at', 'meta_description',
     ];
 
@@ -19,6 +19,18 @@ class Post extends Model
     public function scopePublished(Builder $q): Builder
     {
         return $q->where('status', 'published')->whereNotNull('published_at')->where('published_at', '<=', now());
+    }
+
+    /** Articles d'une langue ('fr' ou 'en'). */
+    public function scopeLocale(Builder $q, string $locale): Builder
+    {
+        return $q->where('locale', $locale === 'en' ? 'en' : 'fr');
+    }
+
+    /** Adresse publique de l'article (/blog/… ou /en/blog/…). */
+    public function getUrlAttribute(): string
+    {
+        return route(($this->locale === 'en' ? 'en.' : '') . 'blog.show', $this->slug);
     }
 
     public function getIsLiveAttribute(): bool
