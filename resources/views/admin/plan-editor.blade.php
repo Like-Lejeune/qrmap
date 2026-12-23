@@ -12,6 +12,7 @@
         store:  "{{ url('/plan-editor') }}",
         update: "{{ url('/plan-editor') }}",
         vision: "{{ url('/plan-editor/vision') }}",
+        translate: "{{ url('/plan-editor/translate') }}",
     };
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,6 +177,7 @@
                 <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></svg>
             </button>
             <button class="btn" id="visionBtn" title="Le modèle de Meta lit une photo ou un PDF du plan et propose les pièces">✦ Lire un plan (IA)</button>
+            <button class="btn" id="translateBtn" title="Remplit les noms anglais vides (étages, pièces, destinations, QR) avec l'IA. Relisez, puis enregistrez.">✦ Traduire en anglais (IA)</button>
             <button class="btn" id="importBtn">Importer JSON</button>
             <button class="btn" id="exportBtn">Exporter</button>
             <button class="btn accent" id="saveBtn">Enregistrer</button>
@@ -237,6 +239,8 @@
             <div class="sec-title">Pièce</div>
             <label class="f">Nom <span style="color:var(--muted);font-weight:400">(facultatif)</span></label>
             <input class="f" id="rName" placeholder="(sans nom)">
+            <label class="f">Nom en anglais <span style="color:var(--muted);font-weight:400">(vide = nom français)</span></label>
+            <input class="f" id="rNameEn" placeholder="(English name)" lang="en">
             <label class="f">Type</label>
             <select class="f" id="rType">
                 <option value="salle">Salle / Bureau (obstacle)</option>
@@ -272,6 +276,8 @@
             <div id="destFields" style="display:none">
                 <label class="f">Libellé affiché</label>
                 <input class="f" id="dLabel">
+                <label class="f">Libellé en anglais</label>
+                <input class="f" id="dLabelEn" placeholder="(vide = libellé français)" lang="en">
                 <label class="f">Catégorie</label>
                 <select class="f" id="dCat">
                     <option value="service">service</option>
@@ -282,6 +288,8 @@
                 </select>
                 <label class="f">Description</label>
                 <input class="f" id="dDesc">
+                <label class="f">Description en anglais</label>
+                <input class="f" id="dDescEn" lang="en">
             </div>
 
             <div class="sec-title">Portes de la pièce</div>
@@ -299,6 +307,8 @@
             <div class="sec-title">QR code</div>
             <label class="f">Libellé (emplacement)</label>
             <input class="f" id="qLabel">
+            <label class="f">Libellé en anglais</label>
+            <input class="f" id="qLabelEn" placeholder="(vide = libellé français)" lang="en">
             <div class="row2" style="margin-top:4px">
                 <div><label class="f">pos_x (%)</label><input class="f" id="qX" type="number"></div>
                 <div><label class="f">pos_y (%)</label><input class="f" id="qY" type="number"></div>
@@ -690,20 +700,21 @@ function syncProps(){
     $('#propRoom').style.display=r?'block':'none';
     $('#propQr').style.display=q?'block':'none';
     if(r){
-        $('#rName').value=r.name||'';$('#rId').value=r.id||'';$('#rType').value=typeOf(r);
+        $('#rName').value=r.name||'';$('#rNameEn').value=r.name_en||'';$('#rId').value=r.id||'';$('#rType').value=typeOf(r);
         $('#rShape').value=r.shape||'rect';
         $('#rX').value=r.x;$('#rY').value=r.y;$('#rW').value=r.w;$('#rH').value=r.h;
         $('#rIsDest').checked=!!r._dest;$('#destFields').style.display=r._dest?'block':'none';
-        if(r._dest){$('#dLabel').value=r._dest.label||r.name||'';$('#dCat').value=r._dest.category||'service';$('#dDesc').value=r._dest.description||'';}
+        if(r._dest){$('#dLabel').value=r._dest.label||r.name||'';$('#dLabelEn').value=r._dest.label_en||'';$('#dCat').value=r._dest.category||'service';$('#dDesc').value=r._dest.description||'';$('#dDescEn').value=r._dest.description_en||'';}
     }
-    if(q){$('#qLabel').value=q.label||'';$('#qX').value=q.pos_x;$('#qY').value=q.pos_y;}
+    if(q){$('#qLabel').value=q.label||'';$('#qLabelEn').value=q.label_en||'';$('#qX').value=q.pos_x;$('#qY').value=q.pos_y;}
     if(r)renderDoorList(r);
 }
 
-['rName','rId','rType','rShape','rX','rY','rW','rH'].forEach(id=>{
+['rName','rNameEn','rId','rType','rShape','rX','rY','rW','rH'].forEach(id=>{
     $('#'+id).addEventListener('input',()=>{
         const r=selRoom();if(!r)return;
         if(id==='rName')r.name=$('#rName').value;
+        if(id==='rNameEn')r.name_en=$('#rNameEn').value;
         if(id==='rId')r.id=$('#rId').value;
         if(id==='rType')r._type=$('#rType').value;
         if(id==='rShape'){
@@ -723,23 +734,25 @@ function syncProps(){
 });
 $('#rIsDest').addEventListener('change',()=>{
     const r=selRoom();if(!r)return;
-    if($('#rIsDest').checked)r._dest={label:r.name||'',category:'service',description:''};
+    if($('#rIsDest').checked)r._dest={label:r.name||'',label_en:r.name_en||'',category:'service',description:'',description_en:''};
     else delete r._dest;
     syncProps();render();
 });
-['dLabel','dCat','dDesc'].forEach(id=>{
+['dLabel','dLabelEn','dCat','dDesc','dDescEn'].forEach(id=>{
     $('#'+id).addEventListener('input',()=>{
         const r=selRoom();if(!r||!r._dest)return;
         r._dest.label=$('#dLabel').value;r._dest.category=$('#dCat').value;r._dest.description=$('#dDesc').value;
+        r._dest.label_en=$('#dLabelEn').value;r._dest.description_en=$('#dDescEn').value;
         render();
     });
 });
 $('#delRoomBtn').addEventListener('click',()=>{const r=selRoom();if(!r)return;floor().rooms=floor().rooms.filter(x=>x._id!==r._id);select(null);});
 
-['qLabel','qX','qY'].forEach(id=>{
+['qLabel','qLabelEn','qX','qY'].forEach(id=>{
     $('#'+id).addEventListener('input',()=>{
         const q=selQr();if(!q)return;
         if(id==='qLabel')q.label=$('#qLabel').value;
+        if(id==='qLabelEn')q.label_en=$('#qLabelEn').value;
         if(id==='qX')q.pos_x=clamp(+$('#qX').value||0,0,100);
         if(id==='qY')q.pos_y=clamp(+$('#qY').value||0,0,100);
         render();
@@ -802,6 +815,7 @@ function renderFloors(){
         };
         row.querySelector('.nm').addEventListener('dblclick',()=>{
             const nv=prompt('Nom de l\'étage',f.label);if(nv!==null){f.label=nv;renderFloors();updateFloorPill();}
+            if(nv!==null){const ne=prompt('Nom de l\'étage en anglais (vide = nom français)',f.label_en||'');if(ne!==null)f.label_en=ne;}
         });
         list.appendChild(row);
     });
@@ -886,8 +900,9 @@ function buildJSON(){
         site:{...state.site},
         building:{name:state.building.name,floors_count:state.floors.length,
             model_3d:{width_m:+state.building.width_m,depth_m:+state.building.depth_m,floor_height_m:+state.building.floor_height_m}},
-        floors:state.floors.map(f=>({level:f.level,label:f.label,rooms:f.rooms.map(r=>{
+        floors:state.floors.map(f=>({level:f.level,label:f.label,label_en:f.label_en||null,rooms:f.rooms.map(r=>{
             const o={id:r.id,name:r.name||'',x:r.x,y:r.y,w:r.w,h:r.h};
+            if(r.name_en&&r.name_en.trim())o.name_en=r.name_en.trim();
             if(r.shape&&r.shape!=='rect')o.shape=r.shape;
             if(r.shape==='poly'&&r.points)o.points=r.points;
             if(r.doors&&r.doors.length){
@@ -897,8 +912,8 @@ function buildJSON(){
             }
             return o;
         })})),
-        destinations:state.floors.flatMap(f=>f.rooms.filter(r=>r._dest).map((r,idx)=>({floor_level:f.level,room_id:r.id,label:r._dest.label||r.name||r.id,category:r._dest.category,description:r._dest.description,sort_order:idx+1,is_active:true}))),
-        qrcodes:state.qrcodes.map(q=>({db_id:q.db_id||null,floor_level:state.floors[q.floorIndex].level,label:q.label,pos_x:q.pos_x,pos_y:q.pos_y})),
+        destinations:state.floors.flatMap(f=>f.rooms.filter(r=>r._dest).map((r,idx)=>({floor_level:f.level,room_id:r.id,label:r._dest.label||r.name||r.id,label_en:r._dest.label_en||null,category:r._dest.category,description:r._dest.description,description_en:r._dest.description_en||null,sort_order:idx+1,is_active:true}))),
+        qrcodes:state.qrcodes.map(q=>({db_id:q.db_id||null,floor_level:state.floors[q.floorIndex].level,label:q.label,label_en:q.label_en||null,pos_x:q.pos_x,pos_y:q.pos_y})),
     };
 }
 
@@ -964,16 +979,16 @@ function loadFrom(data){
     state.site={name:'',address:'',latitude:'',longitude:'',description:'',...(data.site||{})};
     const m=(data.building&&data.building.model_3d)||{};
     state.building={name:(data.building&&data.building.name)||'',width_m:m.width_m||40,depth_m:m.depth_m||25,floor_height_m:m.floor_height_m||3.3};
-    state.floors=(data.floors||[]).map(f=>({level:f.level,label:f.label,rooms:(f.rooms||[]).map(r=>({_id:uid(),id:r.id,name:r.name||'',x:r.x,y:r.y,w:r.w,h:r.h,shape:r.shape||'rect',points:r.points||undefined,doors:loadDoors(r)}))}));
+    state.floors=(data.floors||[]).map(f=>({level:f.level,label:f.label,label_en:f.label_en||'',rooms:(f.rooms||[]).map(r=>({_id:uid(),id:r.id,name:r.name||'',name_en:r.name_en||'',x:r.x,y:r.y,w:r.w,h:r.h,shape:r.shape||'rect',points:r.points||undefined,doors:loadDoors(r)}))}));
     if(!state.floors.length)state.floors=[{level:0,label:'Rez-de-chaussée',rooms:[]}];
     (data.destinations||[]).forEach(d=>{
         const f=state.floors.find(fl=>fl.level===d.floor_level);if(!f)return;
         const r=f.rooms.find(rr=>rr.id===d.room_id);if(!r)return;
-        r._dest={label:d.label,category:d.category||'service',description:d.description||''};
+        r._dest={label:d.label,label_en:d.label_en||'',category:d.category||'service',description:d.description||'',description_en:d.description_en||''};
     });
     state.qrcodes=(data.qrcodes||[]).map(q=>{
         const fi=state.floors.findIndex(fl=>fl.level===q.floor_level);
-        return {_id:uid(),db_id:q.db_id||null,floorIndex:fi<0?0:fi,label:q.label,pos_x:q.pos_x,pos_y:q.pos_y};
+        return {_id:uid(),db_id:q.db_id||null,floorIndex:fi<0?0:fi,label:q.label,label_en:q.label_en||'',pos_x:q.pos_x,pos_y:q.pos_y};
     });
     activeFloor=0;sel=null;
     pushSiteToInputs();updateViewBox();renderFloors();updateFloorPill();render();
@@ -1106,6 +1121,46 @@ function openVision(){
 }
 function closeVision(){$('#visionOverlay').classList.remove('show');}
 $('#visionBtn').onclick=openVision;
+
+// ═════════ Traduction anglaise par l'IA ═════════
+// Ne remplit que les champs anglais VIDES : une traduction relue ou corrigée n'est jamais écrasée.
+// Rien n'est enregistré : l'admin relit dans le panneau, puis clique sur « Enregistrer ».
+function collectToTranslate(){
+    const items=[], setters={};
+    const add=(text,set)=>{text=(text||'').trim();if(!text)return;const k='t'+items.length;items.push({key:k,text});setters[k]=set;};
+    state.floors.forEach(f=>{
+        if(!(f.label_en||'').trim())add(f.label,v=>f.label_en=v);
+        f.rooms.forEach(r=>{
+            if(!(r.name_en||'').trim())add(r.name,v=>r.name_en=v);
+            if(r._dest){
+                if(!(r._dest.label_en||'').trim())add(r._dest.label||r.name,v=>r._dest.label_en=v);
+                if(!(r._dest.description_en||'').trim())add(r._dest.description,v=>r._dest.description_en=v);
+            }
+        });
+    });
+    state.qrcodes.forEach(q=>{if(!(q.label_en||'').trim())add(q.label,v=>q.label_en=v);});
+    return {items,setters};
+}
+async function translateAll(){
+    const {items,setters}=collectToTranslate();
+    if(!items.length){toast('Tout est déjà traduit en anglais');return;}
+    const btn=$('#translateBtn');btn.disabled=true;const prev=btn.textContent;btn.textContent='Traduction… ('+items.length+')';
+    try{
+        const res=await fetch(window.__URLS__.translate,{
+            method:'POST',
+            headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},
+            body:JSON.stringify({items,context:[state.site.name,state.building.name].filter(Boolean).join(' — ')}),
+        });
+        const data=await res.json().catch(()=>({}));
+        if(!res.ok)throw new Error(data.message||('Erreur '+res.status));
+        let n=0;
+        Object.entries(data.translations||{}).forEach(([k,v])=>{if(setters[k]&&v){setters[k](v);n++;}});
+        syncProps();render();renderFloors();
+        toast(n+' texte(s) traduit(s) — relisez, puis cliquez sur Enregistrer');
+    }catch(e){toast('Traduction impossible : '+e.message);}
+    finally{btn.disabled=false;btn.textContent=prev;}
+}
+$('#translateBtn').onclick=translateAll;
 $('#visionClose').onclick=$('#visionCancel').onclick=closeVision;
 
 $('#visionFile').onchange=async e=>{

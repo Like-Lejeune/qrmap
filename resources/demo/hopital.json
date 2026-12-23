@@ -18,7 +18,8 @@
       "x": 4,
       "y": 64,
       "w": 92,
-      "h": 10
+      "h": 10,
+      "name_en": "Main corridor"
      },
      {
       "id": "F0CC",
@@ -26,7 +27,8 @@
       "x": 45,
       "y": 8,
       "w": 10,
-      "h": 78
+      "h": 78,
+      "name_en": "Central corridor"
      },
      {
       "id": "F0CN",
@@ -34,7 +36,8 @@
       "x": 4,
       "y": 30,
       "w": 92,
-      "h": 8
+      "h": 8,
+      "name_en": "North corridor"
      },
      {
       "id": "F0ESC",
@@ -42,7 +45,8 @@
       "x": 4,
       "y": 8,
       "w": 10,
-      "h": 22
+      "h": 22,
+      "name_en": "Stairs"
      },
      {
       "id": "F0ASC",
@@ -50,7 +54,8 @@
       "x": 15,
       "y": 8,
       "w": 9,
-      "h": 22
+      "h": 22,
+      "name_en": "Elevator"
      },
      {
       "id": "F0HALL",
@@ -58,7 +63,8 @@
       "x": 35,
       "y": 86,
       "w": 30,
-      "h": 12
+      "h": 12,
+      "name_en": "Entrance hall"
      },
      {
       "id": "F0ACC",
@@ -66,7 +72,8 @@
       "x": 66,
       "y": 86,
       "w": 30,
-      "h": 11
+      "h": 11,
+      "name_en": "Reception & Admissions"
      },
      {
       "id": "F0URG",
@@ -78,7 +85,8 @@
       "door": {
        "x": 18.0,
        "y": 74
-      }
+      },
+      "name_en": "Emergency"
      },
      {
       "id": "F0CAI",
@@ -90,7 +98,8 @@
       "door": {
        "x": 73.0,
        "y": 74
-      }
+      },
+      "name_en": "Cashier & Billing"
      },
      {
       "id": "F0PHA",
@@ -102,7 +111,8 @@
       "door": {
        "x": 88.5,
        "y": 74
-      }
+      },
+      "name_en": "Pharmacy"
      },
      {
       "id": "F0RAD",
@@ -114,7 +124,8 @@
       "door": {
        "x": 13.5,
        "y": 64
-      }
+      },
+      "name_en": "Radiology & Imaging"
      },
      {
       "id": "F0LAB",
@@ -126,7 +137,8 @@
       "door": {
        "x": 34.0,
        "y": 64
-      }
+      },
+      "name_en": "Medical laboratory"
      },
      {
       "id": "F0ATT",
@@ -134,7 +146,8 @@
       "x": 56,
       "y": 38,
       "w": 14,
-      "h": 26
+      "h": 26,
+      "name_en": "Outpatient waiting room"
      },
      {
       "id": "F0CON1",
@@ -146,7 +159,8 @@
       "door": {
        "x": 77.0,
        "y": 64
-      }
+      },
+      "name_en": "Consulting room 1"
      },
      {
       "id": "F0CON2",
@@ -158,7 +172,8 @@
       "door": {
        "x": 90.0,
        "y": 64
-      }
+      },
+      "name_en": "Consulting room 2"
      },
      {
       "id": "F0WC",
@@ -170,7 +185,8 @@
       "door": {
        "x": 34.5,
        "y": 30
-      }
+      },
+      "name_en": "Restrooms"
      },
      {
       "id": "F0KIN",
@@ -182,7 +198,8 @@
       "door": {
        "x": 66.0,
        "y": 30
-      }
+      },
+      "name_en": "Physiotherapy"
      },
      {
       "id": "F0SOR",
@@ -190,7 +207,8 @@
       "x": 78,
       "y": 8,
       "w": 18,
-      "h": 10
+      "h": 10,
+      "name_en": "Emergency exit"
      },
      {
       "id": "F0CAF",
@@ -202,9 +220,11 @@
       "door": {
        "x": 87.0,
        "y": 30
-      }
+      },
+      "name_en": "Cafeteria"
      }
-    ]
+    ],
+    "label_en": "Ground floor"
    },
    "101": {
     "id": 101,
@@ -217,7 +237,8 @@
       "x": 4,
       "y": 64,
       "w": 92,
-      "h": 10
+      "h": 10,
+      "name_en": "Main corridor"
      },
      {
       "id": "F1CC",
@@ -225,7 +246,8 @@
       "x": 45,
       "y": 8,
       "w": 10,
-      "h": 78
+      "h": 78,
+      "name_en": "Central corridor"
      },
      {
       "id": "F1CN",
@@ -233,7 +255,8 @@
       "x": 4,
       "y": 30,
       "w": 92,
-      "h": 8
+      "h": 8,
+      "name_en": "North corridor"
      },
      {
       "id": "F1ESC",
@@ -241,7 +264,8 @@
       "x": 4,
       "y": 8,
       "w": 10,
-      "h": 22
+      "h": 22,
+      "name_en": "Stairs"
      },
      {
       "id": "F1ASC",
@@ -249,7 +273,8 @@
       "x": 15,
       "y": 8,
       "w": 9,
-      "h": 22
+      "h": 22,
+      "name_en": "Elevator"
      },
      {
       "id": "F1MAT",
@@ -261,7 +286,8 @@
       "door": {
        "x": 18.0,
        "y": 74
-      }
+      },
+      "name_en": "Maternity"
      },
      {
       "id": "F1NEO",
@@ -273,7 +299,8 @@
       "door": {
        "x": 81.0,
        "y": 74
-      }
+      },
+      "name_en": "Neonatology"
      },
      {
       "id": "F1PED",
@@ -285,7 +312,8 @@
       "door": {
        "x": 13.5,
        "y": 64
-      }
+      },
+      "name_en": "Paediatrics"
      },
      {
       "id": "F1CAR",
@@ -297,7 +325,8 @@
       "door": {
        "x": 34.0,
        "y": 64
-      }
+      },
+      "name_en": "Cardiology"
      },
      {
       "id": "F1ATT",
@@ -305,7 +334,8 @@
       "x": 56,
       "y": 38,
       "w": 14,
-      "h": 26
+      "h": 26,
+      "name_en": "Waiting room (1st floor)"
      },
      {
       "id": "F1BLOC",
@@ -317,7 +347,8 @@
       "door": {
        "x": 83.5,
        "y": 64
-      }
+      },
+      "name_en": "Operating theatre"
      },
      {
       "id": "F1WC",
@@ -329,7 +360,8 @@
       "door": {
        "x": 34.5,
        "y": 30
-      }
+      },
+      "name_en": "Restrooms (1st floor)"
      },
      {
       "id": "F1HOS",
@@ -341,7 +373,8 @@
       "door": {
        "x": 76.0,
        "y": 30
-      }
+      },
+      "name_en": "Inpatient ward — Rooms 101 to 120"
      },
      {
       "id": "F1SOR",
@@ -349,9 +382,11 @@
       "x": 35,
       "y": 86,
       "w": 30,
-      "h": 10
+      "h": 10,
+      "name_en": "Emergency exit (1st floor)"
      }
-    ]
+    ],
+    "label_en": "1st floor"
    }
   },
   "destinations": [
@@ -365,7 +400,8 @@
       "room_id": "F0URG",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Emergency"
      },
      {
       "id": 2,
@@ -374,7 +410,8 @@
       "room_id": "F0ACC",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Reception & Admissions"
      },
      {
       "id": 3,
@@ -383,7 +420,8 @@
       "room_id": "F0CAI",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Cashier & Billing"
      },
      {
       "id": 4,
@@ -392,7 +430,8 @@
       "room_id": "F0PHA",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Pharmacy"
      },
      {
       "id": 5,
@@ -401,7 +440,8 @@
       "room_id": "F0RAD",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Radiology & Imaging"
      },
      {
       "id": 6,
@@ -410,7 +450,8 @@
       "room_id": "F0LAB",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Medical laboratory"
      },
      {
       "id": 7,
@@ -419,7 +460,8 @@
       "room_id": "F0CON1",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Consultation — General medicine"
      },
      {
       "id": 8,
@@ -428,7 +470,8 @@
       "room_id": "F0CON2",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Consultation — Ophthalmology"
      },
      {
       "id": 9,
@@ -437,7 +480,8 @@
       "room_id": "F0ATT",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Outpatient waiting room"
      },
      {
       "id": 10,
@@ -446,7 +490,8 @@
       "room_id": "F0KIN",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Physiotherapy"
      },
      {
       "id": 11,
@@ -455,7 +500,8 @@
       "room_id": "F0CAF",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Cafeteria"
      },
      {
       "id": 12,
@@ -464,7 +510,8 @@
       "room_id": "F0WC",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Restrooms"
      },
      {
       "id": 13,
@@ -473,9 +520,11 @@
       "room_id": "F0SOR",
       "floor_id": 100,
       "same_floor": true,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Emergency exit"
      }
-    ]
+    ],
+    "floor_label_en": "Ground floor"
    },
    {
     "floor_label": "1er étage",
@@ -487,7 +536,8 @@
       "room_id": "F1MAT",
       "floor_id": 101,
       "same_floor": false,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Maternity"
      },
      {
       "id": 15,
@@ -496,7 +546,8 @@
       "room_id": "F1NEO",
       "floor_id": 101,
       "same_floor": false,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Neonatology"
      },
      {
       "id": 16,
@@ -505,7 +556,8 @@
       "room_id": "F1PED",
       "floor_id": 101,
       "same_floor": false,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Paediatrics"
      },
      {
       "id": 17,
@@ -514,7 +566,8 @@
       "room_id": "F1CAR",
       "floor_id": 101,
       "same_floor": false,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Cardiology"
      },
      {
       "id": 18,
@@ -523,7 +576,8 @@
       "room_id": "F1BLOC",
       "floor_id": 101,
       "same_floor": false,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Operating theatre"
      },
      {
       "id": 19,
@@ -532,7 +586,8 @@
       "room_id": "F1HOS",
       "floor_id": 101,
       "same_floor": false,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Inpatient ward — Rooms 101 to 120"
      },
      {
       "id": 20,
@@ -541,7 +596,8 @@
       "room_id": "F1ATT",
       "floor_id": 101,
       "same_floor": false,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Waiting room (1st floor)"
      },
      {
       "id": 21,
@@ -550,16 +606,23 @@
       "room_id": "F1WC",
       "floor_id": 101,
       "same_floor": false,
-      "icon": "🏥"
+      "icon": "🏥",
+      "label_en": "Restrooms (1st floor)"
      }
-    ]
+    ],
+    "floor_label_en": "1st floor"
    }
   ],
   "qr": {
    "floor_id": 100,
    "pos_x": 50,
-   "pos_y": 94
+   "pos_y": 94,
+   "label_en": "Main entrance"
   },
   "overrides": {}
- }
+ },
+ "title_en": "Hospital on 2 levels",
+ "subtitle_en": "Emergency, radiology, maternity on the 1st floor…",
+ "try_en": "Maternity",
+ "location_label_en": "Main entrance"
 }

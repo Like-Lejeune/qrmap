@@ -13,7 +13,7 @@ class QrCode extends Model
 
     protected $fillable = [
         'user_id', 'uuid', 'site_id', 'building_id', 'floor_id',
-        'location_label', 'pos_x', 'pos_y', 'scan_count', 'last_scanned_at',
+        'location_label', 'location_label_en', 'pos_x', 'pos_y', 'scan_count', 'last_scanned_at',
     ];
 
     protected $casts = [

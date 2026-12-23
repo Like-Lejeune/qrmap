@@ -26,6 +26,7 @@ class FloorController extends Controller
         $data = $request->validate([
             'level'           => 'required|integer',
             'label'           => 'nullable|string|max:100',
+            'label_en'        => 'nullable|string|max:100',
             'plan_svg'        => 'nullable|string',
             'plan_image_b64'  => 'nullable|string',
             'rooms'           => 'nullable|string',
@@ -43,6 +44,7 @@ class FloorController extends Controller
         $building->floors()->create([
             'level'   => $data['level'],
             'label'   => $data['label'] ?? $this->autoLabel($data['level']),
+            'label_en' => $data['label_en'] ?? null,
             'plan_2d' => $plan2d,
             'rooms'   => $rooms,
         ]);
@@ -61,6 +63,7 @@ class FloorController extends Controller
         $data = $request->validate([
             'level'           => 'required|integer',
             'label'           => 'nullable|string|max:100',
+            'label_en'        => 'nullable|string|max:100',
             'plan_svg'        => 'nullable|string',
             'plan_image_b64'  => 'nullable|string',
             'rooms'           => 'nullable|string',
@@ -76,6 +79,7 @@ class FloorController extends Controller
         $floor->update([
             'level'   => $data['level'],
             'label'   => $data['label'],
+            'label_en' => $data['label_en'] ?? null,
             'plan_2d' => $plan2d,
             'rooms'   => json_decode($request->rooms ?? '[]', true) ?: [],
         ]);

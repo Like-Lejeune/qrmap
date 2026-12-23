@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Destination extends Model
 {
     protected $fillable = [
-        'floor_id', 'room_id', 'label',
-        'category', 'description', 'sort_order', 'is_active',
+        'floor_id', 'room_id', 'label', 'label_en',
+        'category', 'description', 'description_en', 'sort_order', 'is_active',
     ];
 
     protected $casts = [

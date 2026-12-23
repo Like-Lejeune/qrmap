@@ -45,8 +45,9 @@ class NavigationBundleController extends Controller
         foreach ($floors as $f) {
             $floorsById[$f->id] = [
                 'id'    => $f->id,
-                'label' => $f->label ?? ('Niveau ' . $f->level),
-                'level' => $f->level,
+                'label'    => $f->label ?? ('Niveau ' . $f->level),
+                'label_en' => $f->label_en ?: null,
+                'level'    => $f->level,
                 'rooms' => $f->rooms ?? [],
             ];
         }
@@ -58,15 +59,19 @@ class NavigationBundleController extends Controller
                 'floor_id'     => $f->id,
                 'floor_level'  => $f->level,
                 'floor_label'  => $f->label ?? 'Niveau ' . $f->level,
+                'floor_label_en' => $f->label_en ?: null,
                 'destinations' => $f->destinations->map(fn ($d) => [
-                    'id'          => $d->id,
-                    'room_id'     => $d->room_id,
-                    'label'       => $d->label,
-                    'description' => $d->description,
+                    'id'             => $d->id,
+                    'room_id'        => $d->room_id,
+                    'label'          => $d->label,
+                    'label_en'       => $d->label_en ?: null,
+                    'description'    => $d->description,
+                    'description_en' => $d->description_en ?: null,
                     'category'    => $d->category,
                     'icon'        => $d->icon,
                     'floor_id'    => $d->floor_id,
                     'floor_label' => $f->label ?? 'Niveau ' . $f->level,
+                    'floor_label_en' => $f->label_en ?: null,
                     'floor_level' => $f->level,
                     'same_floor'  => $d->floor_id === $qr->floor_id,
                 ])->values(),
@@ -93,6 +98,7 @@ class NavigationBundleController extends Controller
                 'pos_x'    => (float) $qr->pos_x,
                 'pos_y'    => (float) $qr->pos_y,
                 'label'    => $qr->location_label,
+                'label_en' => $qr->location_label_en ?: null,
             ],
             'building' => [
                 'width_m' => (float) ($model['width_m'] ?? 40),

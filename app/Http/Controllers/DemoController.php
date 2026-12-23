@@ -53,6 +53,7 @@ class DemoController extends Controller
         $qrcode = (object) [
             'uuid'           => 'demo-' . $scenario,
             'location_label' => $s['location_label'] ?? 'Démo',
+            'location_label_en' => $s['location_label_en'] ?? null,
             'pos_x'          => $qr['pos_x'] ?? null,
             'pos_y'          => $qr['pos_y'] ?? null,
         ];

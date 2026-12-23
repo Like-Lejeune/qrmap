@@ -27,5 +27,17 @@
         <p>Vous n'êtes pas connecté à Internet. Les plans déjà consultés restent disponibles en cache.</p>
         <button class="btn" onclick="window.location.reload()">Réessayer</button>
     </div>
+    <script>
+    // Même choix de langue que la page de scan (choix mémorisé, sinon langue du téléphone)
+    (function(){
+        var l=null;try{l=localStorage.getItem('qrmap-lang');}catch(e){}
+        if(l!=='fr'&&l!=='en'){var ls=navigator.languages||[navigator.language||''];l='en';for(var i=0;i<ls.length;i++){var p=String(ls[i]).slice(0,2).toLowerCase();if(p==='fr'||p==='en'){l=p;break;}}}
+        if(l!=='en')return;
+        document.documentElement.lang='en';document.title='Offline — QRMap';
+        document.querySelector('h1').innerHTML='Off<span>line</span>';
+        document.querySelector('p').textContent="You are not connected to the internet. Maps you have already opened are still available.";
+        document.querySelector('.btn').textContent='Try again';
+    })();
+    </script>
 </body>
 </html>

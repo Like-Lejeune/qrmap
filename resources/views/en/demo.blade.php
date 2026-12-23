@@ -1,11 +1,5 @@
 {{-- resources/views/en/demo.blade.php — English version of demo.blade.php.
-     The demo buildings themselves (resources/demo/*.json) and the visitor app are in French for now. --}}
-@php
-  $titlesEn = [
-    'hopital' => ['Hospital on 2 levels', 'Emergency, radiology, maternity on the 1st floor…'],
-    'campus'  => ['Campus and car parks', 'Buildings, lobbies, car parks and outdoor paths'],
-  ];
-@endphp
+     English names of the demo buildings: title_en, subtitle_en, try_en and *_en fields in resources/demo/*.json. --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -86,30 +80,30 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:28px;padding-
     <div class="left">
       <p class="kick"><i></i>Interactive demo · nothing to install</p>
       <h1>Put yourself in<br><span>the visitor's shoes.</span></h1>
-      <p class="lead">You have just scanned the QR code at the entrance. Pick a destination and let the map guide you to the right door. The demo buildings are labelled in French; the English visitor interface is on its way.</p>
+      <p class="lead">You have just scanned the QR code at the entrance. Pick a destination and let the map guide you to the right door.</p>
 
       <div class="tabs" role="group" aria-label="Choose a demo building">
         @foreach($scenarios as $key => $s)
-          <button type="button" class="tab" data-plan="{{ $key }}" data-try="{{ $s['try'] ?? '' }}" aria-pressed="{{ $key === $current ? 'true' : 'false' }}">
-            <b>{{ $titlesEn[$key][0] ?? $s['title'] }}</b>
-            <small>{{ $titlesEn[$key][1] ?? ($s['subtitle'] ?? '') }}</small>
+          <button type="button" class="tab" data-plan="{{ $key }}" data-try="{{ $s['try_en'] ?? ($s['try'] ?? '') }}" aria-pressed="{{ $key === $current ? 'true' : 'false' }}">
+            <b>{{ $s['title_en'] ?? $s['title'] }}</b>
+            <small>{{ $s['subtitle_en'] ?? ($s['subtitle'] ?? '') }}</small>
           </button>
         @endforeach
       </div>
 
       <ol class="try">
-        <li><span class="n">1</span><span><b>Pick a destination</b>, for example “<span id="tryDest">{{ $scenarios[$current]['try'] ?? '' }}</span>”.</span></li>
-        <li><span class="n">2</span><span><b>Drag, zoom, tap “Vue d'ensemble” (overview)</b>: the map follows every step.</span></li>
+        <li><span class="n">1</span><span><b>Pick a destination</b>, for example “<span id="tryDest">{{ $scenarios[$current]['try_en'] ?? ($scenarios[$current]['try'] ?? '') }}</span>”.</span></li>
+        <li><span class="n">2</span><span><b>Drag, zoom, tap “Overview”</b>: the map follows every step.</span></li>
         <li><span class="n">3</span><span><b>Open the AI guide</b> and ask “Where are the restrooms?”.</span></li>
       </ol>
 
-      <a class="open-mobile" id="openMobile" href="{{ url('/demo/'.$current) }}">Start the demo
+      <a class="open-mobile" id="openMobile" href="{{ url('/demo/'.$current) }}?lang=en">Start the demo
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 
       <div class="scan">
         @foreach($scenarios as $key => $s)
           <div class="qr" data-qr="{{ $key }}" @if($key !== $current) hidden @endif>
-            {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(220)->margin(0)->color(13, 15, 20)->generate(url('/demo/'.$key)) !!}
+            {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(220)->margin(0)->color(13, 15, 20)->generate(url('/demo/'.$key).'?lang=en') !!}
           </div>
         @endforeach
         <p><b>Even better on your phone.</b><br>Scan this code: you get exactly what a visitor will experience in your building.</p>
@@ -118,7 +112,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:28px;padding-
 
     <div class="right">
       <div class="phone">
-        <iframe id="demoFrame" src="{{ url('/demo/'.$current) }}" title="QRMap demo: navigating the building" allow="microphone; autoplay"></iframe>
+        <iframe id="demoFrame" src="{{ url('/demo/'.$current) }}?lang=en" title="QRMap demo: navigating the building" allow="microphone; autoplay"></iframe>
       </div>
       <button type="button" class="reset" id="resetDemo">Restart the demo</button>
     </div>
@@ -137,6 +131,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:28px;padding-
 (function () {
   const frame = document.getElementById('demoFrame');
   const base = @json(url('/demo'));
+  const q = '?lang=en';
   let current = @json($current);
 
   function select(plan, tryLabel) {
@@ -144,17 +139,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:28px;padding-
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-pressed', t.dataset.plan === plan ? 'true' : 'false'));
     document.querySelectorAll('[data-qr]').forEach(q => { q.hidden = q.dataset.qr !== plan; });
     document.getElementById('tryDest').textContent = tryLabel || '';
-    document.getElementById('openMobile').href = base + '/' + plan;
-    frame.src = base + '/' + plan;
+    document.getElementById('openMobile').href = base + '/' + plan + q;
+    frame.src = base + '/' + plan + q;
     history.replaceState(null, '', '?plan=' + plan);
   }
   const small = window.matchMedia('(max-width: 900px)');
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
     // On phones, tapping a building opens the full-screen demo directly
-    if (small.matches) { location.href = base + '/' + t.dataset.plan; return; }
+    if (small.matches) { location.href = base + '/' + t.dataset.plan + q; return; }
     select(t.dataset.plan, t.dataset.try);
   }));
-  document.getElementById('resetDemo').addEventListener('click', () => { frame.src = base + '/' + current; });
+  document.getElementById('resetDemo').addEventListener('click', () => { frame.src = base + '/' + current + q; });
 })();
 </script>
 </body>

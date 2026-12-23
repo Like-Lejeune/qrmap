@@ -96,13 +96,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:28px;padding-
         <li><span class="n">3</span><span><b>Ouvrez le guide IA</b> et demandez « Où sont les toilettes ? ».</span></li>
       </ol>
 
-      <a class="open-mobile" id="openMobile" href="{{ url('/demo/'.$current) }}">Lancer la démo
+      <a class="open-mobile" id="openMobile" href="{{ url('/demo/'.$current) }}?lang=fr">Lancer la démo
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 
       <div class="scan">
         @foreach($scenarios as $key => $s)
           <div class="qr" data-qr="{{ $key }}" @if($key !== $current) hidden @endif>
-            {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(220)->margin(0)->color(13, 15, 20)->generate(url('/demo/'.$key)) !!}
+            {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(220)->margin(0)->color(13, 15, 20)->generate(url('/demo/'.$key).'?lang=fr') !!}
           </div>
         @endforeach
         <p><b>Encore mieux sur votre téléphone.</b><br>Scannez ce code : vous vivez exactement ce que vivra un visiteur dans votre bâtiment.</p>
@@ -111,7 +111,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:28px;padding-
 
     <div class="right">
       <div class="phone">
-        <iframe id="demoFrame" src="{{ url('/demo/'.$current) }}" title="Démo QRMap : navigation dans le bâtiment" allow="microphone; autoplay"></iframe>
+        <iframe id="demoFrame" src="{{ url('/demo/'.$current) }}?lang=fr" title="Démo QRMap : navigation dans le bâtiment" allow="microphone; autoplay"></iframe>
       </div>
       <button type="button" class="reset" id="resetDemo">Recommencer la démo</button>
     </div>
@@ -130,6 +130,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:28px;padding-
 (function () {
   const frame = document.getElementById('demoFrame');
   const base = @json(url('/demo'));
+  const q = '?lang=fr';
   let current = @json($current);
 
   function select(plan, tryLabel) {
@@ -137,17 +138,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:28px;padding-
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-pressed', t.dataset.plan === plan ? 'true' : 'false'));
     document.querySelectorAll('[data-qr]').forEach(q => { q.hidden = q.dataset.qr !== plan; });
     document.getElementById('tryDest').textContent = tryLabel || '';
-    document.getElementById('openMobile').href = base + '/' + plan;
-    frame.src = base + '/' + plan;
+    document.getElementById('openMobile').href = base + '/' + plan + q;
+    frame.src = base + '/' + plan + q;
     history.replaceState(null, '', '?plan=' + plan);
   }
   const small = window.matchMedia('(max-width: 900px)');
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
     // Sur téléphone, toucher un bâtiment lance directement la démo en plein écran
-    if (small.matches) { location.href = base + '/' + t.dataset.plan; return; }
+    if (small.matches) { location.href = base + '/' + t.dataset.plan + q; return; }
     select(t.dataset.plan, t.dataset.try);
   }));
-  document.getElementById('resetDemo').addEventListener('click', () => { frame.src = base + '/' + current; });
+  document.getElementById('resetDemo').addEventListener('click', () => { frame.src = base + '/' + current + q; });
 })();
 </script>
 </body>
