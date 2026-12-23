@@ -3,7 +3,7 @@
 //
 // Transforme un tracé (waypoints en %) en étapes lisibles, avec des REPÈRES :
 //   « Continuez 12 m le long de l'Allée A, en passant devant la Pharmacie »
-//   « Tournez à droite au niveau du Stand MTN »
+//   « Prenez à droite au niveau du Stand MTN »
 //   « La destination est sur votre gauche »
 //
 // C'est ce texte factuel que le modèle Llama reformule. Le modèle ne calcule
@@ -130,7 +130,7 @@ class RouteDescriber
                     if (!empty($s['devant'])) $t .= ', en passant devant « ' . implode(' », « ', $s['devant']) . ' »';
                     break;
                 case 'tourner':
-                    $t = "Tournez à {$s['direction']}";
+                    $t = "Prenez à {$s['direction']}";
                     if (!empty($s['repere'])) $t .= " au niveau de « {$s['repere']} »";
                     break;
                 case 'changer_etage':
