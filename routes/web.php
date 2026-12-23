@@ -26,7 +26,21 @@ Route::get('/pitch', function () {
     return response()->file(public_path('pitch.html'));
 })->name('pitch');
 //Route::get('/', fn() => view('launch', ['demoUrl' => route('demo')]));
-Route::get('/demo', fn() => view('demo'))->name('demo');
+// Démo publique : la vraie page de scan avec un plan de démonstration (sans base de données)
+Route::get('/demo', [\App\Http\Controllers\DemoController::class, 'index'])->name('demo');
+Route::get('/demo/{scenario}', [\App\Http\Controllers\DemoController::class, 'scan'])
+    ->where('scenario', '[a-z0-9-]+')->name('demo.scan');
+
+// Pages du site vitrine
+Route::view('/signaletique', 'signaletique')->name('signaletique');
+Route::view('/mentions-legales', 'mentions-legales')->name('legal');
+Route::view('/confidentialite', 'confidentialite')->name('privacy');
+Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog');
+Route::get('/blog/{slug}', [\App\Http\Controllers\BlogController::class, 'show'])
+    ->where('slug', '[a-z0-9-]+')->name('blog.show');
+Route::get('/contact', [\App\Http\Controllers\ContactController::class, 'show'])->name('contact');
+Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])
+    ->middleware('throttle:5,1')->name('contact.store');
 
 Route::post('/plan-editor/vision', [PlanVisionController::class, 'extract'])
     ->middleware('throttle:10,1')

@@ -639,6 +639,12 @@ class PlanEditorController extends Controller
             'floors.*.rooms.*.door.x' => 'nullable|numeric|min:0|max:100',
             'floors.*.rooms.*.door.y' => 'nullable|numeric|min:0|max:100',
 
+            // Portes multiples ; 'main' = sortie par défaut quand le QR est dans la pièce
+            'floors.*.rooms.*.doors'        => 'nullable|array|max:12',
+            'floors.*.rooms.*.doors.*.x'    => 'required|numeric|min:0|max:100',
+            'floors.*.rooms.*.doors.*.y'    => 'required|numeric|min:0|max:100',
+            'floors.*.rooms.*.doors.*.main' => 'nullable|boolean',
+
             'destinations'            => 'array',
             'destinations.*.db_id'   => 'nullable|integer',
             'destinations.*.floor_level' => 'required|integer',

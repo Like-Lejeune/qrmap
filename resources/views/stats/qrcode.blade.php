@@ -75,7 +75,7 @@
                         {{ $log->device_type }}
                     </span>
                 </td>
-                <td style="color:var(--muted); font-size:12px; font-family:monospace;">{{ $log->ip_address ?? '—' }}</td>
+                <td style="color:var(--muted); font-size:12px; font-family:monospace;">{{ $log->masked_ip ?? '—' }}</td>
                 <td style="color:var(--muted); font-size:11px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="{{ $log->user_agent }}">{{ $log->user_agent ?? '—' }}</td>
             </tr>
             @empty

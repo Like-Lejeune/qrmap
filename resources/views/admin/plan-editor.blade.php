@@ -127,6 +127,10 @@
     .qr-m.sel rect{stroke:var(--accent);stroke-width:2}
     .ghost-rect{fill:var(--soft);stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 3;pointer-events:none}
     .door-m{fill:var(--accent);stroke:var(--bg2);stroke-width:1.5;pointer-events:none}
+    .door-main{fill:none;stroke:var(--accent);stroke-width:2;pointer-events:none}
+    .door-row{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:6px}
+    .door-row span{flex:1;color:var(--muted)}
+    .door-row .btn.on{background:var(--accent);color:var(--bg)}
     .bg-plan{pointer-events:none}
     .vision-drop{border:1.5px dashed var(--border2);border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:13px;cursor:pointer;display:block}
     .vision-drop:hover{border-color:var(--accent);color:var(--text)}
@@ -280,11 +284,12 @@
                 <input class="f" id="dDesc">
             </div>
 
-            <div class="sec-title">Porte (point d'arrivée de la navigation)</div>
+            <div class="sec-title">Portes de la pièce</div>
             <div class="zorder">
-                <button class="btn sm" id="doorPlaceBtn" title="Cliquez ensuite sur un bord de la pièce">Placer la porte</button>
-                <button class="btn sm" id="doorClearBtn">Retirer</button>
+                <button class="btn sm" id="doorPlaceBtn" title="Cliquez ensuite sur un bord de la pièce">+ Ajouter une porte</button>
+                <button class="btn sm" id="doorClearBtn">Tout retirer</button>
             </div>
+            <div id="doorList"></div>
             <div style="font-size:11px;color:var(--muted);margin-top:6px" id="doorInfo">Aucune porte : la navigation vise le centre.</div>
 
             <button class="btn danger" id="delRoomBtn" style="width:100%;margin-top:16px">Supprimer la pièce</button>
@@ -488,7 +493,10 @@ function drawRoom(r){
     }
     add('text',{class:'badge',x:x+5,y:y+5},g).textContent=(r.id||'');
     if(r._dest)add('circle',{class:'dest-star',cx:x+w-12,cy:y+10,r:4},g);
-    if(r.door)add('circle',{class:'door-m',cx:pxX(r.door.x),cy:pxY(r.door.y),r:5},g);
+    (r.doors||[]).forEach(d=>{
+        add('circle',{class:'door-m',cx:pxX(d.x),cy:pxY(d.y),r:5},g);
+        if(d.main)add('circle',{class:'door-main',cx:pxX(d.x),cy:pxY(d.y),r:9},g);
+    });
     if(sel&&sel.kind==='room'&&sel.id===r._id)add('rect',{class:'handle',x:x+w-7,y:y+h-7,width:10,height:10,rx:2,'data-h':'br'},g);
     g.addEventListener('pointerdown',e=>onRoomDown(e,r));
 }
@@ -578,7 +586,7 @@ svg.addEventListener('pointermove',e=>{
     }else if(drag.mode==='resize'){
         drag.r.w=clamp(snapV(drag.startW+pcX(p.x-drag.px)),2,100-drag.r.x);
         drag.r.h=clamp(snapV(drag.startH+pcY(p.y-drag.py)),2,100-drag.r.y);
-        if(drag.r.door)drag.r.door=snapToEdge(drag.r,drag.r.door.x,drag.r.door.y);
+        if(drag.r.doors)drag.r.doors=drag.r.doors.map(d=>({...snapToEdge(drag.r,d.x,d.y),main:!!d.main}));
         render();syncProps();
     }else if(drag.mode==='moveqr'){
         drag.q.pos_x=clamp(snapV(pcX(p.x-drag.dx)),0,100);
@@ -593,8 +601,20 @@ function movePolyWithBox(r,nx,ny){
     if(r.shape==='poly'&&Array.isArray(r.points)){
         r.points=r.points.map(([px,py])=>[+(px+ddx).toFixed(1),+(py+ddy).toFixed(1)]);
     }
-    // La porte se déplace avec sa pièce
-    if(r.door)r.door={x:+(r.door.x+ddx).toFixed(1),y:+(r.door.y+ddy).toFixed(1)};
+    // Les portes se déplacent avec leur pièce
+    if(r.doors)r.doors=r.doors.map(d=>({x:+(d.x+ddx).toFixed(1),y:+(d.y+ddy).toFixed(1),main:!!d.main}));
+}
+// Portes d'une pièce chargée : 'doors' (liste) + ancien 'door', sans doublon
+function loadDoors(r){
+    const raw=[...(Array.isArray(r.doors)?r.doors:[]),...(r.door?[r.door]:[])];
+    const out=[];
+    raw.forEach(d=>{
+        if(!d||!isFinite(d.x)||!isFinite(d.y))return;
+        const o=out.find(e=>Math.abs(e.x-d.x)<0.05&&Math.abs(e.y-d.y)<0.05);
+        if(o){o.main=o.main||!!d.main;return;}
+        out.push({x:+d.x,y:+d.y,main:!!d.main});
+    });
+    return out;
 }
 // Recolle un point sur le bord le plus proche d'une pièce (même logique que le serveur)
 function snapToEdge(r,x,y){
@@ -607,8 +627,12 @@ function snapToEdge(r,x,y){
 function placeDoorAt(p){
     const r=selRoom();
     if(!r){toast('Sélectionnez d\'abord la pièce');setTool('select');return;}
-    r.door=snapToEdge(r,pcX(p.x),pcY(p.y));
-    setTool('select');render();syncProps();toast('Porte placée');
+    const d=snapToEdge(r,pcX(p.x),pcY(p.y));
+    r.doors=r.doors||[];
+    // Un clic sur une porte existante ne crée pas de doublon
+    if(r.doors.some(o=>Math.abs(o.x-d.x)<1&&Math.abs(o.y-d.y)<1)){toast('Une porte existe déjà ici');setTool('select');return;}
+    r.doors.push({x:d.x,y:d.y,main:false});
+    setTool('select');render();syncProps();toast('Porte '+r.doors.length+' ajoutée');
 }
 
 svg.addEventListener('pointerup',()=>{
@@ -673,7 +697,7 @@ function syncProps(){
         if(r._dest){$('#dLabel').value=r._dest.label||r.name||'';$('#dCat').value=r._dest.category||'service';$('#dDesc').value=r._dest.description||'';}
     }
     if(q){$('#qLabel').value=q.label||'';$('#qX').value=q.pos_x;$('#qY').value=q.pos_y;}
-    if(r)$('#doorInfo').textContent=r.door?`Porte en (${r.door.x} %, ${r.door.y} %) : la navigation s'arrête ici.`:'Aucune porte : la navigation vise le centre.';
+    if(r)renderDoorList(r);
 }
 
 ['rName','rId','rType','rShape','rX','rY','rW','rH'].forEach(id=>{
@@ -866,7 +890,11 @@ function buildJSON(){
             const o={id:r.id,name:r.name||'',x:r.x,y:r.y,w:r.w,h:r.h};
             if(r.shape&&r.shape!=='rect')o.shape=r.shape;
             if(r.shape==='poly'&&r.points)o.points=r.points;
-            if(r.door)o.door={x:r.door.x,y:r.door.y};
+            if(r.doors&&r.doors.length){
+                o.doors=r.doors.map(d=>d.main?{x:d.x,y:d.y,main:true}:{x:d.x,y:d.y});
+                const m=r.doors.find(d=>d.main)||r.doors[0];
+                o.door={x:m.x,y:m.y};   // compatibilité avec l'ancien moteur
+            }
             return o;
         })})),
         destinations:state.floors.flatMap(f=>f.rooms.filter(r=>r._dest).map((r,idx)=>({floor_level:f.level,room_id:r.id,label:r._dest.label||r.name||r.id,category:r._dest.category,description:r._dest.description,sort_order:idx+1,is_active:true}))),
@@ -886,7 +914,7 @@ function buildPHP(){
             let extra='';
             if(r.shape&&r.shape!=='rect')extra+=",'shape'=>'"+r.shape+"'";
             if(r.shape==='poly'&&r.points)extra+=",'points'=>"+JSON.stringify(r.points);
-            if(r.door)extra+=",'door'=>['x'=>"+r.door.x+",'y'=>"+r.door.y+"]";
+            if(r.doors&&r.doors.length)extra+=",'doors'=>["+r.doors.map(d=>"['x'=>"+d.x+",'y'=>"+d.y+(d.main?",'main'=>true":"")+"]").join(',')+"]";
             s+=`                ['id'=>'${php(r.id)}','name'=>'${php(r.name||'')}','x'=>${r.x},'y'=>${r.y},'w'=>${r.w},'h'=>${r.h}${extra}],\n`;
         });
         s+=`            ],\n        ]);\n\n`;
@@ -936,7 +964,7 @@ function loadFrom(data){
     state.site={name:'',address:'',latitude:'',longitude:'',description:'',...(data.site||{})};
     const m=(data.building&&data.building.model_3d)||{};
     state.building={name:(data.building&&data.building.name)||'',width_m:m.width_m||40,depth_m:m.depth_m||25,floor_height_m:m.floor_height_m||3.3};
-    state.floors=(data.floors||[]).map(f=>({level:f.level,label:f.label,rooms:(f.rooms||[]).map(r=>({_id:uid(),id:r.id,name:r.name||'',x:r.x,y:r.y,w:r.w,h:r.h,shape:r.shape||'rect',points:r.points||undefined,door:(r.door&&isFinite(r.door.x)&&isFinite(r.door.y))?{x:+r.door.x,y:+r.door.y}:undefined}))}));
+    state.floors=(data.floors||[]).map(f=>({level:f.level,label:f.label,rooms:(f.rooms||[]).map(r=>({_id:uid(),id:r.id,name:r.name||'',x:r.x,y:r.y,w:r.w,h:r.h,shape:r.shape||'rect',points:r.points||undefined,doors:loadDoors(r)}))}));
     if(!state.floors.length)state.floors=[{level:0,label:'Rez-de-chaussée',rooms:[]}];
     (data.destinations||[]).forEach(d=>{
         const f=state.floors.find(fl=>fl.level===d.floor_level);if(!f)return;
@@ -997,7 +1025,29 @@ $('#saveBtn').onclick=saveToServer;
 
 // ═════════ Portes ═════════
 $('#doorPlaceBtn').onclick=()=>{if(!selRoom()){toast('Sélectionnez une pièce');return;}setTool('door');};
-$('#doorClearBtn').onclick=()=>{const r=selRoom();if(!r)return;delete r.door;render();syncProps();};
+$('#doorClearBtn').onclick=()=>{const r=selRoom();if(!r)return;r.doors=[];render();syncProps();};
+// Liste des portes : principale (sortie par défaut quand le QR est dans la pièce) / supprimer
+function renderDoorList(r){
+    const box=$('#doorList');box.innerHTML='';
+    const ds=r.doors||[];
+    ds.forEach((d,i)=>{
+        const row=document.createElement('div');row.className='door-row';
+        const lbl=document.createElement('span');lbl.textContent=`Porte ${i+1} · ${d.x} %, ${d.y} %`;
+        const main=document.createElement('button');main.className='btn sm'+(d.main?' on':'');
+        main.textContent=d.main?'★ Principale':'☆ Principale';
+        main.title='Sortie par défaut quand le QR code est dans cette pièce';
+        main.onclick=()=>{const was=d.main;ds.forEach(o=>o.main=false);d.main=!was;render();syncProps();};
+        const del=document.createElement('button');del.className='btn sm';del.textContent='✕';del.title='Retirer cette porte';
+        del.onclick=()=>{ds.splice(i,1);render();syncProps();};
+        row.append(lbl,main,del);box.appendChild(row);
+    });
+    const m=ds.find(d=>d.main);
+    $('#doorInfo').textContent=!ds.length
+        ?'Aucune porte : la navigation vise le centre.'
+        :'Arrivée : la porte la plus proche du visiteur. '+(m
+            ?'Départ depuis cette pièce : sortie par la porte principale (★).'
+            :(ds.length>1?'Départ depuis cette pièce : sortie par la porte la plus favorable. Marquez une porte ★ pour l\'imposer.':''));
+}
 
 // ═════════ Plan importé en fond (calque de correction) ═════════
 // Gardé en mémoire uniquement (non enregistré), un par étage.
@@ -1104,7 +1154,7 @@ function applyVision(data,mode){
     }
     rooms.forEach(r=>{
         const room={_id:uid(),id:nextRoomId(),name:r.name||'',x:+r.x,y:+r.y,w:+r.w,h:+r.h,shape:'rect'};
-        if(r.door)room.door={x:+r.door.x,y:+r.door.y};
+        const ds=loadDoors(r);if(ds.length)room.doors=ds;
         floor().rooms.push(room);
     });
     // Dimensions réelles : seulement si le modèle a pu les lire (cotes, échelle)

@@ -5,9 +5,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 
 class ScanLog extends Model
 {
+    use Prunable;
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -37,5 +40,26 @@ class ScanLog extends Model
             'ip_address'  => $request->ip(),
             'device_type' => $device,
         ]);
+    }
+
+    /** Suppression automatique après 12 mois (politique de confidentialité). */
+    public function prunable()
+    {
+        return static::where('scanned_at', '<', now()->subMonths(12));
+    }
+
+    /**
+     * Adresse IP masquée, pour l'affichage aux établissements et les exports :
+     * 197.159.12.34 → 197.159.x.x ; IPv6 → 4 premiers groupes.
+     */
+    public function getMaskedIpAttribute(): ?string
+    {
+        $ip = $this->ip_address;
+        if (!$ip) return null;
+        if (str_contains($ip, ':')) {
+            return implode(':', array_slice(explode(':', $ip), 0, 4)) . ':…';
+        }
+        $p = explode('.', $ip);
+        return count($p) === 4 ? "{$p[0]}.{$p[1]}.x.x" : null;
     }
 }
