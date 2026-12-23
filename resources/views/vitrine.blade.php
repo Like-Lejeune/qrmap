@@ -129,9 +129,9 @@
         </li>
         <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">2</span>
-          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/suit.jpg" alt="Instruction : tournez à droite, la carte zoome sur le virage" style="display: block; width: 100%; border-radius: 27px"></div>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/suit.jpg" alt="Instruction : prenez à droite, la carte zoome sur le virage" style="display: block; width: 100%; border-radius: 27px"></div>
           <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Suivre</p>
-          <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">« Tournez à droite. » La carte se cale sur chaque virage, avec guidage vocal.</p>
+          <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">« Prenez à droite. » La carte se cale sur chaque virage, avec guidage vocal.</p>
         </li>
         <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">3</span>

@@ -459,8 +459,8 @@ const ICONS={
 };
 const LABELS={
     straight:s=>['Continuez tout droit',`Sur environ ${roundDist(s.dist)} mètres`],
-    left:()=>['Tournez à gauche','Au prochain croisement'],
-    right:()=>['Tournez à droite','Au prochain croisement'],
+    left:()=>['Prenez à gauche','Au prochain croisement'],
+    right:()=>['Prenez à droite','Au prochain croisement'],
     connector:s=>[`Prenez l'${s.label.toLowerCase().includes('escalier')?'escalier':'ascenseur'}`, s.target?('Jusqu\'au '+(s.target.label||('niveau '+s.target.level))):'Changez d\'étage'],
     arrive:s=>['Vous êtes arrivé',s.label+' est juste devant vous'],
 };
