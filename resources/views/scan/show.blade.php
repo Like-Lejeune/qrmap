@@ -594,6 +594,8 @@ function speak(txt,force){
 }
 function speakCurrent(force){
     const s=curSteps[curIdx];if(!s)return;
+    // À l'arrivée, la voix ne cite pas la pièce : simple annonce de fin
+    if(s.type==='arrive'){speak('Vous êtes arrivé à destination.',force);return;}
     const [t,d]=LABELS[s.type](s);
     speak(t+'. '+d,force);
 }
