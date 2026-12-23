@@ -46,4 +46,13 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public const ROLE_USER = 'user';
+    public const ROLE_SUPER_ADMIN = 'super_admin';
+
+    /** Super administrateur QRMap (le rôle n'est jamais modifiable par formulaire). */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::ROLE_SUPER_ADMIN;
+    }
 }

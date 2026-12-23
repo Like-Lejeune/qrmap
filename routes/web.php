@@ -66,12 +66,12 @@ Route::middleware('auth')->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Blog (équipe QRMap uniquement — Gate « staff »)
-    Route::middleware('can:staff')->prefix('admin/blog')->name('admin.blog.')->group(function () {
+    // Blog (super administrateurs uniquement)
+    Route::middleware('can:super-admin')->prefix('admin/blog')->name('admin.blog.')->group(function () {
         Route::post('preview', [\App\Http\Controllers\Admin\PostController::class, 'preview'])->name('preview');
         Route::post('upload',  [\App\Http\Controllers\Admin\PostController::class, 'upload'])->middleware('throttle:30,1')->name('upload');
     });
-    Route::middleware('can:staff')->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('can:super-admin')->prefix('admin')->name('admin.')->group(function () {
         Route::resource('blog', \App\Http\Controllers\Admin\PostController::class)
             ->parameters(['blog' => 'post'])->except(['show']);
     });

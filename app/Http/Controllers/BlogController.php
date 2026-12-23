@@ -19,7 +19,7 @@ class BlogController extends Controller
         $post = Post::where('slug', $slug)->firstOrFail();
 
         // Brouillons et articles programmés : visibles seulement par l'équipe (aperçu)
-        if (!$post->is_live && !(auth()->check() && auth()->user()->can('staff'))) {
+        if (!$post->is_live && !(auth()->check() && auth()->user()->isSuperAdmin())) {
             abort(404);
         }
 

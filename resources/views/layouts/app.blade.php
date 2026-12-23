@@ -128,7 +128,7 @@
     <a href="{{ route('qrcodes.index') }}" class="nav-link {{ request()->routeIs('qrcodes.*') && !request()->routeIs('qrcodes.print') ? 'active' : '' }}">QR Codes</a>
     <a href="{{ route('qrcodes.print') }}" class="nav-link {{ request()->routeIs('qrcodes.print') ? 'active' : '' }}">Impression</a>
     <a href="{{ route('stats.index') }}" class="nav-link {{ request()->routeIs('stats.*') ? 'active' : '' }}">Stats</a>
-    @can('staff')
+    @can('super-admin')
     <a href="{{ route('admin.blog.index') }}" class="nav-link {{ request()->routeIs('admin.blog.*') ? 'active' : '' }}">Blog</a>
     @endcan
     <div class="nav-spacer"></div>

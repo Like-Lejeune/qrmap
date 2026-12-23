@@ -23,13 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Équipe QRMap (blog, contenus du site) — voir config/qrmap.php
-        Gate::define('staff', function (User $user) {
-            $emails = array_map('strtolower', config('qrmap.staff_emails', []));
-            if ($emails) {
-                return in_array(strtolower($user->email), $emails, true);
-            }
-            return $user->id === User::query()->min('id');
-        });
+        // Super administrateur QRMap (blog, contenus du site) : colonne users.role
+        Gate::define('super-admin', fn (User $user) => $user->isSuperAdmin());
     }
 }
