@@ -433,8 +433,9 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 function typeOf(room){
     if(room._type)return room._type;
     const n=(room.name||'').toLowerCase();
-    const open=['couloir','hall','accueil','sortie','entrée','entree','escalier','ascenseur','attente','circulation','palier','allée','allee','galerie','lobby','lounge','foyer','terrasse','passage','rampe'];
-    const conn=['ascenseur','escalier','palier'];
+    // Mêmes mots-clés que le moteur (AStarPathfinder), français et anglais
+    const open=['couloir','hall','accueil','sortie','entrée','entree','escalier','ascenseur','attente','circulation','palier','allée','allee','galerie','lobby','lounge','foyer','terrasse','passage','rampe','esplanade','parvis','corridor','reception','entrance','exit','stair','elevator','lift','landing','waiting','walkway','aisle','gallery','terrace','ramp','concourse','atrium'];
+    const conn=['ascenseur','escalier','palier','élévateur','elevateur','stair','elevator','lift','landing'];
     if(conn.some(k=>n.includes(k)))return 'conn';
     if(open.some(k=>n.includes(k)))return 'open';
     return 'salle';

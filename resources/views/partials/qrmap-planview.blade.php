@@ -74,11 +74,11 @@
     function kindOf(r) {
         const n = (r.name || '').toLowerCase();
         if (/park|stationnement|garage/.test(n)) return 'park';
-        if (/verte?\b|jardin|pelouse|gazon|espace vert|\bparc\b/.test(n)) return 'green';
-        if (/escalier|ascenseur|lift|elevator|palier|rampe/.test(n)) return 'conn';
-        if (/couloir|all[ée]e|fussweg|chemin|passage|circulation|galerie|\bcour\b|corridor/.test(n)) return 'path';
-        if (/hall|accueil|entr[ée]e|eingang|lobby|attente|r[ée]ception/.test(n)) return 'hall';
-        if (/b[âa]timent|building|immeuble|\bbloc\b|pavillon/.test(n)) return 'bldg';
+        if (/verte?\b|jardin|pelouse|gazon|espace vert|\bparc\b|garden|lawn|green area/.test(n)) return 'green';
+        if (/escalier|ascenseur|lift|elevator|stair|palier|landing|rampe|\bramp\b/.test(n)) return 'conn';
+        if (/couloir|all[ée]e|fussweg|chemin|passage|circulation|galerie|\bcour\b|corridor|walkway|aisle|footpath|gallery|courtyard/.test(n)) return 'path';
+        if (/hall|accueil|entr[ée]e|eingang|lobby|attente|r[ée]ception|entrance|waiting|atrium|concourse/.test(n)) return 'hall';
+        if (/b[âa]timent|building|immeuble|\bbloc\b|pavillon|\bblock\b/.test(n)) return 'bldg';
         return 'room';
     }
     const ORDER = ['green', 'park', 'path', 'bldg', 'room', 'hall', 'conn'];

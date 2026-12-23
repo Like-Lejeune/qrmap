@@ -22,12 +22,7 @@ class PlanVision
     public const MAX_ROOMS = 120;
 
     /** Mots que l'A* reconnaît comme zones franchissables (cf. AStarPathfinder). */
-    private const OPEN_KEYWORDS = [
-        'couloir', 'hall', 'accueil', 'sortie', 'entrée', 'entree', 'escalier',
-        'ascenseur', 'attente', 'circulation', 'palier', 'allée', 'allee',
-        'galerie', 'lobby', 'lounge', 'foyer', 'terrasse', 'passage', 'rampe',
-        'esplanade', 'parvis',
-    ];
+    private const OPEN_KEYWORDS = \App\Services\AStarPathfinder::OPEN_KEYWORDS;
 
     /**
      * Messages + format de réponse à envoyer au modèle.
@@ -53,10 +48,12 @@ Règles :
 - "kind" : "salle" (bureau, chambre, boutique, WC, local fermé),
   "circulation" (couloir, hall, allée, palier, accueil ouvert, terrasse),
   "connecteur" (escalier, ascenseur).
-- "name" : le nom écrit sur le plan, en français. Sans nom lisible, invente un
-  nom court descriptif (« Bureau 3 », « Couloir nord »). Une zone de
-  circulation DOIT contenir un mot comme Couloir, Hall, Allée, Palier, Accueil
-  ou Terrasse ; un connecteur DOIT contenir Escalier ou Ascenseur.
+- "name" : le nom écrit sur le plan, dans la langue du plan (français ou
+  anglais). Sans nom lisible, invente un nom court descriptif dans cette langue
+  (« Bureau 3 », « Couloir nord » / « Office 3 », « North corridor »). Une zone
+  de circulation DOIT contenir un mot comme Couloir, Hall, Allée, Palier,
+  Accueil, Terrasse (ou Corridor, Lobby, Reception, Landing, Walkway) ; un
+  connecteur DOIT contenir Escalier ou Ascenseur (ou Stairs, Elevator, Lift).
 - "door" : le milieu de la porte principale de la pièce, en % du bâtiment, sur
   le bord de la pièce. null si aucune porte n'est visible.
 - Ignore le mobilier, les cotes, la légende, le cartouche et les textes hors bâtiment.
@@ -241,7 +238,7 @@ TXT;
         $has = fn (array $kws) => (bool) array_filter($kws, fn ($k) => str_contains($low, $k));
 
         if ($kind === 'connecteur') {
-            if ($has(['escalier', 'ascenseur', 'élévateur', 'elevateur'])) return [$name, false];
+            if ($has(\App\Services\AStarPathfinder::CONNECTOR_KEYWORDS)) return [$name, false];
             return [trim('Escalier ' . $name) ?: "Escalier {$n}", true];
         }
         if ($kind === 'circulation') {

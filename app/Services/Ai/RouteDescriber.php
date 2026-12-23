@@ -23,12 +23,8 @@ class RouteDescriber
     private const SIMPLIFY_EPS  = 1.2;  // % — lissage Douglas-Peucker (comme scan-v2)
     private const JOG_M         = 8;    // m — deux virages opposés plus rapprochés = simple décalage
 
-    private const OPEN_KEYWORDS = [
-        'couloir', 'hall', 'accueil', 'sortie', 'entrée', 'entree', 'escalier',
-        'ascenseur', 'attente', 'circulation', 'palier', 'allée', 'allee',
-        'galerie', 'lobby', 'lounge', 'foyer', 'terrasse', 'passage', 'rampe',
-        'esplanade', 'parvis',
-    ];
+    // Même liste que le moteur d'itinéraire (français + anglais)
+    private const OPEN_KEYWORDS = \App\Services\AStarPathfinder::OPEN_KEYWORDS;
 
     /**
      * @param array      $rooms      Pièces de l'étage [{id,name,x,y,w,h}]
