@@ -66,7 +66,6 @@ input[type=range]{height:24px}
       <a href="/#parcours" style="color: #c3cad6">Le parcours</a>
       <a href="/#ia" style="color: #c3cad6">Guide IA</a>
       <a href="/#gestion" style="color: #c3cad6">Pour les gestionnaires</a>
-      <a href="/signaletique" style="color: #c3cad6">Signalétique</a>
       <a href="/#simulateur" style="color: #c3cad6">Simulateur</a>
       <a href="/#demo" style="color: #c3cad6">Démo</a>
       <a href="/#equipe" style="color: #c3cad6">L'équipe</a>
