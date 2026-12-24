@@ -33,6 +33,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'activation_code',
     ];
 
     /**
@@ -44,8 +45,17 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'activation_required'   => 'boolean',
+            'activation_expires_at' => 'datetime',
+            'activation_sent_at'    => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /** Nouveau compte dont l'adresse e-mail n'est pas encore confirmée par code. */
+    public function needsActivation(): bool
+    {
+        return $this->activation_required && $this->email_verified_at === null;
     }
 
     public const ROLE_USER = 'user';

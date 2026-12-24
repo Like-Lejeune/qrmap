@@ -88,5 +88,6 @@ function checkStrength(val) {
     fill.style.background = colors[score] || '#ff5f5f';
 }
 </script>
+@include('partials.submit-once')
 </body>
 </html>

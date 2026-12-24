@@ -16,6 +16,7 @@ use App\Http\Controllers\StatsController;
 use App\Http\Controllers\PlanEditorController;
 use App\Http\Controllers\NavigationPathController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\ActivationController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DemoController;
@@ -69,7 +70,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/login',     [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login',   [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register',[AuthController::class, 'register']);
+    Route::post('/register',[AuthController::class, 'register'])->middleware('throttle:10,1');
+});
+// Activation d'un nouveau compte par code reçu par e-mail
+Route::middleware('auth')->group(function () {
+    Route::get('/activation',          [ActivationController::class, 'show'])->name('activation.show');
+    Route::post('/activation',         [ActivationController::class, 'confirm'])->middleware('throttle:10,1')->name('activation.confirm');
+    Route::post('/activation/renvoyer', [ActivationController::class, 'resend'])->middleware('throttle:10,60')->name('activation.resend');
+    Route::post('/activation/adresse', [ActivationController::class, 'changeEmail'])->middleware('throttle:10,60')->name('activation.email');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 // Sélecteur FR/EN de l'espace gestionnaire (aussi sur les pages de connexion)
@@ -80,8 +88,8 @@ Route::get('/langue/{locale}', [\App\Http\Controllers\LocaleController::class, '
 Route::get('/scan/{uuid}', [ScanController::class, 'show'])->name('scan.show');
 Route::get('/offline',     fn() => view('offline'))->name('offline');
  
-// ── ADMINISTRATION (auth requise) ────────────────
-Route::middleware('auth')->group(function () {
+// ── ADMINISTRATION (auth requise, adresse e-mail confirmée pour les nouveaux comptes) ──
+Route::middleware(['auth', \App\Http\Middleware\EnsureAccountActivated::class])->group(function () {
  
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

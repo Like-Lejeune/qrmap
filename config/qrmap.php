@@ -8,4 +8,8 @@ return [
     // Dossier web public où enregistrer les images envoyées (blog).
     // Sur Hostinger, la racine web est public_html : QRMAP_PUBLIC_DIR=/home/<compte>/domains/qrmap.app/public_html
     'public_dir' => env('QRMAP_PUBLIC_DIR', public_path()),
+
+    // E-mails automatiques : expéditeur, et adresse où arrivent les réponses des clients
+    'noreply' => env('QRMAP_NOREPLY', 'noreply@qrmap.app'),
+    'contact' => env('QRMAP_CONTACT', 'contact@qrmap.app'),
 ];

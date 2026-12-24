@@ -124,5 +124,6 @@
     </div>
     @endif
 </div>
+@include('partials.submit-once')
 </body>
 </html>

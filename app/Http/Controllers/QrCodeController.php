@@ -20,12 +20,14 @@ class QrCodeController extends Controller
         return view('qrcodes.index', compact('qrcodes'));
     }
 
-    public function create()
+    /** Les QR codes se posent sur le plan : ouvre l'éditeur du bon site, ou la liste des plans. */
+    public function create(Request $request)
     {
-        $sites     = Site::all();
-        $buildings = Building::when(request('site_id'), fn($q) => $q->where('site_id', request('site_id')))->get();
-        $floors    = Floor::when(request('building_id'), fn($q) => $q->where('building_id', request('building_id')))->get();
-        return view('qrcodes.create', compact('sites', 'buildings', 'floors'));
+        $siteId = Building::whereKey($request->integer('building_id'))->value('site_id');
+        $site   = $siteId ? Site::find($siteId) : null;   // Site est limité au compte connecté
+
+        return redirect()->to($site ? route('plan-editor.edit', $site) : route('plan-editor.index'))
+            ->with('success', __('Les QR codes se posent directement sur le plan : outil « Poser un QR ».'));
     }
 
     public function store(Request $request, QrCodeService $service)
