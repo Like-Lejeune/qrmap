@@ -193,6 +193,96 @@ class NavigationPathController extends Controller
                         ], 422);
                     }
         }
+        $path = $this->persist($qr, $dest, $data['segments']);
+        $isMulti = count($data['segments']) > 1;
+
+        return response()->json(['id' => $path->id, 'message' => __('Tracé enregistré'), 'multi' => $isMulti]);
+    }
+
+    // ──────────────────────────────────────────────────────────────────
+    // Tous les tracés d'un QR
+    // ──────────────────────────────────────────────────────────────────
+
+    /** Écran « Tous les tracés » d'un site. */
+    public function overview(Request $request, Site $site)
+    {
+        $building = $site->buildings()->with('floors')->first();
+        $levels   = $building ? $building->floors->pluck('level', 'id') : collect();
+
+        $origins = QrCode::whereIn('floor_id', $levels->keys())->get()
+            ->map(fn ($q) => ['id' => $q->public_id, 'label' => $q->location_label ?? ('QR ' . substr($q->uuid, 0, 8)), 'level' => $levels[$q->floor_id]])
+            ->sortBy([['level', 'asc'], ['label', 'asc']])->values();
+
+        return view('admin.paths-overview', ['site' => $site, 'origins' => $origins]);
+    }
+
+    /**
+     * Plan, destinations et tracés enregistrés d'un QR. Les trajets automatiques sont
+     * calculés dans le navigateur, avec le même moteur que le téléphone du visiteur.
+     */
+    public function all(Request $request): JsonResponse
+    {
+        $request->validate(['qr_code_id' => 'required|string']);
+        $qr = QrCode::findByPublicId($request->input('qr_code_id'));
+        abort_unless($qr?->floor, 404);
+
+        $data = NavigationBundleController::payload($qr);
+        $ids  = Destination::whereIn('floor_id', array_keys((array) $data['floors']))->get()->mapWithKeys(fn ($d) => [$d->id => $d->public_id]);
+
+        return response()->json($data + ['public_ids' => (object) $ids->all()]);
+    }
+
+    /**
+     * Enregistre plusieurs tracés d'un même QR en une fois.
+     * items.*.segments = null : retour au calcul automatique.
+     * Un tronçon sans waypoints reste, lui aussi, calculé automatiquement.
+     */
+    public function batch(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'qr_code_id'                       => 'required|string',
+            'items'                            => 'required|array|min:1|max:500',
+            'items.*.destination_id'           => 'required|string',
+            'items.*.segments'                 => 'nullable|array|min:1|max:2',
+            'items.*.segments.*.floor_id'      => 'nullable|integer',
+            'items.*.segments.*.role'          => 'nullable|string|max:32',
+            'items.*.segments.*.smooth'        => 'boolean',
+            'items.*.segments.*.end_point'     => 'nullable|array',
+            'items.*.segments.*.end_point.x'   => 'required_with:items.*.segments.*.end_point|numeric|between:0,100',
+            'items.*.segments.*.end_point.y'   => 'required_with:items.*.segments.*.end_point|numeric|between:0,100',
+            'items.*.segments.*.waypoints'     => 'nullable|array|min:2|max:200',
+            'items.*.segments.*.waypoints.*.x' => 'required|numeric|between:0,100',
+            'items.*.segments.*.waypoints.*.y' => 'required|numeric|between:0,100',
+        ]);
+
+        $qr = QrCode::findByPublicId($data['qr_code_id']);
+        abort_unless($qr?->floor, 404);
+
+        // Toutes les destinations sont vérifiées avant d'écrire quoi que ce soit
+        $dests = [];
+        foreach ($data['items'] as $i => $item) {
+            $dest = Destination::findByPublicId($item['destination_id']);
+            abort_unless($dest && $dest->floor->building_id === $qr->floor->building_id, 404);
+            $dests[$i] = $dest;
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($data, $qr, $dests) {
+            foreach ($data['items'] as $i => $item) {
+                $segments = $item['segments'] ?? null;
+                $empty = !$segments || !array_filter($segments, fn ($s) => !empty($s['waypoints']) || !empty($s['end_point']));
+                if ($empty) {
+                    NavigationPath::where('qr_code_id', $qr->id)->where('destination_id', $dests[$i]->id)->delete();
+                } else {
+                    $this->persist($qr, $dests[$i], $segments);
+                }
+            }
+        });
+
+        return response()->json(['saved' => count($dests), 'message' => __('Tracés enregistrés')]);
+    }
+
+    private function persist(QrCode $qr, Destination $dest, array $segments0): NavigationPath
+    {
         $segments = array_map(function ($s) {
             return [
                 'floor_id'  => $s['floor_id'] ?? null,
@@ -201,12 +291,12 @@ class NavigationPathController extends Controller
                 'end_point' => $s['end_point'] ?? null,     // ← porte (ou null)
                 'waypoints' => $s['waypoints'] ?? null,     // ← peut être null
             ];
-        }, $data['segments']);
+        }, $segments0);
 
         $isMulti = count($segments) > 1;
         $first   = $segments[0];
 
-        $path = NavigationPath::updateOrCreate(
+        return NavigationPath::updateOrCreate(
             ['qr_code_id' => $qr->id, 'destination_id' => $dest->id],
             [
                 // Compat mono-étage : 1er tronçon dans waypoints/smooth
@@ -217,8 +307,6 @@ class NavigationPathController extends Controller
                 'segments'  => $isMulti ? $segments : null,
             ]
         );
-
-        return response()->json(['id' => $path->id, 'message' => __('Tracé enregistré'), 'multi' => $isMulti]);
     }
 
     /**

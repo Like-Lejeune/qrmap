@@ -44,6 +44,7 @@ class PlanEditorController extends Controller
                     'duplicate_url' => route('plan-editor.duplicate', $site),
                     'destroy_url'   => route('plan-editor.destroy', $site),
                     'paths_url'     => route('paths.editor', $site),
+                    'paths_all_url' => route('paths.overview', $site),
                 ];
             });
 
