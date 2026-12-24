@@ -4,7 +4,7 @@
   $seoGraph = [\App\Support\Seo::service("Building signage", "Design, production and installation of signage: totems, floor plans, directional signs, door plates. On its own or with QRMap navigation. Quote after a visit.", '/en/signage'), \App\Support\Seo::breadcrumb([['Signage', '/en/signage']])];
 @endphp
 
-@section('title', "Building signage in Cameroon: design and installation | QRMap")
+@section('title', "Building signage: design, production and installation | QRMap")
 @section('og_title', "Building signage by QRMap — on its own or with QRMap navigation")
 @section('description', "Design, production and installation of signage: totems, floor plans, directional signs, door plates. On its own or with QRMap navigation. Quote after a visit.")
 

@@ -4,7 +4,7 @@
   $seoGraph = [\App\Support\Seo::service("Signalétique de bâtiment", "Conception, fabrication et pose de signalétique : totems, plans d'accueil, fléchage, plaques de portes. Seule ou avec la navigation QRMap. Devis après visite.", '/signaletique'), \App\Support\Seo::breadcrumb([['Signalétique', '/signaletique']])];
 @endphp
 
-@section('title', "Signalétique de bâtiment au Cameroun : conception et pose | QRMap")
+@section('title', "Signalétique de bâtiment : conception, fabrication et pose | QRMap")
 @section('og_title', "Signalétique de bâtiment par QRMap — seule ou avec la navigation QRMap")
 @section('description', "Conception, fabrication et pose de signalétique : totems, plans d'accueil, fléchage, plaques de portes. Seule ou avec la navigation QRMap. Devis après visite.")
 
