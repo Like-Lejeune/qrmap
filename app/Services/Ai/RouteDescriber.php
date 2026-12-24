@@ -23,9 +23,6 @@ class RouteDescriber
     private const SIMPLIFY_EPS  = 1.2;  // % — lissage Douglas-Peucker (comme scan-v2)
     private const JOG_M         = 8;    // m — deux virages opposés plus rapprochés = simple décalage
 
-    // Même liste que le moteur d'itinéraire (français + anglais)
-    private const OPEN_KEYWORDS = \App\Services\AStarPathfinder::OPEN_KEYWORDS;
-
     /**
      * @param array      $rooms      Pièces de l'étage [{id,name,x,y,w,h}]
      * @param array      $path       Waypoints [{x,y}] en %
@@ -250,11 +247,7 @@ class RouteDescriber
 
     private function isOpen(array $r): bool
     {
-        $n = mb_strtolower($r['name'] ?? '');
-        foreach (self::OPEN_KEYWORDS as $kw) {
-            if (str_contains($n, $kw)) return true;
-        }
-        return false;
+        return in_array(\App\Services\AStarPathfinder::zoneOf($r), ['circ', 'pass', 'conn'], true);
     }
 
     private function same(array $r, ?array $other): bool

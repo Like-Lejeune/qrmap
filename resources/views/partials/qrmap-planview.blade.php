@@ -45,6 +45,7 @@
 .qpv-green{fill:url(#qpvGreen);stroke:var(--qpv-green-s,#2f6b4a);stroke-width:1.4}
 .qpv-park-bg{fill:var(--qpv-park-bg,#1a1f28)}.qpv-park-ln{stroke:var(--qpv-park-ln,#2a313d)}
 .qpv-green-bg{fill:var(--qpv-green-bg,#15271f)}.qpv-green-dt{fill:var(--qpv-green-dt,#24503a)}
+.qpv-block{fill:var(--qpv-block,#2a1d22);stroke:var(--qpv-block-s,#8a4a55);stroke-width:1.6;stroke-dasharray:5 4}
 .qpv-shadow{fill:rgba(0,0,0,.45)}
 .qpv-case{fill:none;stroke:var(--bg,#0d0f14);stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
 .qpv-todo{fill:none;stroke:var(--accent,#4fffb0);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
@@ -60,7 +61,7 @@
 .qpv-hud-l{stroke:var(--text,#f0f2f5);stroke-width:2}
 @keyframes qpvPulse{0%{opacity:.5;r:10}100%{opacity:0;r:26}}
 .qpv-pulse{animation:qpvPulse 1.6s ease-out infinite}
-:root[data-theme="light"]{--qpv-ground:#eef2f7;--qpv-gdot:rgba(15,23,42,.08);--qpv-slab:#e9eef5;--qpv-slab-s:#7b8aa0;--qpv-bldg:#ffffff;--qpv-bldg-s:#94a3b8;--qpv-room:#f8fafc;--qpv-room-s:#cbd5e1;
+:root[data-theme="light"]{--qpv-ground:#eef2f7;--qpv-gdot:rgba(15,23,42,.08);--qpv-block:#fdeaea;--qpv-block-s:#e08a8a;--qpv-slab:#e9eef5;--qpv-slab-s:#7b8aa0;--qpv-bldg:#ffffff;--qpv-bldg-s:#94a3b8;--qpv-room:#f8fafc;--qpv-room-s:#cbd5e1;
  --qpv-hall:#e6efff;--qpv-hall-s:#2563eb;--qpv-path:#e2e8f0;--qpv-conn:#e0ecff;--qpv-conn-s:#2563eb;--qpv-park-bg:#e5e7eb;--qpv-park-ln:#d1d5db;--qpv-park-s:#9ca3af;
  --qpv-green-bg:#dcfce7;--qpv-green-dt:#86efac;--qpv-green-s:#4ade80;--qpv-lbl:#334155;--qpv-lbl-green:#15803d}
 :root[data-theme="light"] .qpv-shadow{fill:rgba(15,23,42,.12)}
@@ -73,6 +74,18 @@
 
     // ───────────── Type de zone, déduit du nom ─────────────
     function kindOf(r) {
+        const k = kindFromName(r);
+        // Le type choisi dans l'éditeur l'emporte ; le nom ne sert plus qu'à nuancer le dessin
+        switch (r.zone) {
+            case 'conn': return 'conn';
+            case 'block': return 'block';
+            case 'circ': return k === 'hall' ? 'hall' : 'path';
+            case 'pass': return k === 'park' ? 'park' : 'green';
+            case 'room': return k === 'bldg' ? 'bldg' : 'room';
+            default: return k;
+        }
+    }
+    function kindFromName(r) {
         const n = (r.name || '').toLowerCase();
         if (/park|stationnement|garage/.test(n)) return 'park';
         if (/verte?\b|jardin|pelouse|gazon|espace vert|\bparc\b|garden|lawn|green area/.test(n)) return 'green';
@@ -82,7 +95,7 @@
         if (/b[âa]timent|building|immeuble|\bbloc\b|pavillon|\bblock\b/.test(n)) return 'bldg';
         return 'room';
     }
-    const ORDER = ['green', 'park', 'path', 'bldg', 'room', 'hall', 'conn'];
+    const ORDER = ['green', 'park', 'block', 'path', 'bldg', 'room', 'hall', 'conn'];
     const esc = s => String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;

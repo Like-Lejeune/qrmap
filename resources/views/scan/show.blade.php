@@ -354,6 +354,7 @@ async function computeRoute(destId){
             (BUNDLE.destinations||[]).forEach(g=>g.destinations.forEach(d=>{ if(d.id===destId) dest=d; }));
             const r = dest && QRMapPathfinder.route({
                 floors:   BUNDLE.floors,
+                building: @json(config('qrmap.pathfinder') !== 'v2') ? BUNDLE.building : null,
                 qr:       BUNDLE.qr,
                 dest:     dest,
                 override: (BUNDLE.overrides||{})[destId] || null,

@@ -678,5 +678,14 @@
     "Contour appliqué aux :n étages": "Outline applied to all :n floors",
     "Côté de :n m": "Side of :n m",
     "Coin à :x ; :y m": "Corner at :x ; :y m",
-    "Cliquez un coin ou un côté du contour.": "Click a corner or a side of the outline."
+    "Cliquez un coin ou un côté du contour.": "Click a corner or a side of the outline.",
+    "Pièce : on n'y entre que pour y aller": "Room: entered only when it is the destination",
+    "Traversable (pelouse, parking, cour…)": "Can be crossed (lawn, car park, courtyard…)",
+    "Interdit (bassin, patio fermé, chantier…)": "No access (pond, closed patio, building site…)",
+    "Type proposé d'après le nom. Choisissez-en un autre si besoin.": "Type suggested from the name. Choose another one if needed.",
+    "pièce": "room",
+    "circulation": "circulation",
+    "connecteur": "connector",
+    "traversable": "can be crossed",
+    "interdit": "no access"
 }

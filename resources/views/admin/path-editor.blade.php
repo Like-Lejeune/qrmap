@@ -194,7 +194,7 @@ const CSRF=document.querySelector('meta[name="csrf-token"]').content;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1900);}
 
 const OPEN=['couloir','hall','accueil','sortie','entrée','entree','escalier','ascenseur','attente','circulation','palier','galerie','lobby','allée','allee'];
-const isOpen=r=>OPEN.some(k=>(r.name||'').toLowerCase().includes(k));
+const isOpen=r=>r.zone?['circ','pass','conn'].includes(r.zone):OPEN.some(k=>(r.name||'').toLowerCase().includes(k));
 
 // ===== État =====
 let allSegments=[];   // [{floor_id,floor_label,role,rooms,from,to,waypoints,smooth,editable_end}]

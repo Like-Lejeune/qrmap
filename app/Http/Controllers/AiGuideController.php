@@ -127,7 +127,7 @@ class AiGuideController extends Controller
             $rooms = $qr->floor->rooms ?? [];
             $path = $finder->savedPathUsable($destRoom, $saved[0]['waypoints'] ?? null)
                 ? $saved[0]['waypoints']
-                : ($finder->find($rooms, $from, $to, $solid) ?? [$from, $to]);
+                : ($finder->find($rooms, $from, $to, $solid, AStarPathfinder::planOf($qr->floor)) ?? [$from, $to]);
             $steps = $describer->describe($rooms, $path, $W, $D, $destRoom);
             $meters = $len($path);
         } else {
@@ -140,10 +140,10 @@ class AiGuideController extends Controller
             $cC = $connC ? $finder->roomCenter($connC) : ['x' => 50, 'y' => 95];
             $cD = $connD ? $finder->roomCenter($connD) : $cC;
 
-            $leg1 = ($saved[0]['waypoints'] ?? null) ?: ($finder->find($cr, $from, $cC) ?? [$from, $cC]);
+            $leg1 = ($saved[0]['waypoints'] ?? null) ?: ($finder->find($cr, $from, $cC, false, AStarPathfinder::planOf($cf)) ?? [$from, $cC]);
             $leg2 = $finder->savedPathUsable($destRoom, $saved[1]['waypoints'] ?? null)
                 ? $saved[1]['waypoints']
-                : ($finder->find($dr, $cD, $to, $solid) ?? [$cD, $to]);
+                : ($finder->find($dr, $cD, $to, $solid, AStarPathfinder::planOf($df)) ?? [$cD, $to]);
 
             $s1 = $describer->describe($cr, $leg1, $W, $D, $connC);
             array_pop($s1); // pas d'« arrivée » devant l'ascenseur

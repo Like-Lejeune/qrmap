@@ -12,4 +12,7 @@ return [
     // E-mails automatiques : expéditeur, et adresse où arrivent les réponses des clients
     'noreply' => env('QRMAP_NOREPLY', 'noreply@qrmap.app'),
     'contact' => env('QRMAP_CONTACT', 'contact@qrmap.app'),
+
+    // Calcul d'itinéraire : 'v3' (contour, types de zones) ou 'v2' pour revenir à l'ancien
+    'pathfinder' => env('QRMAP_PATHFINDER', 'v3'),
 ];
