@@ -50,6 +50,7 @@ class NavigationPathController extends Controller
 
         return view('admin.path-editor', [
             'site'    => $site,
+            'building' => $building,
             'origins' => $origins->values(),
             'dests'   => $dests->values(),
         ]);
@@ -94,6 +95,7 @@ class NavigationPathController extends Controller
                     'floor_label'  => $floor->label,
                     'role'         => 'direct',
                     'rooms'        => $rooms,
+                    'outline'      => $floor->outline,
                     'from'         => $from,
                     'to'           => $to,
                     'end_point'    => $saved[0]['end_point'] ?? null,   // ← AJOUT
@@ -137,6 +139,7 @@ class NavigationPathController extends Controller
                     'floor_label'  => $cf->label,
                     'role'         => 'vers_connecteur',
                     'rooms'        => $cr,
+                    'outline'      => $cf->outline,
                     'from'         => $from,
                     'to'           => $connCcenter,
                     'waypoints'    => $leg1,
@@ -149,6 +152,7 @@ class NavigationPathController extends Controller
                     'floor_label'  => $df->label,
                     'role'         => 'depuis_connecteur',
                     'rooms'        => $dr,
+                    'outline'      => $df->outline,
                     'from'         => $connDcenter,
                     'to'           => $to,
                     'waypoints'    => $leg2,

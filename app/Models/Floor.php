@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 class Floor extends Model {
     use HasPublicId;
 
-    protected $fillable = ['building_id', 'level', 'label', 'label_en', 'plan_2d', 'rooms'];
-    protected $casts = ['plan_2d' => 'array', 'rooms' => 'array'];
+    protected $fillable = ['building_id', 'level', 'label', 'label_en', 'plan_2d', 'rooms', 'outline'];
+    protected $casts = ['plan_2d' => 'array', 'rooms' => 'array', 'outline' => 'array'];
 
     protected static function booted(): void
     {

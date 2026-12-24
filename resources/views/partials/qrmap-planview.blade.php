@@ -35,6 +35,7 @@
     const CSS = `
 .qpv-ground{fill:var(--qpv-ground,#10141b)}
 .qpv-gdot{fill:var(--qpv-gdot,rgba(255,255,255,.06))}
+.qpv-slab{fill:var(--qpv-slab,#181d27);stroke:var(--qpv-slab-s,#66738a);stroke-width:4;stroke-linejoin:round}
 .qpv-bldg{fill:var(--qpv-bldg,#1f2633);stroke:var(--qpv-bldg-s,#4a5568);stroke-width:3}
 .qpv-room{fill:var(--qpv-room,#1c222d);stroke:var(--qpv-room-s,#3a4250);stroke-width:1.6}
 .qpv-hall{fill:var(--qpv-hall,#24314a);stroke:var(--qpv-hall-s,#5b8def);stroke-width:2.2}
@@ -59,7 +60,7 @@
 .qpv-hud-l{stroke:var(--text,#f0f2f5);stroke-width:2}
 @keyframes qpvPulse{0%{opacity:.5;r:10}100%{opacity:0;r:26}}
 .qpv-pulse{animation:qpvPulse 1.6s ease-out infinite}
-:root[data-theme="light"]{--qpv-ground:#eef2f7;--qpv-gdot:rgba(15,23,42,.08);--qpv-bldg:#ffffff;--qpv-bldg-s:#94a3b8;--qpv-room:#f8fafc;--qpv-room-s:#cbd5e1;
+:root[data-theme="light"]{--qpv-ground:#eef2f7;--qpv-gdot:rgba(15,23,42,.08);--qpv-slab:#e9eef5;--qpv-slab-s:#7b8aa0;--qpv-bldg:#ffffff;--qpv-bldg-s:#94a3b8;--qpv-room:#f8fafc;--qpv-room-s:#cbd5e1;
  --qpv-hall:#e6efff;--qpv-hall-s:#2563eb;--qpv-path:#e2e8f0;--qpv-conn:#e0ecff;--qpv-conn-s:#2563eb;--qpv-park-bg:#e5e7eb;--qpv-park-ln:#d1d5db;--qpv-park-s:#9ca3af;
  --qpv-green-bg:#dcfce7;--qpv-green-dt:#86efac;--qpv-green-s:#4ade80;--qpv-lbl:#334155;--qpv-lbl-green:#15803d}
 :root[data-theme="light"] .qpv-shadow{fill:rgba(15,23,42,.12)}
@@ -114,7 +115,7 @@
         let cam = { cx: BW / 2, cy: BD / 2, z: 10 };
         let mode = 'follow';
         let cur = null;            // dernière scène reçue
-        let floorKey = null, rooms = [], bounds = { x0: 0, y0: 0, x1: BW, y1: BD };
+        let floorKey = null, rooms = [], outline = null, bounds = { x0: 0, y0: 0, x1: BW, y1: BD };
         let anim = null, inertia = null, raf = 0;
 
         // ───────────── Géométrie de la caméra ─────────────
@@ -209,6 +210,13 @@
                 if (raised) h += shape('qpv-shadow', .12, .28);                   // ombre portée (relief)
                 h += shape('qpv-' + k, 0, 0);
             });
+            // Contour libre du bâtiment, sous les pièces
+            const OL = global.QRMapOutline;
+            if (OL && OL.valid(outline)) {
+                const fx = v => v / 100 * BW, fy = v => v / 100 * BD;
+                OL.flatten(outline).forEach(([px, py]) => { x0 = Math.min(x0, fx(px)); x1 = Math.max(x1, fx(px)); y0 = Math.min(y0, fy(py)); y1 = Math.max(y1, fy(py)); });
+                h = `<path class="qpv-slab" d="${OL.path(outline, fx, fy)}" vector-effect="non-scaling-stroke"/>` + h;
+            }
             floorG.innerHTML = h;
             if (!isFinite(x0)) { x0 = 0; y0 = 0; x1 = BW; y1 = BD; }
             bounds = { x0, y0, x1, y1 };
@@ -415,13 +423,13 @@
 
         // ───────────── API ─────────────
         return {
-            /** Affiche une étape. scene : { floorKey, rooms, path, at, from, type, first, last, destLabel, destRoomId } (coordonnées en %) */
+            /** Affiche une étape. scene : { floorKey, rooms, outline, path, at, from, type, first, last, destLabel, destRoomId } (coordonnées en %) */
             show(scene) {
                 const r = svg.getBoundingClientRect();
                 if (r.width > 10 && r.height > 10) { W = Math.round(r.width); H = Math.round(r.height); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); }
                 const newFloor = scene.floorKey !== floorKey;
                 cur = scene;
-                if (newFloor) { floorKey = scene.floorKey; rooms = scene.rooms || []; buildFloor(); }
+                if (newFloor) { floorKey = scene.floorKey; rooms = scene.rooms || []; outline = scene.outline || null; buildFloor(); }
                 buildRoute();
                 if (newFloor) {
                     // nouvel étage : on part de la vue d'ensemble puis on glisse vers l'étape

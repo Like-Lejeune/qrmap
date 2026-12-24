@@ -116,6 +116,22 @@
     svg.editor.t-room,svg.editor.t-poly,svg.editor.t-qr,svg.editor.t-door,svg.editor.t-calib{cursor:crosshair}
     svg.editor.t-calib *,svg.editor.t-poly *,svg.editor.t-room *{cursor:crosshair}
     svg.editor.t-bgmove,svg.editor.t-bgmove *{cursor:move}
+    svg.editor.t-outline,svg.editor.t-outlinedraw{cursor:grab}
+    svg.editor.t-outlinedraw,svg.editor.t-outlinedraw *{cursor:crosshair}
+    svg.editor.t-outline .rrect,svg.editor.t-outline .qr-m,svg.editor.t-outlinedraw .rrect,svg.editor.t-outlinedraw .qr-m{opacity:.45;pointer-events:none}
+    .slab{fill:var(--bg2);stroke:none}
+    .wall{fill:none;stroke:var(--muted);stroke-width:3;stroke-linejoin:round;pointer-events:none}
+    .t-outline .wall{stroke:var(--accent)}
+    .frame.faint{fill:none;stroke-dasharray:3 5;stroke-width:1}
+    .oh{cursor:move}
+    .oh.v{fill:var(--accent);stroke:var(--bg2);stroke-width:1.5}
+    .oh.e{fill:var(--bg2);stroke:var(--accent);stroke-width:2}
+    .oh.on{fill:var(--warn);stroke:var(--bg2)}
+    .olen{font-family:var(--mono);fill:var(--text);text-anchor:middle;dominant-baseline:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+    .shapes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+    .shapes .btn{padding:8px 0;display:flex;align-items:center;justify-content:center}
+    .shapes svg{width:22px;height:22px}
+    .stack{display:flex;flex-direction:column;gap:6px;margin-top:8px}
     .frame{fill:var(--bg2);stroke:var(--border2);stroke-width:1.5}
     .dims{font-family:var(--mono);fill:var(--accent);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg2);stroke-width:4px;stroke-linejoin:round}
     .zoombar{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;z-index:3}
@@ -181,6 +197,7 @@
     ::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:6px;border:2px solid var(--bg2)}
 </style>
     @include('partials.js-i18n')
+    @include('partials.qrmap-outline')
 </head>
 <body>
 <div class="app">
@@ -236,6 +253,7 @@
         <div class="sec-title">{{ __('Outils') }}</div>
         <div class="tools">
             <button class="tool active" data-tool="select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7 18 2-7 7-2z"/></svg> {{ __('Sélection') }} <span class="k">{{ __('V') }}</span></button>
+            <button class="tool" data-tool="outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 3h7v8h9v10H4z"/></svg> {{ __('Contour du bâtiment') }} <span class="k">{{ __('C') }}</span></button>
             <button class="tool" data-tool="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> {{ __('Dessiner une pièce') }} <span class="k">{{ __('R') }}</span></button>
             <button class="tool" data-tool="poly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 7-3.5 11h-11L3 9z"/></svg> {{ __('Polygone (clics)') }} <span class="k">{{ __('P') }}</span></button>
             <button class="tool" data-tool="qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/></svg> {{ __('Poser un QR') }} <span class="k">{{ __('Q') }}</span></button>
@@ -267,6 +285,32 @@
 
     <div class="panel right" id="rightPanel">
         <div id="propEmpty" class="empty" style="padding:30px 0">{{ __('Aucune sélection.') }}<br>{{ __('Cliquez sur une pièce ou un QR.') }}</div>
+
+        <div id="propOutline" style="display:none">
+            <div class="sec-title">{{ __('Contour de l\'étage') }}</div>
+            <div class="shapes" id="shapeBtns">
+                <button class="btn" data-shape="rect" title="{{ __('Rectangle') }}" aria-label="{{ __('Rectangle') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/></svg></button>
+                <button class="btn" data-shape="L" title="{{ __('En L') }}" aria-label="{{ __('En L') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h7v11h10v7H4z"/></svg></button>
+                <button class="btn" data-shape="U" title="{{ __('En U') }}" aria-label="{{ __('En U') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h6v10h6V4h6v16H3z"/></svg></button>
+                <button class="btn" data-shape="T" title="{{ __('En T') }}" aria-label="{{ __('En T') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18v7h-6v10H9V11H3z"/></svg></button>
+                <button class="btn" data-shape="round" title="{{ __('Arrondi') }}" aria-label="{{ __('Arrondi') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg></button>
+            </div>
+            <div class="stack">
+                <button class="btn sm" id="oDrawBtn">{{ __('Tracer le contour coin par coin') }}</button>
+                <div class="zorder" style="margin:0">
+                    <button class="btn sm" id="oRotBtn">{{ __('Pivoter') }}</button>
+                    <button class="btn sm" id="oMirBtn">{{ __('Retourner') }}</button>
+                </div>
+                <button class="btn sm" id="oAllBtn">{{ __('Appliquer à tous les étages') }}</button>
+            </div>
+            <div class="sec-title">{{ __('Élément choisi') }}</div>
+            <div class="note" id="oInfo" style="margin:0 0 8px"></div>
+            <div class="stack" style="margin-top:0">
+                <button class="btn sm" id="oCurveBtn">{{ __('Arrondir ce côté') }}</button>
+                <button class="btn sm" id="oDelBtn">{{ __('Supprimer ce coin') }}</button>
+            </div>
+            <button class="btn danger" id="oClearBtn" style="width:100%;margin-top:16px">{{ __('Revenir au rectangle') }}</button>
+        </div>
 
         <div id="propRoom" style="display:none">
             <div class="sec-title">{{ __('Pièce') }}</div>
@@ -511,6 +555,8 @@ const STEP=.5;
 function edgesOf(axis,skip){
     const out=[0,axis==='x'?bw():bd()];
     floor().rooms.forEach(r=>{if(r===skip)return;if(axis==='x')out.push(mX(r.x),mX(r.x+r.w));else out.push(mY(r.y),mY(r.y+r.h));});
+    (floor().outline||[]).forEach(p=>{if(p!==skip)out.push(axis==='x'?mX(p.x):mY(p.y));});
+    polyPts.forEach(p=>out.push(axis==='x'?mX(p[0]):mY(p[1])));      // angles droits faciles à fermer
     return out;
 }
 function nearEdge(v,axis,skip){
@@ -537,6 +583,8 @@ function snapMove(v,size,axis,skip){
 // enregistrés à la main, qui sont eux aussi stockés en %.
 let pathT=null;
 function resetPathT(){pathT={ax:1,bx:0,ay:1,by:0,from:{width_m:bw(),depth_m:bd()}};}
+// Un coin du contour et, s'il y en a un, le point de contrôle de sa courbe
+function mapPt(p,X,Y){return QRMapOutline.curved(p)?{x:X(p.x),y:Y(p.y),cx:X(p.cx),cy:Y(p.cy)}:{x:X(p.x),y:Y(p.y)};}
 function transformAll(ax,bx,ay,by){
     const X=v=>q4(v*ax+bx),Y=v=>q4(v*ay+by);
     state.floors.forEach(f=>f.rooms.forEach(r=>{
@@ -544,6 +592,7 @@ function transformAll(ax,bx,ay,by){
         if(Array.isArray(r.points))r.points=r.points.map(([a,b])=>[X(a),Y(b)]);
         if(r.doors)r.doors=r.doors.map(d=>({...d,x:X(d.x),y:Y(d.y)}));
     }));
+    state.floors.forEach(f=>{if(f.outline)f.outline=f.outline.map(p=>mapPt(p,X,Y));});
     state.qrcodes.forEach(q=>{q.pos_x=X(q.pos_x);q.pos_y=Y(q.pos_y);});
     Object.values(bgByFloor).forEach(b=>{b.x=b.x*ax+bx;b.y=b.y*ay+by;b.w*=ax;b.h*=ay;});
     pathT.bx=pathT.bx*ax+bx;pathT.ax*=ax;pathT.by=pathT.by*ay+by;pathT.ay*=ay;
@@ -556,16 +605,23 @@ function resizeBuilding(nw,nd,shiftX=0,shiftY=0){
     updateViewBox();pushDims();
 }
 /** Place occupée par le dessin, tous étages confondus (m). */
-function extents(){
+function extents(withOutline=true){
     const e={x0:Infinity,y0:Infinity,x1:-Infinity,y1:-Infinity};
     const add=(x,y)=>{e.x0=Math.min(e.x0,x);e.x1=Math.max(e.x1,x);e.y0=Math.min(e.y0,y);e.y1=Math.max(e.y1,y);};
     state.floors.forEach(f=>f.rooms.forEach(r=>{add(mX(r.x),mY(r.y));add(mX(r.x+r.w),mY(r.y+r.h));}));
     state.qrcodes.forEach(q=>add(mX(q.pos_x),mY(q.pos_y)));
+    if(withOutline)state.floors.forEach(f=>{if(f.outline)QRMapOutline.flatten(f.outline).forEach(([x,y])=>add(mX(x),mY(y)));});
     return isFinite(e.x0)?e:{x0:0,y0:0,x1:0,y1:0};
 }
 /** Le dessin dépasse du bâtiment : on agrandit le bâtiment au lieu de bloquer. */
 function growToFit(){
     const e=extents(),eps=.005;
+    // Tous les étages ont un contour : la taille du bâtiment est exactement celle du dessin
+    if(state.floors.every(f=>f.outline)){
+        const w=r2(e.x1-e.x0),d=r2(e.y1-e.y0);
+        if(w>=1&&d>=1&&(Math.abs(w-bw())>.01||Math.abs(d-bd())>.01||Math.abs(e.x0)>eps||Math.abs(e.y0)>eps))resizeBuilding(w,d,-e.x0,-e.y0);
+        return;
+    }
     if(e.x0>=-eps&&e.y0>=-eps&&e.x1<=bw()+eps&&e.y1<=bd()+eps)return;
     const sx=Math.max(0,-e.x0),sy=Math.max(0,-e.y0);
     resizeBuilding(r2(Math.max(bw(),e.x1)+sx),r2(Math.max(bd(),e.y1)+sy),sx,sy);
@@ -619,7 +675,9 @@ function draw(){
     applyView();
     while(svg.firstChild)svg.removeChild(svg.firstChild);
     const u=view.u,{w,h}=wrapSize(),vx=view.cx-w*u/2,vy=view.cy-h*u/2;
-    add('rect',{class:'frame',x:0,y:0,width:VW,height:VH});
+    const ol=floor().outline;
+    add('rect',{class:'frame'+(ol?' faint':''),x:0,y:0,width:VW,height:VH});
+    if(ol)add('path',{class:'slab',d:QRMapOutline.path(ol,pxX,pxY)});
     // Grille en mètres : un trait fin et un trait fort, choisis selon le zoom
     const minor=[.5,1,5,10,50,100].find(m=>m*S/u>=11)||500, major=minor===.5?5:minor===1?5:minor*(minor===5||minor===50?2:5);
     const defs=add('defs',{});
@@ -630,6 +688,8 @@ function draw(){
     // dernier index dessiné en dernier (devant).
     floor().rooms.forEach(r=>drawRoom(r));
     state.qrcodes.filter(q=>q.floorIndex===activeFloor).forEach(q=>drawQr(q));
+    if(ol)add('path',{class:'wall',d:QRMapOutline.path(ol,pxX,pxY)});
+    if(tool==='outline')drawOutlineHandles();
     const r=selRoom();
     if(r&&(!drag||drag.mode!=='draw'))drawDims(pxX(r.x),pxY(r.y),pxX(r.w),pxY(r.h));
     if(drag&&drag.box){
@@ -727,12 +787,12 @@ svg.addEventListener('pointerdown',e=>{
     const stop=()=>{e.stopImmediatePropagation();e.preventDefault();try{svg.setPointerCapture(e.pointerId);}catch(_){}};
     if(ptrs.size>=2){                                   // deuxième doigt : on zoome, on ne dessine plus
         stop();drag=null;pan=null;
-        if(tool==='poly'&&!pinch)polyPts.pop();         // le premier doigt avait posé un sommet
+        if(isPoly()&&!pinch)polyPts.pop();         // le premier doigt avait posé un sommet
         if(tool==='calib'&&!pinch)calibPts.pop();
         if(ptrs.size===2)pinch=pinchState();
         draw();return;
     }
-    const free=tool==='select'&&!onItem(e);
+    const free=(tool==='select'&&!onItem(e))||(tool==='outline'&&!e.target.closest('.oh'));
     if(e.button===1||spaceDown||tool==='hand'||(free&&e.button===0)){
         stop();
         if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -746,6 +806,7 @@ svg.addEventListener('pointerdown',e=>{
         return;
     }
     if(tool==='calib'){stop();addCalibPoint(svgPt(e));return;}
+    if(tool==='outline'){stop();outlineDown(e);return;}
 },true);
 svg.addEventListener('wheel',e=>{
     e.preventDefault();
@@ -755,8 +816,10 @@ svg.addEventListener('wheel',e=>{
 function pointerEnd(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;}
 
 svg.addEventListener('pointerdown',e=>{
-    if(tool==='poly'){
+    if(isPoly()){
         const p=svgPt(e);
+        // Clic sur le premier sommet : la forme se ferme
+        if(polyPts.length>=3&&Math.hypot(p.x-pxX(polyPts[0][0]),p.y-pxY(polyPts[0][1]))<10*view.u){finishPoly();return;}
         polyPts.push([pX(snapM(p.x/S,'x')),pY(snapM(p.y/S,'y'))]);
         svg.setPointerCapture(e.pointerId);draw();
         return;
@@ -775,7 +838,8 @@ svg.addEventListener('pointerdown',e=>{
 });
 function gridM(v){return snap?Math.round(v/STEP)*STEP:r2(v);}
 
-let polyPts=[],calibPts=[];
+let polyPts=[],calibPts=[],oSel=null;   // oSel : coin {t:'v',i} ou côté {t:'e',i} choisi
+const isPoly=()=>tool==='poly'||tool==='outlinedraw';
 function drawPolyGhost(){
     if(!polyPts.length)return;
     const pts=polyPts.map(([px,py])=>`${pxX(px)},${pxY(py)}`).join(' ');
@@ -786,6 +850,7 @@ function finishPoly(){
     // Le double-clic final pose deux fois le même sommet : on retire les doublons
     const pts=polyPts.filter((p,i)=>{const o=polyPts[(i||polyPts.length)-1];return polyPts.length<2||Math.hypot(mX(p[0]-o[0]),mY(p[1]-o[1]))>.05;});
     polyPts=[];
+    if(tool==='outlinedraw'){finishOutline(pts);return;}
     if(pts.length>=3){
         const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
         const minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
@@ -796,10 +861,10 @@ function finishPoly(){
     }
     setTool('select');render();
 }
-svg.addEventListener('dblclick',e=>{ if(tool==='poly'){e.preventDefault();finishPoly();} });
+svg.addEventListener('dblclick',e=>{ if(isPoly()){e.preventDefault();finishPoly();} });
 
 function onRoomDown(e,r){
-    if(tool==='room'||tool==='poly'||tool==='qr')return;     // on dessine par-dessus une pièce existante
+    if(tool==='room'||isPoly()||tool==='qr')return;     // on dessine par-dessus une pièce existante
     e.stopPropagation();
     if(tool==='door'){placeDoorAt(svgPt(e));return;}
     const h=e.target.dataset&&e.target.dataset.h;
@@ -811,7 +876,7 @@ function onRoomDown(e,r){
 }
 
 function onQrDown(e,q){
-    if(tool==='room'||tool==='poly')return;
+    if(tool==='room'||isPoly())return;
     e.stopPropagation();select('qr',q._id);
     const p=svgPt(e);
     drag={mode:'moveqr',q,dx:p.x/S-mX(q.pos_x),dy:p.y/S-mY(q.pos_y),sx:e.clientX,sy:e.clientY,moved:false};
@@ -853,6 +918,8 @@ svg.addEventListener('pointermove',e=>{
     }else if(drag.mode==='moveqr'){
         drag.q.pos_x=pX(gridM(mx-drag.dx));drag.q.pos_y=pY(gridM(my-drag.dy));
         draw();syncProps();
+    }else if(drag.mode==='outline'){
+        outlineMove(mx,my);draw();syncProps();
     }else if(drag.mode==='bg'){
         drag.bg.x=drag.x+pcX(p.x-drag.px);drag.bg.y=drag.y+pcY(p.y-drag.py);draw();
     }
@@ -910,7 +977,7 @@ svg.addEventListener('pointerup',e=>{
     pointerEnd(e);
     if(pan){
         const p=pan;pan=null;svg.classList.remove('panning');
-        if(!p.moved&&p.deselect)select(null);
+        if(!p.moved&&p.deselect){oSel=null;select(null);}
         return;
     }
     const d=drag;drag=null;
@@ -922,6 +989,7 @@ svg.addEventListener('pointerup',e=>{
             floor().rooms.push(r);growToFit();select('room',r._id);setTool('select');
         }
     }else if(d.mode!=='bg')growToFit();
+    if(d.mode==='outline'&&d.moved)warnCross();
     render();syncProps();
 });
 ['pointercancel','lostpointercapture'].forEach(n=>svg.addEventListener(n,e=>{
@@ -968,7 +1036,9 @@ function setNum(id,v){const el=$('#'+id);if(document.activeElement!==el)el.value
 
 function syncProps(){
     const r=selRoom(),q=selQr();
-    $('#propEmpty').style.display=(!r&&!q)?'block':'none';
+    const oc=tool==='outline'||tool==='outlinedraw';
+    $('#propOutline').style.display=oc?'block':'none';if(oc)syncOutline();
+    $('#propEmpty').style.display=(!r&&!q&&!oc)?'block':'none';
     $('#propRoom').style.display=r?'block':'none';
     $('#propQr').style.display=q?'block':'none';
     if(r){
@@ -1101,7 +1171,8 @@ function updateFloorPill(){$('#floorPill').textContent=floor().label||(__t('Nive
 
 $('#addFloorBtn').onclick=()=>{
     const lvl=Math.max(...state.floors.map(f=>f.level),-1)+1;
-    state.floors.push({level:lvl,label:'Niveau '+lvl,rooms:[]});
+    // Le nouvel étage reprend le contour de l'étage affiché
+    state.floors.push({level:lvl,label:'Niveau '+lvl,rooms:[],outline:floor().outline?floor().outline.map(p=>({...p})):undefined});
     activeFloor=state.floors.length-1;select(null);renderFloors();render();updateFloorPill();
 };
 
@@ -1115,15 +1186,16 @@ $('#addLiftBtn').onclick=()=>{
 };
 
 function setTool(t){
-    if(t!=='poly')polyPts=[];
+    if(t!=='poly'&&t!=='outlinedraw')polyPts=[];
+    if(t==='outline'||t==='outlinedraw')sel=null;else oSel=null;
     if(t!=='calib')calibPts=[];
     tool=t;
     svg.setAttribute('class','editor t-'+t);
     $('#calibBtn').classList.toggle('on',t==='calib');$('#bgMoveBtn').classList.toggle('on',t==='bgmove');
-    document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));
-    const hints={select:__t('Glissez une pièce pour la déplacer, ou le vide pour déplacer la carte. Molette ou deux doigts : zoom.'),hand:__t('Glissez pour déplacer la carte. Molette ou deux doigts : zoom.'),calib:__t('Cliquez les deux extrémités d\'une longueur que vous connaissez (un couloir, une façade).'),bgmove:__t('Glissez l\'image pour la placer sous le dessin.'),room:__t('Glissez sur le plan pour dessiner une pièce.'),qr:__t('Cliquez sur le plan pour poser un QR code.'),poly:__t('Cliquez pour ajouter des sommets. Double-clic (ou Entrée) pour terminer, Échap pour annuler.'),door:__t('Cliquez sur le bord de la pièce sélectionnée, là où se trouve son entrée.')};
+    document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t||(t==='outlinedraw'&&b.dataset.tool==='outline')));
+    const hints={outline:__t('Glissez un coin pour le déplacer, ou le rond d\'un côté pour ajouter un coin. Cliquez ce rond pour arrondir le côté.'),outlinedraw:__t('Cliquez chaque coin du bâtiment. Cliquez le premier coin (ou Entrée) pour terminer, Échap pour annuler.'),select:__t('Glissez une pièce pour la déplacer, ou le vide pour déplacer la carte. Molette ou deux doigts : zoom.'),hand:__t('Glissez pour déplacer la carte. Molette ou deux doigts : zoom.'),calib:__t('Cliquez les deux extrémités d\'une longueur que vous connaissez (un couloir, une façade).'),bgmove:__t('Glissez l\'image pour la placer sous le dessin.'),room:__t('Glissez sur le plan pour dessiner une pièce.'),qr:__t('Cliquez sur le plan pour poser un QR code.'),poly:__t('Cliquez pour ajouter des sommets. Double-clic (ou Entrée) pour terminer, Échap pour annuler.'),door:__t('Cliquez sur le bord de la pièce sélectionnée, là où se trouve son entrée.')};
     $('#stageHint').textContent=hints[t];
-    draw();
+    draw();syncProps();
 }
 document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 document.addEventListener('keydown',e=>{
@@ -1138,12 +1210,13 @@ document.addEventListener('keydown',e=>{
     if(e.key===' '){e.preventDefault();spaceDown=true;svg.classList.add('t-hand');return;}
     if(e.key==='0')fitView();if(e.key==='+'||e.key==='=')zoomBtn(1.3);if(e.key==='-')zoomBtn(1/1.3);
     if(e.key==='h')setTool('hand');
-    if(e.key==='Escape'&&tool!=='poly'){setTool('select');return;}
-    if(tool==='poly'){
+    if(tool==='outline'&&oSel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();$('#oDelBtn').click();return;}
+    if(e.key==='Escape'&&!isPoly()){setTool('select');return;}
+    if(isPoly()){
         if(e.key==='Enter'){finishPoly();return;}
-        if(e.key==='Escape'){polyPts=[];setTool('select');render();return;}
+        if(e.key==='Escape'){polyPts=[];setTool(tool==='outlinedraw'?'outline':'select');render();return;}
     }
-    if(e.key==='v')setTool('select');if(e.key==='r')setTool('room');if(e.key==='p')setTool('poly');if(e.key==='q')setTool('qr');
+    if(e.key==='v')setTool('select');if(e.key==='r')setTool('room');if(e.key==='c')setTool('outline');if(e.key==='p')setTool('poly');if(e.key==='q')setTool('qr');
     if((e.key==='Delete'||e.key==='Backspace')&&sel){
         if(sel.kind==='room')floor().rooms=floor().rooms.filter(x=>x._id!==sel.id);
         else state.qrcodes=state.qrcodes.filter(x=>x._id!==sel.id);
@@ -1173,9 +1246,12 @@ bind('bldH','building','floor_height_m',1);
         if($('#stretchChk').checked){
             state.building[isW?'width_m':'depth_m']=v;updateViewBox();
         }else{
-            const e=extents(),need=isW?e.x1:e.y1;
+            const e=extents(false),need=isW?e.x1:e.y1;
             if(v<need-.005){pushDims();toast(__t('Le dessin occupe déjà :n m. Déplacez les pièces ou cochez « Étirer ».',{n:fmt(need)}));return;}
+            // Le contour suit la nouvelle taille ; les pièces, elles, ne bougent pas
+            const keep=state.floors.map(f=>f.outline&&f.outline.map(p=>({...p})));
             resizeBuilding(isW?v:bw(),isW?bd():v);
+            state.floors.forEach((f,i)=>{if(keep[i])f.outline=keep[i];});
         }
         fitView();render();syncProps();
     });
@@ -1203,7 +1279,7 @@ function buildJSON(){
         site:{...state.site},
         building:{name:state.building.name,floors_count:state.floors.length,
             model_3d:{width_m:+state.building.width_m,depth_m:+state.building.depth_m,floor_height_m:+state.building.floor_height_m}},
-        floors:state.floors.map(f=>({level:f.level,label:f.label,label_en:f.label_en||null,rooms:f.rooms.map(r=>{
+        floors:state.floors.map(f=>({level:f.level,label:f.label,label_en:f.label_en||null,outline:f.outline||null,rooms:f.rooms.map(r=>{
             const o={id:r.id,name:r.name||'',x:r.x,y:r.y,w:r.w,h:r.h};
             if(r.name_en&&r.name_en.trim())o.name_en=r.name_en.trim();
             if(r.shape&&r.shape!=='rect')o.shape=r.shape;
@@ -1227,7 +1303,7 @@ function buildPHP(){
     s+=`        $site = Site::create([\n            'name'        => '${php(state.site.name)}',\n            'address'     => '${php(state.site.address)}',\n            'latitude'    => ${state.site.latitude||'null'},\n            'longitude'   => ${state.site.longitude||'null'},\n            'description' => '${php(state.site.description)}',\n        ]);\n\n`;
     s+=`        $building = $site->buildings()->create([\n            'name'         => '${php(state.building.name)}',\n            'floors_count' => ${state.floors.length},\n            'model_3d'     => ['width_m' => ${+state.building.width_m}, 'depth_m' => ${+state.building.depth_m}, 'floor_height_m' => ${+state.building.floor_height_m}],\n        ]);\n\n`;
     state.floors.forEach((f,i)=>{
-        s+=`        $floor${i} = $building->floors()->create([\n            'level' => ${f.level},\n            'label' => '${php(f.label)}',\n            'rooms' => [\n`;
+        s+=`        $floor${i} = $building->floors()->create([\n            'level' => ${f.level},\n            'label' => '${php(f.label)}',\n${f.outline?`            'outline' => json_decode('${JSON.stringify(f.outline)}', true),\n`:''}            'rooms' => [\n`;
         f.rooms.forEach(r=>{
             let extra='';
             if(r.shape&&r.shape!=='rect')extra+=",'shape'=>'"+r.shape+"'";
@@ -1282,7 +1358,7 @@ function loadFrom(data){
     state.site={name:'',address:'',latitude:'',longitude:'',description:'',...(data.site||{})};
     const m=(data.building&&data.building.model_3d)||{};
     state.building={name:(data.building&&data.building.name)||'',width_m:m.width_m||40,depth_m:m.depth_m||25,floor_height_m:m.floor_height_m||3.3};
-    state.floors=(data.floors||[]).map(f=>({level:f.level,label:f.label,label_en:f.label_en||'',rooms:(f.rooms||[]).map(r=>({_id:uid(),id:r.id,name:r.name||'',name_en:r.name_en||'',x:r.x,y:r.y,w:r.w,h:r.h,shape:r.shape||'rect',points:r.points||undefined,doors:loadDoors(r)}))}));
+    state.floors=(data.floors||[]).map(f=>({level:f.level,label:f.label,label_en:f.label_en||'',outline:QRMapOutline.valid(f.outline)?f.outline.map(p=>mapPt(p,Number,Number)):undefined,rooms:(f.rooms||[]).map(r=>({_id:uid(),id:r.id,name:r.name||'',name_en:r.name_en||'',x:r.x,y:r.y,w:r.w,h:r.h,shape:r.shape||'rect',points:r.points||undefined,doors:loadDoors(r)}))}));
     if(!state.floors.length)state.floors=[{level:0,label:'Rez-de-chaussée',rooms:[]}];
     (data.destinations||[]).forEach(d=>{
         const f=state.floors.find(fl=>fl.level===d.floor_level);if(!f)return;
@@ -1344,6 +1420,136 @@ async function saveToServer(){
     }
 }
 $('#saveBtn').onclick=saveToServer;
+
+// ═════════ Contour du bâtiment ═════════
+const OL=QRMapOutline;
+const rectOutline=()=>[{x:0,y:0},{x:100,y:0},{x:100,y:100},{x:0,y:100}];
+const curOutline=()=>floor().outline||rectOutline();                  // rectangle par défaut tant qu'on n'a rien modifié
+function ownOutline(){return floor().outline||(floor().outline=rectOutline());}
+const mm=p=>({x:mX(p.x),y:mY(p.y)});                                  // coin en mètres
+function edgeInfo(o,i){
+    const a=mm(o[i]),b=mm(o[(i+1)%o.length]),c=OL.curved(o[i])?{x:mX(o[i].cx),y:mY(o[i].cy)}:null;
+    const mid=c?{x:(a.x+2*c.x+b.x)/4,y:(a.y+2*c.y+b.y)/4}:{x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    const L=Math.hypot(b.x-a.x,b.y-a.y)||.001;
+    let area=0;o.forEach((p,k)=>{const q=o[(k+1)%o.length];area+=mX(p.x)*mY(q.y)-mX(q.x)*mY(p.y);});
+    const s=area>0?1:-1;                                              // normale vers l'extérieur
+    let len=L;
+    if(c){len=0;let q=a;for(let k=1;k<=16;k++){const t=k/16,u=1-t,n={x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y};len+=Math.hypot(n.x-q.x,n.y-q.y);q=n;}}
+    return {a,b,c,mid,L,len,nx:s*(b.y-a.y)/L,ny:-s*(b.x-a.x)/L};
+}
+function drawOutlineHandles(){
+    const o=curOutline(),u=view.u;
+    if(!floor().outline)add('path',{class:'wall',d:OL.path(o,pxX,pxY)});
+    o.forEach((p,i)=>{
+        const e=edgeInfo(o,i),mx=e.mid.x*S,my=e.mid.y*S,on=oSel&&oSel.t==='e'&&oSel.i===i;
+        if(e.len*S/u>46)add('text',{class:'olen',x:mx+e.nx*20*u,y:my+e.ny*16*u,'font-size':11*u}).textContent=fmt(e.len)+' m';
+        const c=add('circle',{class:'oh e'+(on?' on':''),cx:mx,cy:my,r:(on?7:5.5)*u,'data-t':'e','data-i':i});
+        add('title',{},c).textContent=e.c?__t('Glissez pour changer la courbe'):__t('Glissez pour ajouter un coin');
+    });
+    o.forEach((p,i)=>{
+        const on=oSel&&oSel.t==='v'&&oSel.i===i,k=on?13:11;
+        add('rect',{class:'oh v'+(on?' on':''),x:pxX(p.x)-k/2*u,y:pxY(p.y)-k/2*u,width:k*u,height:k*u,rx:2*u,'data-t':'v','data-i':i});
+    });
+}
+function outlineDown(e){
+    const h=e.target.closest('.oh');if(!h)return;
+    oSel={t:h.dataset.t,i:+h.dataset.i};
+    drag={mode:'outline',t:oSel.t,i:oSel.i,sx:e.clientX,sy:e.clientY,moved:false,started:false};
+    draw();syncProps();
+}
+function outlineMove(mx,my){
+    const o=ownOutline();
+    if(drag.t==='e'){
+        if(OL.curved(o[drag.i])){                                     // la courbe passe sous le doigt
+            const e=edgeInfo(o,drag.i);
+            o[drag.i].cx=pX(2*mx-(e.a.x+e.b.x)/2);o[drag.i].cy=pY(2*my-(e.a.y+e.b.y)/2);return;
+        }
+        o.splice(drag.i+1,0,{x:pX(mx),y:pY(my)});                     // côté droit : un coin de plus
+        drag.t='v';drag.i++;oSel={t:'v',i:drag.i};
+    }
+    const p=o[drag.i],nx=pX(snapM(mx,'x',p)),ny=pY(snapM(my,'y',p)),dx=(nx-p.x)/2,dy=(ny-p.y)/2;
+    const prev=o[(drag.i+o.length-1)%o.length];
+    [p,prev].forEach(c=>{if(OL.curved(c)){c.cx=q4(c.cx+dx);c.cy=q4(c.cy+dy);}});   // les courbes voisines suivent
+    p.x=nx;p.y=ny;
+}
+// Deux côtés qui se croisent : le contour n'a plus d'intérieur clair
+function crosses(o){
+    const P=OL.flatten(o,8),n=P.length,cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){
+        if(i===0&&j===n-1)continue;
+        const a=P[i],b=P[(i+1)%n],c=P[j],d=P[(j+1)%n];
+        if(cr(a,b,c)*cr(a,b,d)<0&&cr(c,d,a)*cr(c,d,b)<0)return true;
+    }
+    return false;
+}
+function warnCross(){if(floor().outline&&crosses(floor().outline))toast(__t('Attention : deux côtés du contour se croisent'));}
+function finishOutline(pts){
+    if(pts.length<3){setTool('outline');render();if(pts.length)toast(__t('Il faut au moins trois coins'));return;}
+    floor().outline=pts.map(([x,y])=>({x,y}));
+    oSel=null;growToFit();setTool('outline');render();warnCross();
+}
+const SHAPES={
+    rect:[[0,0],[1,0],[1,1],[0,1]],
+    L:[[0,0],[.4,0],[.4,.6],[1,.6],[1,1],[0,1]],
+    U:[[0,0],[.3,0],[.3,.6],[.7,.6],[.7,0],[1,0],[1,1],[0,1]],
+    T:[[0,0],[1,0],[1,.4],[.65,.4],[.65,1],[.35,1],[.35,.4],[0,.4]],
+};
+/** Cadre du contour actuel, en mètres. */
+function outlineBox(){
+    const P=OL.flatten(curOutline()).map(([x,y])=>[mX(x),mY(y)]),X=P.map(p=>p[0]),Y=P.map(p=>p[1]);
+    const x=Math.min(...X),y=Math.min(...Y);return {x,y,w:Math.max(...X)-x,h:Math.max(...Y)-y};
+}
+function setShape(name){
+    const b=outlineBox(),half=v=>Math.round(v*2)/2;                   // coins sur la grille de 0,5 m
+    if(name==='round'){
+        // Ovale : 8 coins reliés par des courbes
+        const T=Math.PI/4,R=1/Math.cos(T/2),at=(a,r)=>({x:pX(b.x+b.w/2*(1+r*Math.cos(a))),y:pY(b.y+b.h/2*(1+r*Math.sin(a)))});
+        floor().outline=[...Array(8)].map((_,i)=>{const p=at(i*T,1),c=at((i+.5)*T,R);return {...p,cx:c.x,cy:c.y};});
+    }else{
+        const pos=(o,size,f)=>f===0?o:f===1?o+size:o+half(size*f);
+        floor().outline=SHAPES[name].map(([fx,fy])=>({x:pX(pos(b.x,b.w,fx)),y:pY(pos(b.y,b.h,fy))}));
+    }
+    oSel=null;growToFit();render();syncProps();
+}
+document.querySelectorAll('#shapeBtns .btn').forEach(b=>b.onclick=()=>{setTool('outline');setShape(b.dataset.shape);});
+// Pivoter d'un quart de tour ou retourner, dans le même cadre
+function remap(f){
+    const b=outlineBox();
+    const g=(x,y)=>{const [u,v]=f((mX(x)-b.x)/b.w,(mY(y)-b.y)/b.h);return {x:pX(b.x+u*b.w),y:pY(b.y+v*b.h)};};
+    floor().outline=curOutline().map(p=>{const q=g(p.x,p.y);if(OL.curved(p)){const c=g(p.cx,p.cy);q.cx=c.x;q.cy=c.y;}return q;});
+    oSel=null;render();syncProps();
+}
+$('#oRotBtn').onclick=()=>remap((u,v)=>[1-v,u]);
+$('#oMirBtn').onclick=()=>remap((u,v)=>[1-u,v]);
+$('#oDrawBtn').onclick=()=>setTool('outlinedraw');
+$('#oAllBtn').onclick=()=>{
+    const o=ownOutline();state.floors.forEach(f=>{if(f!==floor())f.outline=o.map(p=>({...p}));});
+    growToFit();render();toast(__t('Contour appliqué aux :n étages',{n:state.floors.length}));
+};
+$('#oClearBtn').onclick=()=>{delete floor().outline;oSel=null;render();syncProps();};
+$('#oCurveBtn').onclick=()=>{
+    if(!oSel||oSel.t!=='e')return;
+    const o=ownOutline(),p=o[oSel.i];
+    if(OL.curved(p)){delete p.cx;delete p.cy;}
+    else{const e=edgeInfo(o,oSel.i);p.cx=pX(e.mid.x+e.nx*e.L*.4);p.cy=pY(e.mid.y+e.ny*e.L*.4);}
+    growToFit();render();syncProps();
+};
+$('#oDelBtn').onclick=()=>{
+    if(!oSel||oSel.t!=='v')return;
+    const o=ownOutline();
+    if(o.length<=3){toast(__t('Il faut au moins trois coins'));return;}
+    const i=oSel.i,prev=o[(i+o.length-1)%o.length];delete prev.cx;delete prev.cy;   // le nouveau côté est droit
+    o.splice(i,1);oSel=null;growToFit();render();syncProps();
+};
+function syncOutline(){
+    const o=curOutline(),e=oSel&&oSel.t==='e'&&oSel.i<o.length?edgeInfo(o,oSel.i):null,v=oSel&&oSel.t==='v'?o[oSel.i]:null;
+    $('#oInfo').textContent=e?__t('Côté de :n m',{n:fmt(e.len)}):v?__t('Coin à :x ; :y m',{x:fmt(mX(v.x)),y:fmt(mY(v.y))}):__t('Cliquez un coin ou un côté du contour.');
+    $('#oCurveBtn').disabled=!e;$('#oCurveBtn').style.opacity=e?1:.4;
+    $('#oCurveBtn').textContent=e&&e.c?__t('Redresser ce côté'):__t('Arrondir ce côté');
+    $('#oDelBtn').disabled=!v;$('#oDelBtn').style.opacity=v?1:.4;
+    $('#oAllBtn').style.display=state.floors.length>1?'':'none';
+    $('#oClearBtn').style.display=floor().outline?'':'none';
+}
 
 // ═════════ Portes ═════════
 $('#doorPlaceBtn').onclick=()=>{if(!selRoom()){toast(__t('Sélectionnez une pièce'));return;}setTool('door');};
