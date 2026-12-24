@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@include('partials.favicon')
 <title>QRMap — Lancement imminent</title>
 <meta name="description" content="Compte à rebours jusqu'au lancement officiel de QRMap.">
 <meta property="og:title" content="QRMap — Lancement imminent">
