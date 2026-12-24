@@ -1,5 +1,12 @@
 {{-- resources/views/vitrine.blade.php — page d'accueil (refonte décembre 2026) --}}
 @extends('layouts.site')
+@php
+  $seoGraph = [\App\Support\Seo::service("Navigation intérieure par QR code", "Guidez vos visiteurs jusqu'à la bonne porte : un QR code à scanner, un plan interactif, un itinéraire pas à pas. Hôpitaux, administrations, campus, banques.", '/')];
+@endphp
+
+@section('title', "Navigation intérieure par QR code, sans application | QRMap")
+@section('og_title', "QRMap — Le GPS s'arrête à l'entrée. QRMap commence là.")
+@section('description', "Guidez vos visiteurs jusqu'à la bonne porte : un QR code à scanner, un plan interactif, un itinéraire pas à pas. Hôpitaux, administrations, campus, banques.")
 
 @section('content')
 <!-- HERO -->
@@ -44,7 +51,7 @@
       <figure style="margin: 0; flex: 0 0 270px; display: flex; flex-direction: column; align-items: center; gap: 16px">
         <div style="width: 270px; padding: 10px; border-radius: 44px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 40px 100px rgba(0,0,0,.6), 0 0 90px rgba(79,255,176,.12)">
           <div style="position: relative; overflow: hidden; border-radius: 34px">
-            <img src="/images/vitrine/trajet-depart-fr.jpg" alt="Écran QRMap : le plan s'ouvre avec l'itinéraire, puis le guidage pas à pas jusqu'à l'arrivée" style="display: block; width: 100%; height: auto">
+            <img width="600" height="1221" fetchpriority="high" src="/images/vitrine/trajet-depart-fr.jpg" alt="Écran QRMap : le plan s'ouvre avec l'itinéraire, puis le guidage pas à pas jusqu'à l'arrivée" style="display: block; width: 100%; height: auto">
             <img class="scr" src="/images/vitrine/trajet-virage-fr.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -12s">
             <img class="scr" src="/images/vitrine/trajet-etage-fr.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -8s">
             <img class="scr" src="/images/vitrine/trajet-arrivee-fr.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -4s">
@@ -102,11 +109,11 @@
     </div>
     <div style="flex: 1 1 480px; min-width: 0; display: flex; justify-content: center; align-items: flex-end; gap: 28px">
       <figure style="margin: 0; width: 210px; opacity: .55">
-        <div style="padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/avant.jpg" alt="Ancienne interface : petit plan dans la page" style="display: block; width: 100%; border-radius: 27px; filter: grayscale(.6)"></div>
+        <div style="padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img width="600" height="1221" loading="lazy" decoding="async" src="/images/vitrine/avant.jpg" alt="Ancienne interface : petit plan dans la page" style="display: block; width: 100%; height: auto; border-radius: 27px; filter: grayscale(.6)"></div>
         <figcaption style="margin-top: 16px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .14em; color: #9aa3b2">AVANT</figcaption>
       </figure>
       <figure style="margin: 0; width: 280px">
-        <div style="padding: 10px; border-radius: 44px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 30px 80px rgba(0,0,0,.6), 0 0 80px rgba(79,255,176,.14)"><img src="/images/vitrine/trajet-depart-fr.jpg" alt="Nouvelle interface : carte en plein écran" style="display: block; width: 100%; border-radius: 34px"></div>
+        <div style="padding: 10px; border-radius: 44px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 30px 80px rgba(0,0,0,.6), 0 0 80px rgba(79,255,176,.14)"><img width="600" height="1221" loading="lazy" decoding="async" src="/images/vitrine/trajet-depart-fr.jpg" alt="Nouvelle interface : carte en plein écran" style="display: block; width: 100%; height: auto; border-radius: 34px"></div>
         <figcaption style="margin-top: 16px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .14em; color: #4fffb0">MAINTENANT</figcaption>
       </figure>
     </div>
@@ -123,25 +130,25 @@
       <ol style="list-style: none; margin: 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 32px">
         <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">1</span>
-          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/trajet-depart-fr.jpg" alt="Plan ouvert après le scan" style="display: block; width: 100%; border-radius: 27px"></div>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img width="600" height="1221" loading="lazy" decoding="async" src="/images/vitrine/trajet-depart-fr.jpg" alt="Plan ouvert après le scan" style="display: block; width: 100%; height: auto; border-radius: 27px"></div>
           <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Scanner</p>
           <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">L'appareil photo suffit. Le plan s'ouvre, sans téléchargement.</p>
         </li>
         <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">2</span>
-          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/trajet-virage-fr.jpg" alt="Instruction : prenez à droite, la carte zoome sur le virage" style="display: block; width: 100%; border-radius: 27px"></div>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img width="600" height="1221" loading="lazy" decoding="async" src="/images/vitrine/trajet-virage-fr.jpg" alt="Instruction : prenez à droite, la carte zoome sur le virage" style="display: block; width: 100%; height: auto; border-radius: 27px"></div>
           <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Suivre</p>
           <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">« Prenez à droite. » La carte se cale sur chaque virage, avec guidage vocal.</p>
         </li>
         <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">3</span>
-          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/trajet-etage-fr.jpg" alt="Instruction : prenez l'ascenseur jusqu'au 1er étage" style="display: block; width: 100%; border-radius: 27px"></div>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img width="600" height="1221" loading="lazy" decoding="async" src="/images/vitrine/trajet-etage-fr.jpg" alt="Instruction : prenez l'ascenseur jusqu'au 1er étage" style="display: block; width: 100%; height: auto; border-radius: 27px"></div>
           <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Changer d'étage</p>
           <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">Ascenseur ou escalier : le plan bascule seul au bon niveau.</p>
         </li>
         <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <span style="width: 46px; height: 46px; border-radius: 50%; background: #0b0d12; color: #4fffb0; border: 3px solid #4fffb0; box-sizing: border-box; display: grid; place-items: center; box-shadow: 0 0 0 8px #0d1016"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
-          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 0 60px rgba(79,255,176,.15)"><img src="/images/vitrine/trajet-arrivee-fr.jpg" alt="Vous êtes arrivé : la maternité est devant vous" style="display: block; width: 100%; border-radius: 27px"></div>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 0 60px rgba(79,255,176,.15)"><img width="600" height="1221" loading="lazy" decoding="async" src="/images/vitrine/trajet-arrivee-fr.jpg" alt="Vous êtes arrivé : la maternité est devant vous" style="display: block; width: 100%; height: auto; border-radius: 27px"></div>
           <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Arriver</p>
           <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">Devant la bonne porte. Pas devant le mur d'à côté.</p>
         </li>

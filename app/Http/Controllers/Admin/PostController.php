@@ -31,7 +31,7 @@ class PostController extends Controller
 
     public function create()
     {
-        return view('admin.blog.form', ['post' => new Post(['author' => auth()->user()->name ?? 'Équipe QRMap', 'status' => 'draft'])]);
+        return view('admin.blog.form', ['post' => new Post(['author' => auth()->user()->name ?? 'Équipe QRMap', 'status' => 'draft']), 'candidates' => $this->candidates()]);
     }
 
     public function store(Request $request)
@@ -39,19 +39,21 @@ class PostController extends Controller
         $post = new Post();
         $this->fill($post, $request);
         $post->save();
+        $this->link($post, $request);
 
         return redirect()->route('admin.blog.edit', $post)->with('success', $this->message($post));
     }
 
     public function edit(Post $post)
     {
-        return view('admin.blog.form', compact('post'));
+        return view('admin.blog.form', ['post' => $post, 'candidates' => $this->candidates($post)]);
     }
 
     public function update(Request $request, Post $post)
     {
         $this->fill($post, $request);
         $post->save();
+        $this->link($post, $request);
 
         return redirect()->route('admin.blog.edit', $post)->with('success', $this->message($post));
     }
@@ -87,6 +89,19 @@ class PostController extends Controller
         return response()->json(['url' => '/' . $sub . '/' . $name]);
     }
 
+    /** Articles que l'on peut désigner comme traduction. */
+    private function candidates(?Post $post = null)
+    {
+        return Post::when($post, fn ($q) => $q->where('id', '!=', $post->id))->orderByDesc('published_at')->get(['id', 'title', 'locale', 'translation_key']);
+    }
+
+    private function link(Post $post, Request $request): void
+    {
+        if (!$request->has('translation')) return;
+        $id = (string) $request->input('translation');
+        $post->linkTranslation($id === '' ? null : Post::findByPublicId($id));
+    }
+
     private function fill(Post $post, Request $request): void
     {
         $data = $request->validate([
@@ -111,7 +126,7 @@ class PostController extends Controller
         $post->excerpt          = $data['excerpt'] ?? null;
         $post->body             = $data['body'] ?? '';
         $post->cover            = $data['cover'] ?? null;
-        $post->author           = $data['author'] ?: ($data['locale'] === 'en' ? 'QRMap team' : 'Équipe QRMap');
+        $post->author           = ($data['author'] ?? null) ?: ($data['locale'] === 'en' ? 'QRMap team' : 'Équipe QRMap');
         $post->meta_description = $data['meta_description'] ?? null;
 
         if ($data['action'] === 'publish') {

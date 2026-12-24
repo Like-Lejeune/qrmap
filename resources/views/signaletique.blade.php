@@ -1,9 +1,13 @@
 {{-- resources/views/signaletique.blade.php — service de signalétique physique QRMap --}}
 @extends('layouts.site')
+@php
+  $seoGraph = [\App\Support\Seo::service("Signalétique de bâtiment", "Conception, fabrication et pose de signalétique : totems, plans d'accueil, fléchage, plaques de portes. Seule ou avec la navigation QRMap. Devis après visite.", '/signaletique'), \App\Support\Seo::breadcrumb([['Signalétique', '/signaletique']])];
+@endphp
 
-@section('title', 'Signalétique de bâtiment — QRMap')
-@section('og_title', 'Signalétique de bâtiment par QRMap — seule ou avec la navigation QRMap')
-@section('description', "QRMap conçoit, fabrique et pose votre signalétique : totems, plans d'accueil, fléchage, plaques de portes. Seule, ou couplée à la navigation QRMap.")
+@section('title', "Signalétique de bâtiment : conception, fabrication et pose | QRMap")
+@section('og_title', "Signalétique de bâtiment par QRMap — seule ou avec la navigation QRMap")
+@section('description', "Conception, fabrication et pose de signalétique : totems, plans d'accueil, fléchage, plaques de portes. Seule ou avec la navigation QRMap. Devis après visite.")
+
 
 @section('content')
 

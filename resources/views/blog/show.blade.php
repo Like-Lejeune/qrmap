@@ -1,20 +1,28 @@
 {{-- resources/views/blog/show.blade.php --}}
 @extends('layouts.site')
-@php($en = \App\Http\Middleware\SiteLocale::isEn())
+@php
+  $en = \App\Http\Middleware\SiteLocale::isEn();
+@endphp
 
-@section('title', $post->title . ($en ? ' — QRMap Blog' : ' — Blog QRMap'))
+@section('title', $post->title . ' | QRMap')
 @section('og_title', $post->title)
 @section('description', $post->meta_description ?: $post->summary)
 @if ($post->cover)
-@section('og_image', url($post->cover))
+@section('og_image', $post->cover)
 @endif
+
+@php
+  $seoType    = 'article';
+  $seoNoindex = !$post->is_live;
+  $seoGraph   = [\App\Support\Seo::article($post), \App\Support\Seo::breadcrumb([['Blog', $en ? '/en/blog' : '/blog'], [$post->title, $post->url]])];
+@endphp
 
 @section('content')
 <section style="position: relative; overflow: hidden; background: radial-gradient(800px 420px at 80% 0%, rgba(79,255,176,.10), transparent 70%), #0b0d12; border-bottom: 1px solid #1c212c">
   <div style="position: relative; max-width: 860px; margin: 0 auto; padding: 70px 32px 60px">
     <p style="margin: 0 0 22px"><a href="{{ route($en ? 'en.blog' : 'blog') }}" style="color: #9aa3b2; font-size: 15px">{{ $en ? '← All articles' : '← Tous les articles' }}</a></p>
     <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 4.2vw, 52px); line-height: 1.08; letter-spacing: -0.03em">{{ $post->title }}</h1>
-    <p style="margin: 22px 0 0; font-size: 16px; color: #9aa3b2">{{ $post->author }} · {{ ($post->published_at ?? $post->created_at)->translatedFormat($en ? 'F j, Y' : 'j F Y') }} · {{ $post->reading_minutes }} {{ $en ? 'min read' : 'min de lecture' }}</p>
+    <p style="margin: 22px 0 0; font-size: 16px; color: #9aa3b2">{{ $post->author }} · <time datetime="{{ ($post->published_at ?? $post->created_at)->toDateString() }}">{{ ($post->published_at ?? $post->created_at)->translatedFormat($en ? 'F j, Y' : 'j F Y') }}</time> · {{ $post->reading_minutes }} {{ $en ? 'min read' : 'min de lecture' }}</p>
   </div>
 </section>
 
@@ -24,7 +32,7 @@
 <article style="background: #f4f6f3">
   <div class="prose" style="max-width: 760px; margin: 0 auto; padding: 30px 32px 80px">
     @if ($post->cover)
-      <img src="{{ $post->cover }}" alt="" style="display: block; width: 100%; max-height: 460px; object-fit: cover; object-position: center 30%; border-radius: 22px; margin: 26px 0 10px">
+      <img src="{{ $post->cover }}" alt="{{ $post->title }}" fetchpriority="high" style="display: block; width: 100%; max-height: 460px; object-fit: cover; object-position: center 30%; border-radius: 22px; margin: 26px 0 10px">
     @endif
     {!! $post->html !!}
 

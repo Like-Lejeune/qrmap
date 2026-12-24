@@ -12,7 +12,7 @@ class Post extends Model
     use HasPublicId;
 
     protected $fillable = [
-        'title', 'slug', 'locale', 'excerpt', 'body', 'cover', 'author',
+        'title', 'slug', 'locale', 'translation_key', 'excerpt', 'body', 'cover', 'author',
         'status', 'published_at', 'meta_description',
     ];
 
@@ -28,6 +28,29 @@ class Post extends Model
     public function scopeLocale(Builder $q, string $locale): Builder
     {
         return $q->where('locale', $locale === 'en' ? 'en' : 'fr');
+    }
+
+    /** Version publiée de l'article dans l'autre langue. */
+    public function translation(): ?self
+    {
+        return $this->translation_key
+            ? static::published()->where('translation_key', $this->translation_key)->where('locale', '!=', $this->locale)->first()
+            : null;
+    }
+
+    /** Relie l'article à sa traduction (ou l'en détache avec null), des deux côtés. */
+    public function linkTranslation(?self $other): void
+    {
+        $other = $other && $other->locale !== $this->locale ? $other : null;
+        if ($other && $this->translation_key && $other->translation_key === $this->translation_key) return;   // rien à changer
+
+        $old = array_filter([$this->translation_key, $other?->translation_key]);
+        if ($old) static::whereIn('translation_key', $old)->update(['translation_key' => null]);
+
+        $key = $other ? Str::lower(Str::random(20)) : null;
+        if ($other) static::whereKey([$this->id, $other->id])->update(['translation_key' => $key]);
+        $this->translation_key = $key;
+        $this->syncOriginalAttribute('translation_key');
     }
 
     /** Adresse publique de l'article (/blog/… ou /en/blog/…). */

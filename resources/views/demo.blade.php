@@ -6,10 +6,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Démo — QRMap, navigation intérieure</title>
-<meta name="description" content="Essayez QRMap comme un visiteur : choisissez une destination et laissez-vous guider sur la carte plein écran, jusqu'à la bonne porte.">
-<meta property="og:title" content="Essayez QRMap — la démo">
-<meta property="og:description" content="Le GPS s'arrête à l'entrée. QRMap commence là.">
+@include('partials.seo', [
+  'title'       => "Démo de navigation intérieure : essayez QRMap en ligne",
+  'description' => "Essayez QRMap comme un visiteur : choisissez une destination dans un hôpital ou un campus et suivez l'itinéraire jusqu'à la bonne porte, sans rien installer.",
+  'ogTitle'     => "Essayez QRMap — la démo",
+  'graph'       => [\App\Support\Seo::breadcrumb([['Démo', '/demo']])],
+])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Space+Grotesk:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
