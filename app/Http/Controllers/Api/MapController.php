@@ -62,6 +62,7 @@ class MapController extends Controller
             'label'  => $floor->label,
             'plan'   => $floor->plan_2d, // plan de l'étage
             'rooms'  => $floor->rooms,
+            'outline' => $floor->outline,
         ];
     }
 }

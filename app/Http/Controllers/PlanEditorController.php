@@ -376,6 +376,7 @@ class PlanEditorController extends Controller
                         'label'    => $floor->label,
                         'label_en' => $floor->label_en,
                         'rooms' => $floor->rooms,
+                        'outline' => $floor->outline,
                     ]);
 
                     foreach ($floor->destinations as $d) {
@@ -428,6 +429,7 @@ class PlanEditorController extends Controller
                 [
                     'label'    => $f['label'] ?? ('Niveau ' . $level),
                     'label_en' => self::clean($f['label_en'] ?? null),
+                    'outline'  => $f['outline'] ?? null,   // contour libre, null = rectangle
                     'rooms'    => $f['rooms'] ?? [],   // conserve shape/points/door (et name_en)
                 ]
             );
@@ -592,6 +594,7 @@ class PlanEditorController extends Controller
                     'level'    => $floor->level,
                     'label'    => $floor->label,
                     'label_en' => $floor->label_en,
+                    'outline'  => $floor->outline,
                     'rooms'    => $floor->rooms ?? [],   // renvoie shape/points/name_en tels quels
                 ];
                 foreach ($floor->destinations as $d) {
@@ -692,6 +695,11 @@ class PlanEditorController extends Controller
             'floors.*.label'          => 'nullable|string|max:255',
             'floors.*.label_en'       => 'nullable|string|max:100',
             'floors.*.rooms.*.name_en' => 'nullable|string|max:255',
+            'floors.*.outline'        => 'nullable|array|min:3|max:200',
+            'floors.*.outline.*.x'    => 'required|numeric|between:-1,101',
+            'floors.*.outline.*.y'    => 'required|numeric|between:-1,101',
+            'floors.*.outline.*.cx'   => 'nullable|numeric|between:-500,600|required_with:floors.*.outline.*.cy',
+            'floors.*.outline.*.cy'   => 'nullable|numeric|between:-500,600|required_with:floors.*.outline.*.cx',
             'floors.*.rooms'          => 'array',
             'floors.*.rooms.*.id'     => 'nullable|string|max:64',
             'floors.*.rooms.*.name'   => 'nullable|string|max:255',

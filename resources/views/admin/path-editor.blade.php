@@ -113,6 +113,7 @@
     ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:6px;border:2px solid var(--bg2)}
 </style>
     @include('partials.js-i18n')
+    @include('partials.qrmap-outline')
 </head>
 <body>
 <div class="app">
@@ -179,7 +180,11 @@ function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try
 function toggleTheme(){const c=document.documentElement.getAttribute('data-theme')||'dark';applyTheme(c==='dark'?'light':'dark');if(typeof render==='function'){try{render();}catch(e){}}}
 (function(){let t='dark';try{t=localStorage.getItem('qrmap-theme')||'dark';}catch(e){}applyTheme(t);})();
 
-const VW=900,VH=600;
+// Vraies proportions du bâtiment : 900 unités pour le plus grand côté
+const BLD={w:{{ max(1, (float) (($building?->model_3d['width_m'] ?? 0) ?: 40)) }},d:{{ max(1, (float) (($building?->model_3d['depth_m'] ?? 0) ?: 25)) }}};
+const VW=900*BLD.w/Math.max(BLD.w,BLD.d),VH=900*BLD.d/Math.max(BLD.w,BLD.d);
+document.getElementById('svg').setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+document.getElementById('svg').style.maxWidth=`min(940px,calc((100vh - 170px) * ${VW/VH}))`;
 const pxX=p=>(p/100)*VW, pxY=p=>(p/100)*VH;
 const pcX=x=>(x/VW)*100, pcY=y=>(y/VH)*100;
 const $=s=>document.querySelector(s);
@@ -194,6 +199,7 @@ const isOpen=r=>OPEN.some(k=>(r.name||'').toLowerCase().includes(k));
 // ===== État =====
 let allSegments=[];   // [{floor_id,floor_label,role,rooms,from,to,waypoints,smooth,editable_end}]
 let segIdx=0;         // tronçon en cours d'édition
+let outline=null;     // contour de l'étage
 let rooms=[];         // pièces du tronçon courant
 let anchors=[];       // [[x,y],...] en %
 let sel=-1, existsInDb=false, isMulti=false;
@@ -263,7 +269,7 @@ function buildLegs(){
 // ---- Charger un tronçon dans l'éditeur ----
 function loadSegment(i){
     const s=allSegments[i];if(!s)return;
-    rooms=s.rooms||[];
+    rooms=s.rooms||[];outline=s.outline||null;
     anchors=s.waypoints.map(p=>[...p]);
     $('#smoothChk').checked=!!s.smooth;
     sel=-1; render();
@@ -322,6 +328,7 @@ function render(){
     add('rect',{x:0,y:0,width:VW,height:VH,fill:'url(#g)'});
     add('rect',{x:1,y:1,width:VW-2,height:VH-2,rx:8,fill:'none',stroke:'var(--border)','stroke-width':1});
 
+    if(QRMapOutline.valid(outline))add('path',{d:QRMapOutline.path(outline,pxX,pxY),fill:'none',stroke:'var(--muted)','stroke-width':3,'stroke-linejoin':'round'});
     rooms.forEach(r=>{
         const g=add('g',{class:`room ${isOpen(r)?'open':'salle'}`});
         roomBody(r,g);

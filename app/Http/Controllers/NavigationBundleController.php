@@ -49,6 +49,7 @@ class NavigationBundleController extends Controller
                 'label_en' => $f->label_en ?: null,
                 'level'    => $f->level,
                 'rooms' => $f->rooms ?? [],
+                'outline' => $f->outline,
             ];
         }
 

@@ -233,6 +233,7 @@
 @isset($demoBundle) @include('partials.demo-shim') @endisset
 @include('partials.room-types')
 @include('partials.qrmap-pathfinder')
+@include('partials.qrmap-outline')
 @include('partials.qrmap-planview')
 
 <script>
@@ -571,7 +572,7 @@ function showPlanStep(step){
     const fl=floorsById[step.floorId]||{};
     const firstPath=curSteps.length?curSteps[0].path:null, lastPath=curSteps.length?curSteps[curSteps.length-1].path:null;
     v.show({
-        floorKey:step.floorId, rooms:fl.rooms||[],
+        floorKey:step.floorId, rooms:fl.rooms||[], outline:fl.outline||null,
         path:step.path||[], at:step.at, from:step.from||null, type:step.type,
         first:samePath(step.path,firstPath), last:samePath(step.path,lastPath),
         destLabel:curDestLabel, destRoomId:curDestRoomId,
