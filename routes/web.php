@@ -57,7 +57,7 @@ Route::prefix('en')->name('en.')->middleware(SiteLocale::class . ':en')->group(f
 });
 
 Route::get('/pitch', function () {
-    return response()->file(public_path('pitch.html'));
+    return response()->file(public_path('pitch.html'), ['X-Robots-Tag' => 'noindex']);
 })->name('pitch');
 Route::get('/demo/{scenario}', [DemoController::class, 'scan'])
     ->where('scenario', '[a-z0-9-]+')->name('demo.scan');

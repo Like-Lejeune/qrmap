@@ -1,8 +1,12 @@
 {{-- resources/views/contact.blade.php --}}
 @extends('layouts.site')
+@php
+  $seoGraph = [\App\Support\Seo::breadcrumb([['Contact', '/contact']])];
+@endphp
 
-@section('title', 'Contact — QRMap')
-@section('description', "Demandez une démo de QRMap, un diagnostic de votre bâtiment ou un devis de signalétique.")
+@section('title', "Contact : demander une démo ou un devis | QRMap")
+@section('description', "Demandez une démo de QRMap, un diagnostic de votre bâtiment ou un devis de signalétique. Par formulaire, e-mail ou WhatsApp, depuis Yaoundé.")
+
 
 @push('styles')
 <style>

@@ -42,8 +42,8 @@ class SiteLocale
 
     /**
      * URL de la page équivalente dans chaque langue, pour le sélecteur FR/EN
-     * et les balises hreflang. Un article de blog renvoie vers la liste des
-     * articles de l'autre langue (les articles ne sont pas traduits un à un).
+     * et les balises hreflang. Un article de blog renvoie vers sa traduction si elle
+     * est publiée, sinon vers la liste des articles de l'autre langue.
      *
      * @return array{fr: string, en: string, same: bool}
      */
@@ -53,6 +53,12 @@ class SiteLocale
         $base = str_starts_with($name, 'en.') ? substr($name, 3) : $name;
         $same = $base !== 'blog.show';
         if (!$same) {
+            $post = \App\Models\Post::where('slug', (string) request()->route('slug'))->first();
+            if ($post?->is_live && $other = $post->translation()) {
+                [$frPost, $enPost] = $post->locale === 'en' ? [$other, $post] : [$post, $other];
+
+                return ['fr' => $frPost->url, 'en' => $enPost->url, 'same' => true];
+            }
             $base = 'blog';
         }
 

@@ -13,6 +13,11 @@ return [
     'noreply' => env('QRMAP_NOREPLY', 'noreply@qrmap.app'),
     'contact' => env('QRMAP_CONTACT', 'contact@qrmap.app'),
 
+    // Référencement : adresse officielle du site, code de vérification Search Console, Google Analytics
+    'site_url'            => env('QRMAP_SITE_URL', 'https://qrmap.app'),
+    'google_verification' => env('QRMAP_GOOGLE_VERIFICATION'),
+    'ga_id'               => env('QRMAP_GA_ID'),
+
     // Calcul d'itinéraire : 'v3' (contour, types de zones) ou 'v2' pour revenir à l'ancien
     'pathfinder' => env('QRMAP_PATHFINDER', 'v3'),
 ];

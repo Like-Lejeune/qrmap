@@ -108,6 +108,13 @@
                     <option value="fr" @selected(old('locale', $post->locale ?? 'fr') === 'fr')>Français — blog /blog</option>
                     <option value="en" @selected(old('locale', $post->locale ?? 'fr') === 'en')>Anglais — blog /en/blog</option>
                 </select>
+                <label class="bl-label" for="translation">Le même article dans l'autre langue</label>
+                <select id="translation" name="translation" style="margin-bottom:12px">
+                    <option value="">Aucun</option>
+                    @foreach ($candidates as $c)
+                        <option value="{{ $c->public_id }}" data-locale="{{ $c->locale }}" @selected($post->translation_key && $c->translation_key === $post->translation_key)>{{ strtoupper($c->locale) }} — {{ $c->title }}</option>
+                    @endforeach
+                </select>
                 <label class="bl-label" for="slug">Adresse de la page</label>
                 <div style="display:flex;align-items:center;gap:6px"><span id="slugPrefix" style="color:var(--muted);font-size:13px;white-space:nowrap">{{ ($post->locale ?? 'fr') === 'en' ? '/en/blog/' : '/blog/' }}</span>
                     <input id="slug" name="slug" value="{{ old('slug', $post->slug) }}" placeholder="générée depuis le titre" pattern="[a-z0-9-]*"></div>
@@ -210,6 +217,8 @@
 })();
 // Préfixe d'adresse selon la langue choisie
 (function(){const l=document.getElementById('locale'),p=document.getElementById('slugPrefix');
- if(l&&p)l.addEventListener('change',()=>{p.textContent=l.value==='en'?'/en/blog/':'/blog/';});})();
+ if(l&&p)l.addEventListener('change',()=>{p.textContent=l.value==='en'?'/en/blog/':'/blog/';});
+ const t=document.getElementById('translation'),f=()=>[...t.options].forEach(o=>{const no=!!o.dataset.locale&&o.dataset.locale===l.value;o.hidden=no;o.disabled=no;if(no&&o.selected)t.value='';});
+ if(l&&t){l.addEventListener('change',f);f();}})();
 </script>
 @endpush

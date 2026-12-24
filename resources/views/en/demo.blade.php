@@ -5,12 +5,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demo — QRMap, indoor navigation</title>
-<meta name="description" content="Try QRMap as a visitor: pick a destination and let the full-screen map guide you to the right door.">
-<meta property="og:title" content="Try QRMap — the demo">
-<meta property="og:description" content="GPS stops at the entrance. QRMap takes over.">
-<link rel="alternate" hreflang="fr" href="{{ url('/demo') }}">
-<link rel="alternate" hreflang="en" href="{{ url('/en/demo') }}">
+@include('partials.seo', [
+  'title'       => "Indoor navigation demo: try QRMap online",
+  'description' => "Try QRMap as a visitor: pick a destination in a hospital or on a campus and follow the route to the right door, with nothing to install.",
+  'ogTitle'     => "Try QRMap — the demo",
+  'graph'       => [\App\Support\Seo::breadcrumb([['Demo', '/en/demo']])],
+])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Space+Grotesk:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>

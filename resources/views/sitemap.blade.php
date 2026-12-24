@@ -1,9 +1,14 @@
 {!! '<?xml version="1.0" encoding="UTF-8"?>' !!}
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-@foreach ($pages as $p)
-  <url><loc>{{ url($p) }}</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+@foreach ($entries as $e)
+  <url>
+    <loc>{{ $e['loc'] }}</loc>
+@if (!empty($e['lastmod']))
+    <lastmod>{{ $e['lastmod'] }}</lastmod>
+@endif
+@foreach ($e['alt'] ?? [] as $lang => $href)
+    <xhtml:link rel="alternate" hreflang="{{ $lang }}" href="{{ $href }}"/>
 @endforeach
-@foreach ($posts as $post)
-  <url><loc>{{ $post->url }}</loc><lastmod>{{ $post->updated_at->toAtomString() }}</lastmod></url>
+  </url>
 @endforeach
 </urlset>

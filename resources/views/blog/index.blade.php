@@ -2,8 +2,10 @@
 @extends('layouts.site')
 @php($en = \App\Http\Middleware\SiteLocale::isEn())
 
-@section('title', $en ? 'Blog — QRMap' : 'Blog — QRMap')
-@section('description', $en ? 'QRMap news, indoor navigation and wayfinding in large buildings.' : "Nouveautés de QRMap, navigation intérieure et orientation dans les grands bâtiments.")
+@php($pg = $posts->currentPage())
+@section('title', ($en ? 'Wayfinding and indoor navigation blog' : 'Blog : orientation et navigation dans les bâtiments') . ($pg > 1 ? ' — page ' . $pg : '') . ' | QRMap')
+@section('description', $en ? 'Practical advice on helping visitors find their way in hospitals, offices and campuses, plus what is new in QRMap.' : "Conseils pour aider les visiteurs à s'orienter dans un hôpital, une administration ou un campus, et nouveautés de QRMap.")
+@php($seoGraph = [\App\Support\Seo::breadcrumb([['Blog', $en ? '/en/blog' : '/blog']])])
 @push('head')
 <link rel="alternate" type="application/rss+xml" title="{{ $en ? 'QRMap Blog' : 'Blog QRMap' }}" href="{{ route($en ? 'en.blog.rss' : 'blog.rss') }}">
 @endpush

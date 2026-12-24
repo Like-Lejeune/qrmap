@@ -13,33 +13,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@yield('title', $en ? 'QRMap — GPS stops at the entrance. QRMap takes over.' : "QRMap — Le GPS s'arrête à l'entrée. QRMap commence là.")</title>
-<meta name="description" content="@yield('description', $en ? 'Indoor navigation with no app to install: scan a QR code and follow step-by-step directions to the right door, with an AI guide.' : 'Navigation intérieure sans application : scannez un QR code, suivez votre itinéraire pas à pas jusqu\'à la bonne porte, avec un guide IA.')">
-<link rel="canonical" href="{{ url()->current() }}">
-@if ($alt['same'])
-<link rel="alternate" hreflang="fr" href="{{ $alt['fr'] }}">
-<link rel="alternate" hreflang="en" href="{{ $alt['en'] }}">
-<link rel="alternate" hreflang="x-default" href="{{ $alt['fr'] }}">
-@endif
-<meta property="og:type" content="website">
-<meta property="og:url" content="{{ url()->current() }}">
-<meta property="og:site_name" content="QRMap">
-<meta property="og:title" content="@yield('og_title', $en ? 'QRMap — GPS stops at the entrance. QRMap takes over.' : "QRMap — Le GPS s'arrête à l'entrée. QRMap commence là.")">
-<meta property="og:description" content="@yield('description', $en ? 'Indoor navigation with no app to install: scan a QR code and follow step-by-step directions to the right door.' : 'Navigation intérieure sans application : scannez un QR code, suivez votre itinéraire pas à pas jusqu\'à la bonne porte.')">
-<meta property="og:image" content="@yield('og_image', 'https://qrmap.app/og-image.png')">
-<meta property="og:locale" content="{{ $en ? 'en_US' : 'fr_FR' }}">
+@include('partials.seo', [
+  'title'       => html_entity_decode($__env->yieldContent('title'), ENT_QUOTES),
+  'description' => html_entity_decode($__env->yieldContent('description'), ENT_QUOTES),
+  'ogTitle'     => html_entity_decode($__env->yieldContent('og_title'), ENT_QUOTES),
+  'image'       => html_entity_decode($__env->yieldContent('og_image'), ENT_QUOTES),
+  'type'        => $seoType ?? 'website',
+  'graph'       => $seoGraph ?? [],
+  'noindex'     => $seoNoindex ?? false,
+])
 <meta name="theme-color" content="#0b0d12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<!-- Google Analytics 4 — remplacer G-XXXXXXXXXX par l'ID de mesure -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+{{-- Google Analytics 4 : ajouter QRMAP_GA_ID=G-… dans .env. Sans identifiant, rien n'est chargé. --}}
+@if (config('qrmap.ga_id'))
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ config('qrmap.ga_id') }}"></script>
+@endif
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+@if (config('qrmap.ga_id'))
   gtag('js', new Date());
-  gtag('config', 'G-XXXXXXXXXX');
+  gtag('config', @json(config('qrmap.ga_id')));
+@endif
   function trackEvent(name, params){ try { gtag('event', name, params || {}); } catch(e){} }
 </script>
 

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="robots" content="noindex">
 <title>{{ $qrcode->location_label }} — QRMap</title>
 @include('partials.scan-i18n')
 <link rel="preconnect" href="https://fonts.googleapis.com">

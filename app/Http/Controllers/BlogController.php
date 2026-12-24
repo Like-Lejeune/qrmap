@@ -50,11 +50,25 @@ class BlogController extends Controller
     /** Plan du site pour les moteurs de recherche (les deux langues). */
     public function sitemap()
     {
-        $pages = [
-            '/', '/demo', '/signaletique', '/blog', '/contact', '/mentions-legales', '/confidentialite',
-            '/en', '/en/demo', '/en/signage', '/en/blog', '/en/contact', '/en/legal-notice', '/en/privacy',
-        ];
-        $posts = Post::published()->orderByDesc('published_at')->get(['slug', 'locale', 'updated_at']);
-        return response()->view('sitemap', compact('pages', 'posts'))->header('Content-Type', 'application/xml; charset=UTF-8');
+        $abs = fn (string $u) => \App\Support\Seo::abs($u);
+        $pair = fn (string $fr, string $en) => ['fr' => $abs($fr), 'en' => $abs($en), 'x-default' => $abs($fr)];
+        $entries = [];
+
+        foreach (['home', 'demo', 'signaletique', 'blog', 'contact', 'legal', 'privacy'] as $name) {
+            $alt = $pair(route($name), route('en.' . $name));
+            foreach (['fr', 'en'] as $l) $entries[] = ['loc' => $alt[$l], 'alt' => $alt];
+        }
+
+        $posts = Post::published()->orderByDesc('published_at')->get(['id', 'slug', 'locale', 'translation_key', 'published_at', 'updated_at']);
+        foreach ($posts as $post) {
+            $other = $post->translation_key ? $posts->first(fn ($p) => $p->translation_key === $post->translation_key && $p->locale !== $post->locale) : null;
+            $entries[] = [
+                'loc'     => $abs($post->url),
+                'lastmod' => max($post->updated_at, $post->published_at)->toAtomString(),
+                'alt'     => $other ? ($post->locale === 'fr' ? $pair($post->url, $other->url) : $pair($other->url, $post->url)) : [],
+            ];
+        }
+
+        return response()->view('sitemap', compact('entries'))->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 }
