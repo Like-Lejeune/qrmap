@@ -2,7 +2,7 @@
 @section('title', isset($destination) ? __('Éditer destination') : __('Nouvelle destination'))
 @section('content')
 <div class="breadcrumb">
-    <a href="#">{{ __('Sites') }}</a>
+    <a href="{{ route('plan-editor.index') }}">{{ __('Sites') }}</a>
     <span class="sep">/</span>
     <a href="{{ route('plan-editor.edit', $building->site) }}">{{ $building->site->name }}</a>
     <span class="sep">/</span>

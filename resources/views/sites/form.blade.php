@@ -2,7 +2,7 @@
 @section('title', isset($site) ? __('Éditer').' '.$site->name : __('Nouveau site — QRMap'))
 @section('content')
 <div class="breadcrumb">
-    <a href="#">{{ __('Sites') }}</a>
+    <a href="{{ route('plan-editor.index') }}">{{ __('Sites') }}</a>
     <span class="sep">/</span>
     <span>{{ isset($site) ? __('Éditer') : __('Nouveau') }}</span>
 </div>

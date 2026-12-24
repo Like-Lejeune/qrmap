@@ -8,6 +8,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AccountActivation;
+use App\Services\LoginLimiter;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +16,10 @@ use Illuminate\Support\Facades\Hash;
  
 class AuthController extends Controller
 {
+    public function __construct(private LoginLimiter $limiter)
+    {
+    }
+
     public function showLogin()
     {
         return view('auth.login');
@@ -24,10 +29,12 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email'    => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string',
         ]);
  
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        $result = $this->limiter->attempt($request, $credentials['email'], $credentials['password'], $request->boolean('remember'));
+
+        if ($result === 'ok') {
             $request->session()->regenerate();
             if ($request->user()->needsActivation()) {
                 return $this->toActivation($request->user(), $activation);
@@ -35,6 +42,13 @@ class AuthController extends Controller
             return redirect()->intended(route('dashboard'));
         }
  
+        if ($result === 'locked') {
+            $n = $this->limiter->minutesLeft($request, $credentials['email']);
+            return back()->withErrors(['email' => $n > 1
+                ? __('Trop d\'essais. Réessayez dans :n minutes, ou choisissez un nouveau mot de passe.', ['n' => $n])
+                : __('Trop d\'essais. Réessayez dans une minute, ou choisissez un nouveau mot de passe.')])->onlyInput('email');
+        }
+
         return back()->withErrors(['email' => __('Identifiants invalides.')])->onlyInput('email');
     }
  
@@ -85,7 +99,8 @@ class AuthController extends Controller
         $password = $request->input('password');
 
         return is_string($email) && is_string($password) && $email !== '' && $password !== ''
-            && Auth::attempt(['email' => $email, 'password' => $password]);
+            && User::where('email', $email)->exists()
+            && $this->limiter->attempt($request, $email, $password) === 'ok';   // même limite d'essais qu'à la connexion
     }
 
     private function afterRegister(Request $request, AccountActivation $activation)

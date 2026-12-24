@@ -2,7 +2,7 @@
 @section('title', $site->name . ' — QRMap')
 @section('content')
 <div class="breadcrumb">
-    <a href="#">{{ __('Sites') }}</a>
+    <a href="{{ route('plan-editor.index') }}">{{ __('Sites') }}</a>
     <span class="sep">/</span>
     <span>{{ $site->name }}</span>
 </div>
