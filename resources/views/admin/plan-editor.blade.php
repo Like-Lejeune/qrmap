@@ -108,8 +108,23 @@
     .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
     .chk input{accent-color:var(--accent)}
 
-    .canvas-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden}
-    svg.editor{background:var(--bg2);border:1px solid var(--border);border-radius:10px;width:100%;max-width:920px;height:auto;touch-action:none;box-shadow:0 18px 50px -24px rgba(0,0,0,.6)}
+    .canvas-wrap{flex:1;min-height:0;position:relative;overflow:hidden}
+    svg.editor{position:absolute;inset:0;width:100%;height:100%;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none}
+    svg.editor *{vector-effect:non-scaling-stroke}
+    svg.editor.panning,svg.editor.panning *{cursor:grabbing!important}
+    svg.editor.t-hand,svg.editor.t-hand *{cursor:grab}
+    svg.editor.t-room,svg.editor.t-poly,svg.editor.t-qr,svg.editor.t-door,svg.editor.t-calib{cursor:crosshair}
+    svg.editor.t-calib *,svg.editor.t-poly *,svg.editor.t-room *{cursor:crosshair}
+    svg.editor.t-bgmove,svg.editor.t-bgmove *{cursor:move}
+    .frame{fill:var(--bg2);stroke:var(--border2);stroke-width:1.5}
+    .dims{font-family:var(--mono);fill:var(--accent);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg2);stroke-width:4px;stroke-linejoin:round}
+    .zoombar{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;z-index:3}
+    .zoombar .btn{min-width:36px;height:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;background:var(--bg2);box-shadow:0 6px 18px -8px rgba(0,0,0,.6)}
+    .zoombar .btn:disabled{opacity:.4;cursor:default}
+    .scalebar{position:absolute;left:14px;bottom:14px;z-index:3;pointer-events:none;font-family:var(--mono);font-size:11px;color:var(--text);background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:6px 9px}
+    .scalebar i{display:block;height:6px;border:1.5px solid currentColor;border-top:none;margin-top:3px}
+    .note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px}
+    .btn.on{border-color:var(--accent);color:var(--accent)}
 
     .rrect{cursor:move}
     .rrect .body{stroke-width:1.5;fill-opacity:.85}
@@ -118,12 +133,12 @@
     .rrect.conn .body{fill:var(--conn);stroke:var(--conn-stroke);stroke-dasharray:4 3}
     .rrect.sel .body{stroke-width:2.5;stroke:var(--accent);fill-opacity:.95}
     .rrect .lbl{font-family:var(--head);font-weight:600;fill:var(--text);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
-    .rrect .badge{fill:var(--muted);font-family:var(--mono);font-size:7px;dominant-baseline:hanging}
+    .rrect .badge{fill:var(--muted);font-family:var(--mono);dominant-baseline:hanging;pointer-events:none}
     .rrect.dest .body{stroke:var(--accent2)}
     .dest-star{fill:var(--accent2);pointer-events:none}
     .handle{fill:var(--accent);stroke:var(--bg2);stroke-width:1.5;cursor:nwse-resize}
     .qr-m rect{fill:var(--text)}
-    .qr-m text{fill:var(--bg);font-family:var(--head);font-weight:700;font-size:8px;text-anchor:middle;dominant-baseline:middle}
+    .qr-m text{fill:var(--bg);font-family:var(--head);font-weight:700;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
     .qr-m{cursor:move}
     .qr-m.sel rect{stroke:var(--accent);stroke-width:2}
     .ghost-rect{fill:var(--soft);stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 3;pointer-events:none}
@@ -198,12 +213,19 @@
 
         <div class="sec-title">{{ __('Bâtiment') }}</div>
         <input class="f" id="bldName" placeholder="{{ __('Nom du bâtiment') }}">
-        <div class="sec-title" style="margin-top:12px">{{ __('Modèle 3D (mètres)') }}</div>
+        <div class="sec-title" style="margin-top:12px">{{ __('Dimensions (mètres)') }}</div>
         <div class="row3">
-            <div><label class="f">{{ __('Largeur') }}</label><input class="f" id="bldW" type="number" value="40"></div>
-            <div><label class="f">{{ __('Profond.') }}</label><input class="f" id="bldD" type="number" value="25"></div>
-            <div><label class="f">{{ __('H. étage') }}</label><input class="f" id="bldH" type="number" value="3.3"></div>
+            <div><label class="f">{{ __('Largeur') }}</label><input class="f" id="bldW" type="number" min="1" step="any" value="40"></div>
+            <div><label class="f">{{ __('Profond.') }}</label><input class="f" id="bldD" type="number" min="1" step="any" value="25"></div>
+            <div><label class="f">{{ __('H. étage') }}</label><input class="f" id="bldH" type="number" step="any" value="3.3"></div>
         </div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="stretchChk"> {{ __('Étirer aussi les pièces') }}</label>
+        <div class="zorder">
+            <button class="btn sm" id="bgBtn" title="{{ __('Afficher une photo ou un PDF du plan sous le dessin') }}">{{ __('Image de fond') }}</button>
+            <button class="btn sm" id="calibBtn" title="{{ __('Cliquez deux points dont vous connaissez la distance réelle') }}">{{ __('Régler l\'échelle') }}</button>
+        </div>
+        <button class="btn sm" id="bgMoveBtn" style="width:100%;margin-top:6px;display:none">{{ __('Déplacer l\'image de fond') }}</button>
+        <input type="file" id="bgFile" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none">
 
         <div class="sec-title" style="display:flex;align-items:center;justify-content:space-between">
             <span>{{ __('Étages') }}</span>
@@ -217,6 +239,7 @@
             <button class="tool" data-tool="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> {{ __('Dessiner une pièce') }} <span class="k">{{ __('R') }}</span></button>
             <button class="tool" data-tool="poly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 7-3.5 11h-11L3 9z"/></svg> {{ __('Polygone (clics)') }} <span class="k">{{ __('P') }}</span></button>
             <button class="tool" data-tool="qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/></svg> {{ __('Poser un QR') }} <span class="k">{{ __('Q') }}</span></button>
+            <button class="tool" data-tool="hand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg> {{ __('Déplacer la carte') }} <span class="k">{{ __('H') }}</span></button>
         </div>
         <button class="btn" id="addLiftBtn" style="width:100%;margin-top:8px">{{ __('+ Ascenseur aligné (tous étages)') }}</button>
     </div>
@@ -226,11 +249,19 @@
             <span class="pill" id="floorPill">{{ __('RDC') }}</span>
             <span class="hint" id="stageHint">{{ __('Glissez pour dessiner une pièce, ou sélectionnez un élément pour l\'éditer.') }}</span>
             <span class="spacer"></span>
-            <label class="chk" id="bgToggle" style="display:none"><input type="checkbox" id="bgChk" checked> {{ __('Plan importé en fond') }}</label>
-            <label class="chk"><input type="checkbox" id="snapChk" checked> {{ __('Aimanter à la grille') }}</label>
+            <label class="chk" id="bgToggle" style="display:none"><input type="checkbox" id="bgChk" checked> {{ __('Image de fond') }}</label>
+            <label class="chk"><input type="checkbox" id="snapChk" checked> {{ __('Aimanter (0,5 m et bords)') }}</label>
         </div>
         <div class="canvas-wrap">
-            <svg class="editor" id="svg" viewBox="0 0 900 600"></svg>
+            <svg class="editor" id="svg"></svg>
+            <div class="scalebar" id="scaleBar" aria-hidden="true"><span></span><i></i></div>
+            <div class="zoombar">
+                <button class="btn" id="undoBtn" title="{{ __('Annuler (Ctrl+Z)') }}" aria-label="{{ __('Annuler (Ctrl+Z)') }}">↶</button>
+                <button class="btn" id="redoBtn" title="{{ __('Rétablir (Ctrl+Maj+Z)') }}" aria-label="{{ __('Rétablir (Ctrl+Maj+Z)') }}">↷</button>
+                <button class="btn" id="zoomOutBtn" title="{{ __('Dézoomer') }}" aria-label="{{ __('Dézoomer') }}">−</button>
+                <button class="btn" id="zoomInBtn" title="{{ __('Zoomer') }}" aria-label="{{ __('Zoomer') }}">+</button>
+                <button class="btn" id="fitBtn" title="{{ __('Voir tout le plan (0)') }}">{{ __('Tout voir') }}</button>
+            </div>
         </div>
     </div>
 
@@ -265,12 +296,12 @@
             </div>
 
             <div class="row2" style="margin-top:8px">
-                <div><label class="f">{{ __('X (%)') }}</label><input class="f" id="rX" type="number"></div>
-                <div><label class="f">{{ __('Y (%)') }}</label><input class="f" id="rY" type="number"></div>
+                <div><label class="f">{{ __('X (m)') }}</label><input class="f" id="rX" type="number" step="any" min="0"></div>
+                <div><label class="f">{{ __('Y (m)') }}</label><input class="f" id="rY" type="number" step="any" min="0"></div>
             </div>
             <div class="row2">
-                <div><label class="f">{{ __('Largeur (%)') }}</label><input class="f" id="rW" type="number"></div>
-                <div><label class="f">{{ __('Hauteur (%)') }}</label><input class="f" id="rH" type="number"></div>
+                <div><label class="f">{{ __('Largeur (m)') }}</label><input class="f" id="rW" type="number" step="any" min="0"></div>
+                <div><label class="f">{{ __('Profondeur (m)') }}</label><input class="f" id="rH" type="number" step="any" min="0"></div>
             </div>
 
             <div class="sec-title">{{ __('Destination') }}</div>
@@ -312,8 +343,8 @@
             <label class="f">{{ __('Libellé en anglais') }}</label>
             <input class="f" id="qLabelEn" placeholder="{{ __('(vide = libellé français)') }}" lang="en">
             <div class="row2" style="margin-top:4px">
-                <div><label class="f">{{ __('pos_x (%)') }}</label><input class="f" id="qX" type="number"></div>
-                <div><label class="f">{{ __('pos_y (%)') }}</label><input class="f" id="qY" type="number"></div>
+                <div><label class="f">{{ __('X (m)') }}</label><input class="f" id="qX" type="number" step="any" min="0"></div>
+                <div><label class="f">{{ __('Y (m)') }}</label><input class="f" id="qY" type="number" step="any" min="0"></div>
             </div>
             <button class="btn danger" id="delQrBtn" style="width:100%;margin-top:16px">{{ __('Supprimer le QR') }}</button>
         </div>
@@ -374,6 +405,25 @@
     </div>
 </div>
 
+<div class="overlay" id="calibOverlay">
+    <form class="modal" id="calibForm" style="max-width:420px">
+        <div class="modal-head"><h3>{{ __('Régler l\'échelle') }}</h3></div>
+        <div class="modal-body">
+            <label class="f" for="calibDist">{{ __('Distance réelle entre les deux points (mètres)') }}</label>
+            <input class="f" id="calibDist" type="number" min="0.1" step="any" required>
+            <div class="note" id="calibNow"></div>
+            <div id="calibScope" style="margin-top:12px">
+                <label class="chk" style="margin-bottom:8px"><input type="radio" name="calibScope" value="bg"> {{ __('Ajuster seulement l\'image de fond') }}</label>
+                <label class="chk"><input type="radio" name="calibScope" value="all"> {{ __('Ajuster tout le bâtiment (pièces et image)') }}</label>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn" type="button" id="calibCancel">{{ __('Annuler') }}</button>
+            <button class="btn accent" type="submit">{{ __('Appliquer') }}</button>
+        </div>
+    </form>
+</div>
+
 <div class="overlay" id="importOverlay">
     <div class="modal">
         <div class="modal-head">
@@ -396,23 +446,47 @@
 @include('partials.room-types')
 
 <script>
-// VW/VH ne sont plus fixes : ils reflètent le RATIO réel largeur/profondeur
-// du bâtiment (width_m / depth_m), pour que les pièces gardent des proportions
-// fidèles quel que soit la forme du site (carré, tout en longueur, etc.).
-// Les coordonnées restent en % (0-100) : seul le cadre d'affichage s'adapte.
-const BASE=900;      // taille de référence du plus grand côté, en pixels d'écran
-const MIN_SIDE=420;  // évite un cadre trop écrasé sur un bâtiment très allongé
-let VW=900,VH=600;
+// ── Repère de dessin ────────────────────────────────────────────────────
+// Le dessin est en MÈTRES : S unités SVG par mètre, quelle que soit la taille du bâtiment.
+// Les coordonnées restent enregistrées en % (0-100) du bâtiment : la page de scan, le calcul
+// d'itinéraire et les plans existants ne changent pas. Quand le bâtiment change de taille,
+// resizeBuilding() convertit tous les % pour que chaque pièce garde sa taille réelle.
+const S=20;
+let VW=800,VH=500;
+const bw=()=>Math.max(1,+state.building.width_m||40), bd=()=>Math.max(1,+state.building.depth_m||25);
 const pxX=p=>(p/100)*VW,pxY=p=>(p/100)*VH;
 const pcX=x=>(x/VW)*100,pcY=y=>(y/VH)*100;
+const q4=v=>Math.round(v*1e4)/1e4;
+const mX=p=>p/100*bw(), mY=p=>p/100*bd();             // % → mètres
+const pX=m=>q4(m/bw()*100), pY=m=>q4(m/bd()*100);     // mètres → %
+const r2=v=>Math.round(v*100)/100;
+const fmt=v=>r2(v).toLocaleString(document.documentElement.lang||'fr',{maximumFractionDigits:2});
 
-function updateViewBox(){
-    const w=Math.max(1,+state.building.width_m||40);
-    const d=Math.max(1,+state.building.depth_m||25);
-    if(w>=d){ VW=BASE; VH=Math.max(MIN_SIDE,Math.round(BASE*d/w)); }
-    else    { VH=BASE; VW=Math.max(MIN_SIDE,Math.round(BASE*w/d)); }
-    $('#svg').setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+function updateViewBox(){VW=bw()*S;VH=bd()*S;}
+
+// ── Vue : centre (unités SVG) et u = unités SVG par pixel d'écran ───────
+const view={cx:400,cy:250,u:1};
+function wrapSize(){const r=svg.getBoundingClientRect();return {w:Math.max(50,r.width),h:Math.max(50,r.height)};}
+function applyView(){
+    const {w,h}=wrapSize();
+    svg.setAttribute('viewBox',`${view.cx-w*view.u/2} ${view.cy-h*view.u/2} ${w*view.u} ${h*view.u}`);
+    // Barre d'échelle : longueur ronde la plus proche de 90 px
+    const pxPerM=S/view.u,steps=[.1,.2,.5,1,2,5,10,20,50,100,200,500];
+    const st=steps.filter(x=>x*pxPerM<=110).pop()||steps[0];
+    $('#scaleBar span').textContent=fmt(st)+' m';$('#scaleBar i').style.width=(st*pxPerM)+'px';
 }
+function fitView(){
+    const {w,h}=wrapSize();
+    view.u=Math.max(VW/Math.max(60,w-70),VH/Math.max(60,h-130));
+    view.cx=VW/2;view.cy=VH/2;draw();
+}
+function zoomAt(sx,sy,f){   // sx, sy : position dans la fenêtre du navigateur
+    const r=svg.getBoundingClientRect(),dx=sx-r.left-r.width/2,dy=sy-r.top-r.height/2;
+    const biggest=Math.max(VW,VH)/60,smallest=S/600;      // du bâtiment minuscule à 600 px par mètre
+    const nu=clamp(view.u/f,smallest,Math.max(biggest,1));
+    view.cx+=dx*(view.u-nu);view.cy+=dy*(view.u-nu);view.u=nu;draw();
+}
+function zoomBtn(f){const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f);}
 
 let state={
     site:{name:'',address:'',latitude:'',longitude:'',description:''},
@@ -420,6 +494,8 @@ let state={
     floors:[{level:0,label:'Rez-de-chaussée',rooms:[]}],
     qrcodes:[],
 };
+// Image de fond par étage {url,x,y,w,h} en %, gardée en mémoire seulement
+const bgByFloor={};
 let activeFloor=0,tool='select',sel=null,snap=true;
 
 const $=s=>document.querySelector(s);
@@ -428,8 +504,101 @@ const SVGNS='http://www.w3.org/2000/svg';
 let uidc=1;const uid=()=>'r'+(uidc++);
 
 function floor(){return state.floors[activeFloor];}
-function snapV(v){return snap?Math.round(v):Math.round(v*10)/10;}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+// ── Aimantation (en mètres) : bord d'une autre pièce s'il est proche, sinon pas de 0,5 m ──
+const STEP=.5;
+function edgesOf(axis,skip){
+    const out=[0,axis==='x'?bw():bd()];
+    floor().rooms.forEach(r=>{if(r===skip)return;if(axis==='x')out.push(mX(r.x),mX(r.x+r.w));else out.push(mY(r.y),mY(r.y+r.h));});
+    return out;
+}
+function nearEdge(v,axis,skip){
+    const tol=Math.min(9*view.u/S,.6);let best=null,bd2=tol;
+    edgesOf(axis,skip).forEach(e=>{const d=Math.abs(e-v);if(d<=bd2){bd2=d;best=e;}});
+    return best;
+}
+function snapM(v,axis,skip){
+    if(!snap)return r2(v);
+    const e=nearEdge(v,axis,skip);
+    return e!==null?e:Math.round(v/STEP)*STEP;
+}
+// Déplacement : le bord gauche ou le bord droit peut se coller à une autre pièce
+function snapMove(v,size,axis,skip){
+    if(!snap)return r2(v);
+    const a=nearEdge(v,axis,skip),b=nearEdge(v+size,axis,skip);
+    if(a!==null&&(b===null||Math.abs(a-v)<=Math.abs(b-size-v)))return a;
+    if(b!==null)return b-size;
+    return Math.round(v/STEP)*STEP;
+}
+
+// ── Taille du bâtiment ──────────────────────────────────────────────────
+// Conversion cumulée depuis le dernier enregistrement : le serveur l'applique aux tracés
+// enregistrés à la main, qui sont eux aussi stockés en %.
+let pathT=null;
+function resetPathT(){pathT={ax:1,bx:0,ay:1,by:0,from:{width_m:bw(),depth_m:bd()}};}
+function transformAll(ax,bx,ay,by){
+    const X=v=>q4(v*ax+bx),Y=v=>q4(v*ay+by);
+    state.floors.forEach(f=>f.rooms.forEach(r=>{
+        r.x=X(r.x);r.y=Y(r.y);r.w=q4(r.w*ax);r.h=q4(r.h*ay);
+        if(Array.isArray(r.points))r.points=r.points.map(([a,b])=>[X(a),Y(b)]);
+        if(r.doors)r.doors=r.doors.map(d=>({...d,x:X(d.x),y:Y(d.y)}));
+    }));
+    state.qrcodes.forEach(q=>{q.pos_x=X(q.pos_x);q.pos_y=Y(q.pos_y);});
+    Object.values(bgByFloor).forEach(b=>{b.x=b.x*ax+bx;b.y=b.y*ay+by;b.w*=ax;b.h*=ay;});
+    pathT.bx=pathT.bx*ax+bx;pathT.ax*=ax;pathT.by=pathT.by*ay+by;pathT.ay*=ay;
+}
+/** Nouvelle taille, en gardant la taille réelle des pièces ; shift : place ajoutée à gauche / en haut (m). */
+function resizeBuilding(nw,nd,shiftX=0,shiftY=0){
+    transformAll(bw()/nw,shiftX/nw*100,bd()/nd,shiftY/nd*100);
+    state.building.width_m=nw;state.building.depth_m=nd;
+    view.cx+=shiftX*S;view.cy+=shiftY*S;
+    updateViewBox();pushDims();
+}
+/** Place occupée par le dessin, tous étages confondus (m). */
+function extents(){
+    const e={x0:Infinity,y0:Infinity,x1:-Infinity,y1:-Infinity};
+    const add=(x,y)=>{e.x0=Math.min(e.x0,x);e.x1=Math.max(e.x1,x);e.y0=Math.min(e.y0,y);e.y1=Math.max(e.y1,y);};
+    state.floors.forEach(f=>f.rooms.forEach(r=>{add(mX(r.x),mY(r.y));add(mX(r.x+r.w),mY(r.y+r.h));}));
+    state.qrcodes.forEach(q=>add(mX(q.pos_x),mY(q.pos_y)));
+    return isFinite(e.x0)?e:{x0:0,y0:0,x1:0,y1:0};
+}
+/** Le dessin dépasse du bâtiment : on agrandit le bâtiment au lieu de bloquer. */
+function growToFit(){
+    const e=extents(),eps=.005;
+    if(e.x0>=-eps&&e.y0>=-eps&&e.x1<=bw()+eps&&e.y1<=bd()+eps)return;
+    const sx=Math.max(0,-e.x0),sy=Math.max(0,-e.y0);
+    resizeBuilding(r2(Math.max(bw(),e.x1)+sx),r2(Math.max(bd(),e.y1)+sy),sx,sy);
+    toast(__t('Bâtiment agrandi : :w × :d m',{w:fmt(bw()),d:fmt(bd())}));
+}
+function pushDims(){$('#bldW').value=r2(bw());$('#bldD').value=r2(bd());}
+
+// ── Annuler / rétablir ──────────────────────────────────────────────────
+let undoStack=[],redoStack=[],lastSnap='',commitT=null;
+function snapState(){
+    const bg={};Object.keys(bgByFloor).forEach(k=>{const b=bgByFloor[k];bg[k]={x:b.x,y:b.y,w:b.w,h:b.h};});
+    return JSON.stringify({floors:state.floors,qrcodes:state.qrcodes,w:state.building.width_m,d:state.building.depth_m,pathT,bg});
+}
+function commitNow(){
+    clearTimeout(commitT);commitT=null;
+    const n=snapState();if(n===lastSnap)return;
+    if(lastSnap){undoStack.push(lastSnap);if(undoStack.length>60)undoStack.shift();redoStack=[];}
+    lastSnap=n;updateUndo();
+}
+function scheduleCommit(){clearTimeout(commitT);commitT=setTimeout(()=>drag?scheduleCommit():commitNow(),250);}
+function resetHistory(){clearTimeout(commitT);undoStack=[];redoStack=[];lastSnap=snapState();updateUndo();}
+function updateUndo(){$('#undoBtn').disabled=!undoStack.length;$('#redoBtn').disabled=!redoStack.length;}
+function restore(json){
+    const o=JSON.parse(json);
+    state.floors=o.floors;state.qrcodes=o.qrcodes;state.building.width_m=o.w;state.building.depth_m=o.d;pathT=o.pathT;
+    Object.keys(o.bg).forEach(k=>{if(bgByFloor[k])Object.assign(bgByFloor[k],o.bg[k]);});
+    if(activeFloor>=state.floors.length)activeFloor=state.floors.length-1;
+    if(!selRoom()&&!selQr())sel=null;
+    lastSnap=json;updateViewBox();pushDims();renderFloors();updateFloorPill();render();syncProps();updateUndo();
+}
+function undo(){if(drag)return;commitNow();if(!undoStack.length)return;redoStack.push(lastSnap);restore(undoStack.pop());}
+function redo(){if(drag)return;commitNow();if(!redoStack.length)return;undoStack.push(lastSnap);restore(redoStack.pop());}
+
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
 
 function typeOf(room){
@@ -443,19 +612,34 @@ function typeOf(room){
     return 'salle';
 }
 
-function render(){
+function render(){draw();refreshLists();scheduleCommit();}
+
+// Dessine la carte. Les textes, poignées et repères gardent la même taille à l'écran (× u).
+function draw(){
+    applyView();
     while(svg.firstChild)svg.removeChild(svg.firstChild);
-    const defs=document.createElementNS(SVGNS,'defs');
-    defs.innerHTML=`<pattern id="g" width="${VW/20}" height="${VH/20}" patternUnits="userSpaceOnUse"><path d="M ${VW/20} 0 L 0 0 0 ${VH/20}" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>`;
-    svg.appendChild(defs);
-    add('rect',{x:0,y:0,width:VW,height:VH,fill:'url(#g)'});
-    add('rect',{x:1,y:1,width:VW-2,height:VH-2,rx:8,fill:'none',stroke:'var(--border)','stroke-width':1});
+    const u=view.u,{w,h}=wrapSize(),vx=view.cx-w*u/2,vy=view.cy-h*u/2;
+    add('rect',{class:'frame',x:0,y:0,width:VW,height:VH});
+    // Grille en mètres : un trait fin et un trait fort, choisis selon le zoom
+    const minor=[.5,1,5,10,50,100].find(m=>m*S/u>=11)||500, major=minor===.5?5:minor===1?5:minor*(minor===5||minor===50?2:5);
+    const defs=add('defs',{});
+    defs.innerHTML=[['g1',minor],['g2',major]].map(([id,m])=>`<pattern id="${id}" width="${m*S}" height="${m*S}" patternUnits="userSpaceOnUse"><path d="M ${m*S} 0 L 0 0 0 ${m*S}" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>`).join('');
+    ['g1','g2'].forEach(id=>add('rect',{x:vx,y:vy,width:w*u,height:h*u,fill:`url(#${id})`}));
     drawBgPlan();
     // Ordre du tableau = ordre d'empilement : index 0 dessiné en premier (derrière),
     // dernier index dessiné en dernier (devant).
     floor().rooms.forEach(r=>drawRoom(r));
     state.qrcodes.filter(q=>q.floorIndex===activeFloor).forEach(q=>drawQr(q));
-    refreshLists();
+    const r=selRoom();
+    if(r&&(!drag||drag.mode!=='draw'))drawDims(pxX(r.x),pxY(r.y),pxX(r.w),pxY(r.h));
+    if(drag&&drag.box){
+        const b=drag.box;add('rect',{class:'ghost-rect',x:b.x*S,y:b.y*S,width:b.w*S,height:b.h*S});
+        if(b.w&&b.h)drawDims(b.x*S,b.y*S,b.w*S,b.h*S);
+    }
+    drawPolyGhost();drawCalib();
+}
+function drawDims(x,y,w,h){
+    add('text',{class:'dims',x:x+w/2,y:y-9*view.u,'font-size':12*view.u}).textContent=fmt(w/S)+' × '+fmt(h/S)+' m';
 }
 
 function add(tag,attrs,parent){
@@ -472,7 +656,7 @@ function roomBodyEl(r,x,y,w,h,parent){
         const pts=r.points.map(([px,py])=>`${pxX(px)},${pxY(py)}`).join(' ');
         return add('polygon',{class:'body',points:pts},parent);
     }
-    return add('rect',{class:'body',x,y,width:w,height:h,rx:5},parent);
+    return add('rect',{class:'body',x,y,width:w,height:h,rx:Math.min(4*view.u,w/6,h/6)},parent);
 }
 
 function drawRoom(r){
@@ -480,6 +664,7 @@ function drawRoom(r){
     const g=add('g',{class:`rrect ${t} ${sel&&sel.kind==='room'&&sel.id===r._id?'sel':''} ${r._dest?'dest':''}`});
     g.dataset.id=r._id;
     const x=pxX(r.x),y=pxY(r.y),w=pxX(r.w),h=pxY(r.h);
+    const u=view.u,sw=w/u,sh=h/u,isSel=sel&&sel.kind==='room'&&sel.id===r._id;   // sw, sh : taille à l'écran
     roomBodyEl(r,x,y,w,h,g);
     // ── Décor : teinte + icône selon le type de pièce (visuel uniquement) ──
     const kind = (typeof roomKind==='function') ? roomKind(r) : null;
@@ -491,8 +676,8 @@ function drawRoom(r){
             g.lastChild.setAttribute('pointer-events','none');
         }
         // icône en filigrane, centrée, taille proportionnelle à la pièce
-        const isz=Math.max(14,Math.min(34,Math.min(w,h)*0.4));
-        if(w>34 && h>28){
+        const isz=Math.max(14,Math.min(34,Math.min(sw,sh)*0.4))*u;
+        if(sw>34 && sh>28){
             const ic=add('g',{class:'room-ic','pointer-events':'none',
                 transform:`translate(${x+w/2-isz/2} ${y+h/2-isz/2}) scale(${isz/24})`},g);
             ic.innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5">${kind.icon}</svg>`;
@@ -500,17 +685,18 @@ function drawRoom(r){
     }
     const nm=r.name||'';
     if(nm){
-        const fs=Math.max(9,Math.min(15,w/6));
-        const tx=add('text',{class:'lbl',x:x+w/2,y:y+h/2,'font-size':fs},g);
-        tx.textContent=nm;
+        const fs=Math.max(9,Math.min(15,sw/6)),room=Math.floor((sw-6)/(fs*.6));
+        const txt=isSel||nm.length<=room?nm:(room>=4&&sh>12?nm.slice(0,room-1)+'…':'');
+        if(txt)add('text',{class:'lbl',x:x+w/2,y:y+h/2,'font-size':fs*u},g).textContent=txt;
     }
-    add('text',{class:'badge',x:x+5,y:y+5},g).textContent=(r.id||'');
-    if(r._dest)add('circle',{class:'dest-star',cx:x+w-12,cy:y+10,r:4},g);
+    if(sw>70&&sh>40)add('text',{class:'badge',x:x+5*u,y:y+5*u,'font-size':8*u},g).textContent=(r.id||'');
+    if(r._dest)add('circle',{class:'dest-star',cx:x+w-Math.min(12*u,w/3),cy:y+Math.min(10*u,h/3),r:4*u},g);
     (r.doors||[]).forEach(d=>{
-        add('circle',{class:'door-m',cx:pxX(d.x),cy:pxY(d.y),r:5},g);
-        if(d.main)add('circle',{class:'door-main',cx:pxX(d.x),cy:pxY(d.y),r:9},g);
+        add('circle',{class:'door-m',cx:pxX(d.x),cy:pxY(d.y),r:5*u},g);
+        if(d.main)add('circle',{class:'door-main',cx:pxX(d.x),cy:pxY(d.y),r:9*u},g);
     });
-    if(sel&&sel.kind==='room'&&sel.id===r._id)add('rect',{class:'handle',x:x+w-7,y:y+h-7,width:10,height:10,rx:2,'data-h':'br'},g);
+    if(isSel&&tool==='select')[['tl',x,y],['tr',x+w,y],['bl',x,y+h],['br',x+w,y+h]].forEach(([k,hx,hy])=>
+        add('rect',{class:'handle',x:hx-5*u,y:hy-5*u,width:10*u,height:10*u,rx:2*u,'data-h':k,style:'cursor:'+(k==='tl'||k==='br'?'nwse':'nesw')+'-resize'},g));
     g.addEventListener('pointerdown',e=>onRoomDown(e,r));
 }
 
@@ -518,104 +704,175 @@ function drawQr(q){
     const g=add('g',{class:`qr-m ${sel&&sel.kind==='qr'&&sel.id===q._id?'sel':''}`});
     g.dataset.id=q._id;
     const x=pxX(q.pos_x),y=pxY(q.pos_y);
-    add('rect',{x:x-13,y:y-13,width:26,height:26,rx:5},g);
-    add('text',{x,y:y+1},g).textContent='QR';
+    const u=view.u;
+    add('rect',{x:x-13*u,y:y-13*u,width:26*u,height:26*u,rx:5*u},g);
+    add('text',{x,y:y+u,'font-size':8*u},g).textContent='QR';
     g.addEventListener('pointerdown',e=>onQrDown(e,q));
 }
 
 let drag=null;
 
+// ── Déplacer et zoomer la carte ─────────────────────────────────────────
+// Molette ou deux doigts : zoom. Glisser dans le vide, barre d'espace, bouton du milieu
+// ou outil main : déplacement.
+const ptrs=new Map();
+let pan=null,pinch=null,spaceDown=false;
+const onItem=e=>e.target.closest('.rrect')||e.target.closest('.qr-m');
+function pinchState(){
+    const [a,b]=[...ptrs.values()];
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y))};
+}
+svg.addEventListener('pointerdown',e=>{
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const stop=()=>{e.stopImmediatePropagation();e.preventDefault();try{svg.setPointerCapture(e.pointerId);}catch(_){}};
+    if(ptrs.size>=2){                                   // deuxième doigt : on zoome, on ne dessine plus
+        stop();drag=null;pan=null;
+        if(tool==='poly'&&!pinch)polyPts.pop();         // le premier doigt avait posé un sommet
+        if(tool==='calib'&&!pinch)calibPts.pop();
+        if(ptrs.size===2)pinch=pinchState();
+        draw();return;
+    }
+    const free=tool==='select'&&!onItem(e);
+    if(e.button===1||spaceDown||tool==='hand'||(free&&e.button===0)){
+        stop();
+        if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+        pan={x:e.clientX,y:e.clientY,moved:false,deselect:free&&!spaceDown&&e.button===0};
+        svg.classList.add('panning');return;
+    }
+    if(e.button!==0){stop();return;}
+    if(tool==='bgmove'){
+        const bg=bgByFloor[activeFloor];stop();
+        if(bg){const p=svgPt(e);drag={mode:'bg',bg,px:p.x,py:p.y,x:bg.x,y:bg.y};}
+        return;
+    }
+    if(tool==='calib'){stop();addCalibPoint(svgPt(e));return;}
+},true);
+svg.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?200:1);
+    zoomAt(e.clientX,e.clientY,Math.exp(-clamp(d,-240,240)*(e.ctrlKey?.01:.0018)));
+},{passive:false});
+function pointerEnd(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;}
+
 svg.addEventListener('pointerdown',e=>{
     if(tool==='poly'){
         const p=svgPt(e);
-        polyPts.push([snapV(pcX(p.x)),snapV(pcY(p.y))]);
-        drawPolyGhost();
+        polyPts.push([pX(snapM(p.x/S,'x')),pY(snapM(p.y/S,'y'))]);
+        svg.setPointerCapture(e.pointerId);draw();
         return;
     }
-    if(e.target.closest('.rrect')||e.target.closest('.qr-m'))return;
+    if(tool!=='room'&&tool!=='qr'&&onItem(e))return;
     const p=svgPt(e);
     if(tool==='door'){placeDoorAt(p);return;}
     if(tool==='room'){
-        drag={mode:'draw',x0:p.x,y0:p.y,ghost:add('rect',{class:'ghost-rect',x:p.x,y:p.y,width:0,height:0,rx:5})};
+        const x=snapM(p.x/S,'x'),y=snapM(p.y/S,'y');
+        drag={mode:'draw',x0:x,y0:y,box:{x,y,w:0,h:0}};
         svg.setPointerCapture(e.pointerId);
     }else if(tool==='qr'){
-        const q={_id:uid(),floorIndex:activeFloor,label:__t('Nouveau QR'),pos_x:snapV(pcX(p.x)),pos_y:snapV(pcY(p.y))};
-        state.qrcodes.push(q);select('qr',q._id);render();setTool('select');
-    }else select(null);
+        const q={_id:uid(),floorIndex:activeFloor,label:__t('Nouveau QR'),pos_x:pX(gridM(p.x/S)),pos_y:pY(gridM(p.y/S))};
+        state.qrcodes.push(q);growToFit();select('qr',q._id);setTool('select');render();
+    }
 });
+function gridM(v){return snap?Math.round(v/STEP)*STEP:r2(v);}
 
-let polyPts=[];
+let polyPts=[],calibPts=[];
 function drawPolyGhost(){
-    render();
     if(!polyPts.length)return;
     const pts=polyPts.map(([px,py])=>`${pxX(px)},${pxY(py)}`).join(' ');
-    if(polyPts.length>=2) add('polyline',{points:pts,fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-dasharray':'4 3'});
-    polyPts.forEach(([px,py])=>add('circle',{cx:pxX(px),cy:pxY(py),r:4,fill:'var(--accent)'}));
+    if(polyPts.length>=2) add('polyline',{points:pts,fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-dasharray':'4 3','pointer-events':'none'});
+    polyPts.forEach(([px,py])=>add('circle',{cx:pxX(px),cy:pxY(py),r:4*view.u,fill:'var(--accent)','pointer-events':'none'}));
 }
 function finishPoly(){
-    if(polyPts.length>=3){
-        const xs=polyPts.map(p=>p[0]),ys=polyPts.map(p=>p[1]);
+    // Le double-clic final pose deux fois le même sommet : on retire les doublons
+    const pts=polyPts.filter((p,i)=>{const o=polyPts[(i||polyPts.length)-1];return polyPts.length<2||Math.hypot(mX(p[0]-o[0]),mY(p[1]-o[1]))>.05;});
+    polyPts=[];
+    if(pts.length>=3){
+        const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
         const minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
-        const r={_id:uid(),id:nextRoomId(),name:'',_type:'salle',shape:'poly',
-            points:polyPts.slice(),
-            x:snapV(minX),y:snapV(minY),w:snapV(maxX-minX)||2,h:snapV(maxY-minY)||2};
-        floor().rooms.push(r);select('room',r._id);
+        if(mX(maxX-minX)>=.2&&mY(maxY-minY)>=.2){
+            const r={_id:uid(),id:nextRoomId(),name:'',_type:'salle',shape:'poly',points:pts,x:minX,y:minY,w:q4(maxX-minX),h:q4(maxY-minY)};
+            floor().rooms.push(r);growToFit();select('room',r._id);
+        }
     }
-    polyPts=[];setTool('select');render();
+    setTool('select');render();
 }
 svg.addEventListener('dblclick',e=>{ if(tool==='poly'){e.preventDefault();finishPoly();} });
 
 function onRoomDown(e,r){
+    if(tool==='room'||tool==='poly'||tool==='qr')return;     // on dessine par-dessus une pièce existante
     e.stopPropagation();
-    if(tool==='qr')return;
     if(tool==='door'){placeDoorAt(svgPt(e));return;}
+    const h=e.target.dataset&&e.target.dataset.h;
     select('room',r._id);
     const p=svgPt(e);
-    if(e.target.classList.contains('handle'))drag={mode:'resize',r,startW:r.w,startH:r.h,px:p.x,py:p.y};
-    else drag={mode:'move',r,dx:p.x-pxX(r.x),dy:p.y-pxY(r.y)};
+    if(h)drag={mode:'resize',r,h,x0:mX(r.x),y0:mY(r.y),x1:mX(r.x+r.w),y1:mY(r.y+r.h)};
+    else drag={mode:'move',r,dx:p.x/S-mX(r.x),dy:p.y/S-mY(r.y),sx:e.clientX,sy:e.clientY,moved:false};
     svg.setPointerCapture(e.pointerId);render();
 }
 
 function onQrDown(e,q){
+    if(tool==='room'||tool==='poly')return;
     e.stopPropagation();select('qr',q._id);
     const p=svgPt(e);
-    drag={mode:'moveqr',q,dx:p.x-pxX(q.pos_x),dy:p.y-pxY(q.pos_y)};
+    drag={mode:'moveqr',q,dx:p.x/S-mX(q.pos_x),dy:p.y/S-mY(q.pos_y),sx:e.clientX,sy:e.clientY,moved:false};
     svg.setPointerCapture(e.pointerId);render();
 }
 
 svg.addEventListener('pointermove',e=>{
+    if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&ptrs.size>=2){
+        const n=pinchState();
+        view.cx-=(n.x-pinch.x)*view.u;view.cy-=(n.y-pinch.y)*view.u;
+        const f=n.d/pinch.d;pinch=n;zoomAt(n.x,n.y,f);return;
+    }
+    if(pan){
+        const dx=e.clientX-pan.x,dy=e.clientY-pan.y;
+        if(!pan.moved&&Math.hypot(dx,dy)<4)return;
+        pan.moved=true;pan.x=e.clientX;pan.y=e.clientY;
+        view.cx-=dx*view.u;view.cy-=dy*view.u;draw();return;
+    }
     if(!drag)return;
-    const p=svgPt(e);
+    const p=svgPt(e),mx=p.x/S,my=p.y/S;
+    // Un clic qui tremble ne doit pas déplacer une pièce
+    if('moved' in drag&&!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;drag.moved=true;}
     if(drag.mode==='draw'){
-        const x=Math.min(drag.x0,p.x),y=Math.min(drag.y0,p.y);
-        drag.ghost.setAttribute('x',x);drag.ghost.setAttribute('y',y);
-        drag.ghost.setAttribute('width',Math.abs(p.x-drag.x0));drag.ghost.setAttribute('height',Math.abs(p.y-drag.y0));
+        const x=snapM(mx,'x'),y=snapM(my,'y');
+        drag.box={x:Math.min(drag.x0,x),y:Math.min(drag.y0,y),w:Math.abs(x-drag.x0),h:Math.abs(y-drag.y0)};
+        draw();
     }else if(drag.mode==='move'){
-        const ndx=clamp(snapV(pcX(p.x-drag.dx)),0,100-drag.r.w);
-        const ndy=clamp(snapV(pcY(p.y-drag.dy)),0,100-drag.r.h);
-        movePolyWithBox(drag.r,ndx,ndy);
-        drag.r.x=ndx;drag.r.y=ndy;
-        render();syncProps();
+        const r=drag.r;
+        const nx=pX(snapMove(mx-drag.dx,mX(r.w),'x',r)),ny=pY(snapMove(my-drag.dy,mY(r.h),'y',r));
+        movePolyWithBox(r,nx,ny);r.x=nx;r.y=ny;
+        draw();syncProps();
     }else if(drag.mode==='resize'){
-        drag.r.w=clamp(snapV(drag.startW+pcX(p.x-drag.px)),2,100-drag.r.x);
-        drag.r.h=clamp(snapV(drag.startH+pcY(p.y-drag.py)),2,100-drag.r.y);
-        if(drag.r.doors)drag.r.doors=drag.r.doors.map(d=>({...snapToEdge(drag.r,d.x,d.y),main:!!d.main}));
-        render();syncProps();
+        const r=drag.r,k=drag.h,X=snapM(mx,'x',r),Y=snapM(my,'y',r),min=.2;
+        const x0=k[1]==='l'?Math.min(X,drag.x1-min):drag.x0,x1=k[1]==='r'?Math.max(X,drag.x0+min):drag.x1;
+        const y0=k[0]==='t'?Math.min(Y,drag.y1-min):drag.y0,y1=k[0]==='b'?Math.max(Y,drag.y0+min):drag.y1;
+        setBox(r,pX(x0),pY(y0),pX(x1-x0),pY(y1-y0));
+        draw();syncProps();
     }else if(drag.mode==='moveqr'){
-        drag.q.pos_x=clamp(snapV(pcX(p.x-drag.dx)),0,100);
-        drag.q.pos_y=clamp(snapV(pcY(p.y-drag.dy)),0,100);
-        render();syncProps();
+        drag.q.pos_x=pX(gridM(mx-drag.dx));drag.q.pos_y=pY(gridM(my-drag.dy));
+        draw();syncProps();
+    }else if(drag.mode==='bg'){
+        drag.bg.x=drag.x+pcX(p.x-drag.px);drag.bg.y=drag.y+pcY(p.y-drag.py);draw();
     }
 });
 
+// Nouvelle position et taille d'une pièce : sommets et portes suivent en proportion
+function setBox(r,x,y,w,h){
+    const fx=v=>q4(x+(v-r.x)/(r.w||1)*w),fy=v=>q4(y+(v-r.y)/(r.h||1)*h);
+    if(r.shape==='poly'&&Array.isArray(r.points))r.points=r.points.map(([a,b])=>[fx(a),fy(b)]);
+    if(r.doors)r.doors=r.doors.map(d=>({...d,x:fx(d.x),y:fy(d.y)}));
+    r.x=x;r.y=y;r.w=w;r.h=h;
+}
 // Déplace aussi les sommets d'un polygone quand on bouge sa boîte englobante.
 function movePolyWithBox(r,nx,ny){
     const ddx=nx-r.x,ddy=ny-r.y;
     if(r.shape==='poly'&&Array.isArray(r.points)){
-        r.points=r.points.map(([px,py])=>[+(px+ddx).toFixed(1),+(py+ddy).toFixed(1)]);
+        r.points=r.points.map(([px,py])=>[q4(px+ddx),q4(py+ddy)]);
     }
     // Les portes se déplacent avec leur pièce
-    if(r.doors)r.doors=r.doors.map(d=>({x:+(d.x+ddx).toFixed(1),y:+(d.y+ddy).toFixed(1),main:!!d.main}));
+    if(r.doors)r.doors=r.doors.map(d=>({x:q4(d.x+ddx),y:q4(d.y+ddy),main:!!d.main}));
 }
 // Portes d'une pièce chargée : 'doors' (liste) + ancien 'door', sans doublon
 function loadDoors(r){
@@ -632,10 +889,11 @@ function loadDoors(r){
 // Recolle un point sur le bord le plus proche d'une pièce (même logique que le serveur)
 function snapToEdge(r,x,y){
     const cx=clamp(x,r.x,r.x+r.w),cy=clamp(y,r.y,r.y+r.h);
-    const d={l:cx-r.x,r:r.x+r.w-cx,t:cy-r.y,b:r.y+r.h-cy};
+    // Distances en mètres : 1 % de largeur et 1 % de profondeur n'ont pas la même longueur
+    const d={l:mX(cx-r.x),r:mX(r.x+r.w-cx),t:mY(cy-r.y),b:mY(r.y+r.h-cy)};
     const m=Math.min(d.l,d.r,d.t,d.b);
     const o=m===d.l?{x:r.x,y:cy}:m===d.r?{x:r.x+r.w,y:cy}:m===d.t?{x:cx,y:r.y}:{x:cx,y:r.y+r.h};
-    return {x:+o.x.toFixed(1),y:+o.y.toFixed(1)};
+    return {x:q4(o.x),y:q4(o.y)};
 }
 function placeDoorAt(p){
     const r=selRoom();
@@ -643,29 +901,37 @@ function placeDoorAt(p){
     const d=snapToEdge(r,pcX(p.x),pcY(p.y));
     r.doors=r.doors||[];
     // Un clic sur une porte existante ne crée pas de doublon
-    if(r.doors.some(o=>Math.abs(o.x-d.x)<1&&Math.abs(o.y-d.y)<1)){toast(__t('Une porte existe déjà ici'));setTool('select');return;}
+    if(r.doors.some(o=>Math.hypot(mX(o.x-d.x),mY(o.y-d.y))<.4)){toast(__t('Une porte existe déjà ici'));setTool('select');return;}
     r.doors.push({x:d.x,y:d.y,main:false});
     setTool('select');render();syncProps();toast(__t('Porte :n ajoutée',{n:r.doors.length}));
 }
 
-svg.addEventListener('pointerup',()=>{
-    if(drag&&drag.mode==='draw'){
-        const g=drag.ghost;
-        const w=pcX(+g.getAttribute('width')),h=pcY(+g.getAttribute('height'));
-        const x=pcX(+g.getAttribute('x')),y=pcY(+g.getAttribute('y'));
-        g.remove();
-        if(w>=2&&h>=2){
-            const r={_id:uid(),id:nextRoomId(),name:'',_type:'salle',x:snapV(x),y:snapV(y),w:snapV(w),h:snapV(h)};
-            floor().rooms.push(r);select('room',r._id);setTool('select');
-        }
-        render();
+svg.addEventListener('pointerup',e=>{
+    pointerEnd(e);
+    if(pan){
+        const p=pan;pan=null;svg.classList.remove('panning');
+        if(!p.moved&&p.deselect)select(null);
+        return;
     }
-    drag=null;
+    const d=drag;drag=null;
+    if(!d)return;
+    if(d.mode==='draw'){
+        const b=d.box;
+        if(b.w>=.3&&b.h>=.3){
+            const r={_id:uid(),id:nextRoomId(),name:'',_type:'salle',x:pX(b.x),y:pY(b.y),w:pX(b.w),h:pY(b.h)};
+            floor().rooms.push(r);growToFit();select('room',r._id);setTool('select');
+        }
+    }else if(d.mode!=='bg')growToFit();
+    render();syncProps();
 });
+['pointercancel','lostpointercapture'].forEach(n=>svg.addEventListener(n,e=>{
+    pointerEnd(e);
+    if(n==='pointercancel'){const d=drag;pan=null;drag=null;svg.classList.remove('panning');if(d&&d.mode!=='draw'&&d.mode!=='bg')growToFit();render();}
+}));
 
 function svgPt(e){
     const r=svg.getBoundingClientRect();
-    return {x:(e.clientX-r.left)/r.width*VW,y:(e.clientY-r.top)/r.height*VH};
+    return {x:view.cx+(e.clientX-r.left-r.width/2)*view.u,y:view.cy+(e.clientY-r.top-r.height/2)*view.u};
 }
 
 function nextRoomId(){
@@ -697,6 +963,9 @@ function sendToBack(){
 $('#zFrontBtn').onclick=bringToFront;
 $('#zBackBtn').onclick=sendToBack;
 
+// N'écrase pas le champ en cours de saisie (« 6, » ne doit pas redevenir « 6 »)
+function setNum(id,v){const el=$('#'+id);if(document.activeElement!==el)el.value=r2(v);}
+
 function syncProps(){
     const r=selRoom(),q=selQr();
     $('#propEmpty').style.display=(!r&&!q)?'block':'none';
@@ -705,11 +974,11 @@ function syncProps(){
     if(r){
         $('#rName').value=r.name||'';$('#rNameEn').value=r.name_en||'';$('#rId').value=r.id||'';$('#rType').value=typeOf(r);
         $('#rShape').value=r.shape||'rect';
-        $('#rX').value=r.x;$('#rY').value=r.y;$('#rW').value=r.w;$('#rH').value=r.h;
+        setNum('rX',mX(r.x));setNum('rY',mY(r.y));setNum('rW',mX(r.w));setNum('rH',mY(r.h));
         $('#rIsDest').checked=!!r._dest;$('#destFields').style.display=r._dest?'block':'none';
         if(r._dest){$('#dLabel').value=r._dest.label||r.name||'';$('#dLabelEn').value=r._dest.label_en||'';$('#dCat').value=r._dest.category||'service';$('#dDesc').value=r._dest.description||'';$('#dDescEn').value=r._dest.description_en||'';}
     }
-    if(q){$('#qLabel').value=q.label||'';$('#qLabelEn').value=q.label_en||'';$('#qX').value=q.pos_x;$('#qY').value=q.pos_y;}
+    if(q){$('#qLabel').value=q.label||'';$('#qLabelEn').value=q.label_en||'';setNum('qX',mX(q.pos_x));setNum('qY',mY(q.pos_y));}
     if(r)renderDoorList(r);
 }
 
@@ -728,13 +997,18 @@ function syncProps(){
                 r.points=[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]];
             }
         }
-        if(id==='rX'){const nv=clamp(+$('#rX').value||0,0,100);movePolyWithBox(r,nv,r.y);r.x=nv;}
-        if(id==='rY'){const nv=clamp(+$('#rY').value||0,0,100);movePolyWithBox(r,r.x,nv);r.y=nv;}
-        if(id==='rW')r.w=clamp(+$('#rW').value||2,2,100);
-        if(id==='rH')r.h=clamp(+$('#rH').value||2,2,100);
+        const v=parseFloat($('#'+id).value);
+        if(isFinite(v)){
+            if(id==='rX'){const nv=pX(Math.max(0,v));movePolyWithBox(r,nv,r.y);r.x=nv;}
+            if(id==='rY'){const nv=pY(Math.max(0,v));movePolyWithBox(r,r.x,nv);r.y=nv;}
+            if(id==='rW'&&v>=.1)setBox(r,r.x,r.y,pX(v),r.h);
+            if(id==='rH'&&v>=.1)setBox(r,r.x,r.y,r.w,pY(v));
+        }
         render();
     });
 });
+// Saisie terminée : si la pièce dépasse, le bâtiment s'agrandit
+['rX','rY','rW','rH','qX','qY'].forEach(id=>$('#'+id).addEventListener('change',()=>{growToFit();render();$('#'+id).blur();syncProps();}));
 $('#rIsDest').addEventListener('change',()=>{
     const r=selRoom();if(!r)return;
     if($('#rIsDest').checked)r._dest={label:r.name||'',label_en:r.name_en||'',category:'service',description:'',description_en:''};
@@ -756,8 +1030,8 @@ $('#delRoomBtn').addEventListener('click',()=>{const r=selRoom();if(!r)return;fl
         const q=selQr();if(!q)return;
         if(id==='qLabel')q.label=$('#qLabel').value;
         if(id==='qLabelEn')q.label_en=$('#qLabelEn').value;
-        if(id==='qX')q.pos_x=clamp(+$('#qX').value||0,0,100);
-        if(id==='qY')q.pos_y=clamp(+$('#qY').value||0,0,100);
+        if(id==='qX')q.pos_x=pX(Math.max(0,+$('#qX').value||0));
+        if(id==='qY')q.pos_y=pY(Math.max(0,+$('#qY').value||0));
         render();
     });
 });
@@ -793,7 +1067,7 @@ function refreshLists(){
     ql.innerHTML=qrs.length?'':'<div class="empty">'+__t('Aucun QR')+'</div>';
     qrs.forEach(q=>{
         const d=document.createElement('div');d.className='item';
-        d.innerHTML=`<span class="tag">${q.pos_x},${q.pos_y}</span> ${q.label} <span class="x">×</span>`;
+        d.innerHTML=`<span class="tag">${fmt(mX(q.pos_x))} ; ${fmt(mY(q.pos_y))} m</span> ${q.label} <span class="x">×</span>`;
         d.querySelector('.x').onclick=ev=>{ev.stopPropagation();state.qrcodes=state.qrcodes.filter(x=>x._id!==q._id);if(sel&&sel.id===q._id)select(null);else render();};
         d.onclick=ev=>{if(!ev.target.classList.contains('x'))select('qr',q._id);};
         ql.appendChild(d);
@@ -832,7 +1106,7 @@ $('#addFloorBtn').onclick=()=>{
 };
 
 $('#addLiftBtn').onclick=()=>{
-    const lift={name:'Ascenseurs',_type:'conn',x:44,y:46,w:12,h:12};
+    const lift={name:'Ascenseurs',_type:'conn',x:pX(bw()/2-1.5),y:pY(bd()/2-1.5),w:pX(3),h:pY(3)};
     state.floors.forEach(f=>{
         if(f.rooms.some(r=>typeOf(r)==='conn'&&Math.abs(r.x-lift.x)<2&&Math.abs(r.y-lift.y)<2))return;
         f.rooms.push({_id:uid(),id:'F'+f.level+'ASC',...lift});
@@ -841,15 +1115,30 @@ $('#addLiftBtn').onclick=()=>{
 };
 
 function setTool(t){
-    if(tool==='poly'&&t!=='poly'){polyPts=[];}
+    if(t!=='poly')polyPts=[];
+    if(t!=='calib')calibPts=[];
     tool=t;
+    svg.setAttribute('class','editor t-'+t);
+    $('#calibBtn').classList.toggle('on',t==='calib');$('#bgMoveBtn').classList.toggle('on',t==='bgmove');
     document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));
-    const hints={select:__t('Glissez une pièce pour la déplacer, utilisez la poignée pour redimensionner. Les pièces peuvent se superposer.'),room:__t('Glissez sur le plan pour dessiner une pièce.'),qr:__t('Cliquez sur le plan pour poser un QR code.'),poly:__t('Cliquez pour ajouter des sommets. Double-clic (ou Entrée) pour terminer, Échap pour annuler.'),door:__t('Cliquez sur le bord de la pièce sélectionnée, là où se trouve son entrée.')};
+    const hints={select:__t('Glissez une pièce pour la déplacer, ou le vide pour déplacer la carte. Molette ou deux doigts : zoom.'),hand:__t('Glissez pour déplacer la carte. Molette ou deux doigts : zoom.'),calib:__t('Cliquez les deux extrémités d\'une longueur que vous connaissez (un couloir, une façade).'),bgmove:__t('Glissez l\'image pour la placer sous le dessin.'),room:__t('Glissez sur le plan pour dessiner une pièce.'),qr:__t('Cliquez sur le plan pour poser un QR code.'),poly:__t('Cliquez pour ajouter des sommets. Double-clic (ou Entrée) pour terminer, Échap pour annuler.'),door:__t('Cliquez sur le bord de la pièce sélectionnée, là où se trouve son entrée.')};
     $('#stageHint').textContent=hints[t];
+    draw();
 }
 document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 document.addEventListener('keydown',e=>{
     if(/input|textarea|select/i.test(e.target.tagName))return;
+    if(document.querySelector('.overlay.show'))return;
+    if(e.ctrlKey||e.metaKey){
+        const k=e.key.toLowerCase();
+        if(k==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+        else if(k==='y'){e.preventDefault();redo();}
+        return;                                   // Ctrl+R, Ctrl+V… ne changent pas d'outil
+    }
+    if(e.key===' '){e.preventDefault();spaceDown=true;svg.classList.add('t-hand');return;}
+    if(e.key==='0')fitView();if(e.key==='+'||e.key==='=')zoomBtn(1.3);if(e.key==='-')zoomBtn(1/1.3);
+    if(e.key==='h')setTool('hand');
+    if(e.key==='Escape'&&tool!=='poly'){setTool('select');return;}
     if(tool==='poly'){
         if(e.key==='Enter'){finishPoly();return;}
         if(e.key==='Escape'){polyPts=[];setTool('select');render();return;}
@@ -864,20 +1153,31 @@ document.addEventListener('keydown',e=>{
     if(e.key===']'&&sel&&sel.kind==='room')bringToFront();
     if(e.key==='['&&sel&&sel.kind==='room')sendToBack();
 });
+document.addEventListener('keyup',e=>{if(e.key===' '){spaceDown=false;if(tool!=='hand')svg.classList.remove('t-hand');}});
+window.addEventListener('blur',()=>{spaceDown=false;if(tool!=='hand')svg.classList.remove('t-hand');});
 $('#snapChk').onchange=e=>snap=e.target.checked;
+$('#undoBtn').onclick=undo;$('#redoBtn').onclick=redo;
+$('#zoomInBtn').onclick=()=>zoomBtn(1.3);$('#zoomOutBtn').onclick=()=>zoomBtn(1/1.3);$('#fitBtn').onclick=fitView;
 
-const bind=(id,obj,key,num)=>{$('#'+id).addEventListener('input',()=>{obj[key]=num?(+$('#'+id).value||0):$('#'+id).value;});};
-bind('siteName',state.site,'name');bind('siteAddr',state.site,'address');
-bind('siteLat',state.site,'latitude');bind('siteLng',state.site,'longitude');bind('siteDesc',state.site,'description');
-bind('bldName',state.building,'name');
-bind('bldH',state.building,'floor_height_m',1);
-// Largeur/Profondeur : en plus de mettre à jour l'état, on adapte le cadre
-// d'affichage à la vraie forme du bâtiment et on redessine.
+// Le groupe est lu au moment de la saisie : loadFrom() remplace state.site et state.building
+const bind=(id,group,key,num)=>{$('#'+id).addEventListener('input',()=>{state[group][key]=num?(+$('#'+id).value||0):$('#'+id).value;});};
+bind('siteName','site','name');bind('siteAddr','site','address');
+bind('siteLat','site','latitude');bind('siteLng','site','longitude');bind('siteDesc','site','description');
+bind('bldName','building','name');
+bind('bldH','building','floor_height_m',1);
+// Largeur / profondeur : les pièces gardent leur taille réelle, sauf si « Étirer aussi les pièces » est coché
 ['bldW','bldD'].forEach(id=>{
-    $('#'+id).addEventListener('input',()=>{
-        const key=id==='bldW'?'width_m':'depth_m';
-        state.building[key]=+$('#'+id).value||(key==='width_m'?40:25);
-        updateViewBox();render();
+    $('#'+id).addEventListener('change',()=>{
+        const v=parseFloat($('#'+id).value),isW=id==='bldW';
+        if(!(v>=1&&v<=5000)){pushDims();toast(__t('Indiquez une dimension entre 1 et 5000 m'));return;}
+        if($('#stretchChk').checked){
+            state.building[isW?'width_m':'depth_m']=v;updateViewBox();
+        }else{
+            const e=extents(),need=isW?e.x1:e.y1;
+            if(v<need-.005){pushDims();toast(__t('Le dessin occupe déjà :n m. Déplacez les pièces ou cochez « Étirer ».',{n:fmt(need)}));return;}
+            resizeBuilding(isW?v:bw(),isW?bd():v);
+        }
+        fitView();render();syncProps();
     });
 });
 
@@ -885,7 +1185,7 @@ function pushSiteToInputs(){
     $('#siteName').value=state.site.name;$('#siteAddr').value=state.site.address;
     $('#siteLat').value=state.site.latitude;$('#siteLng').value=state.site.longitude;
     $('#siteDesc').value=state.site.description;$('#bldName').value=state.building.name;
-    $('#bldW').value=state.building.width_m;$('#bldD').value=state.building.depth_m;$('#bldH').value=state.building.floor_height_m;
+    pushDims();$('#bldH').value=state.building.floor_height_m;
 }
 
 $('#themeBtn').onclick=()=>{
@@ -994,7 +1294,8 @@ function loadFrom(data){
         return {_id:uid(),db_id:q.db_id||null,floorIndex:fi<0?0:fi,label:q.label,label_en:q.label_en||'',pos_x:q.pos_x,pos_y:q.pos_y};
     });
     activeFloor=0;sel=null;
-    pushSiteToInputs();updateViewBox();renderFloors();updateFloorPill();render();
+    Object.keys(bgByFloor).forEach(k=>delete bgByFloor[k]);
+    pushSiteToInputs();updateViewBox();resetPathT();renderFloors();updateFloorPill();fitView();render();syncProps();resetHistory();
 }
 
 // ===== Sauvegarde serveur =====
@@ -1013,6 +1314,7 @@ async function saveToServer(){
     const payload=buildJSON();
     const token=document.querySelector('meta[name="csrf-token"]').content;
     const isUpdate=!!siteId;
+    if(isUpdate&&(pathT.ax!==1||pathT.ay!==1||pathT.bx||pathT.by))payload.paths_transform=pathT;
     const url=isUpdate?`${window.__URLS__.update}/${siteId}`:window.__URLS__.store;
     try{
         const res=await fetch(url,{
@@ -1032,6 +1334,8 @@ async function saveToServer(){
                 if(match){match.db_id=srv.id;match.uuid=srv.uuid;}
             });
         }
+        // Les QR ont maintenant leur identifiant : revenir avant ce point les créerait en double
+        resetPathT();resetHistory();
         toast(isUpdate?__t('Plan mis à jour'):__t('Plan enregistré ✓'));
     }catch(e){
         toast(__t('Échec :')+' '+e.message);
@@ -1050,7 +1354,7 @@ function renderDoorList(r){
     const ds=r.doors||[];
     ds.forEach((d,i)=>{
         const row=document.createElement('div');row.className='door-row';
-        const lbl=document.createElement('span');lbl.textContent=`${__t('Porte')} ${i+1} · ${d.x} %, ${d.y} %`;
+        const lbl=document.createElement('span');lbl.textContent=`${__t('Porte')} ${i+1} · ${fmt(mX(d.x))} ; ${fmt(mY(d.y))} m`;
         const main=document.createElement('button');main.className='btn sm'+(d.main?' on':'');
         main.textContent=d.main?__t('★ Principale'):__t('☆ Principale');
         main.title='Sortie par défaut quand le QR code est dans cette pièce';
@@ -1069,17 +1373,73 @@ function renderDoorList(r){
 
 // ═════════ Plan importé en fond (calque de correction) ═════════
 // Gardé en mémoire uniquement (non enregistré), un par étage.
-const bgByFloor={};
 function drawBgPlan(){
     const bg=bgByFloor[activeFloor];
-    $('#bgToggle').style.display=bg?'':'none';
+    $('#bgToggle').style.display=$('#bgMoveBtn').style.display=bg?'':'none';
     if(!bg||!$('#bgChk').checked)return;
-    // bbox = contour du bâtiment dans l'image (en %) → on étire l'image pour que
-    // ce contour recouvre exactement le cadre 0-100 % du plan
-    const b=bg.bbox, iw=VW*100/b.w, ih=VH*100/b.h;
-    add('image',{class:'bg-plan',href:bg.url,x:-b.x/100*iw,y:-b.y/100*ih,width:iw,height:ih,preserveAspectRatio:'none',opacity:.35});
+    add('image',{class:'bg-plan',href:bg.url,x:pxX(bg.x),y:pxY(bg.y),width:pxX(bg.w),height:pxY(bg.h),preserveAspectRatio:'none',opacity:.45});
 }
 $('#bgChk').onchange=render;
+
+// Photo ou PDF affiché sous le dessin, sans passer par l'IA
+$('#bgBtn').onclick=()=>$('#bgFile').click();
+$('#bgFile').onchange=async e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;
+    if(f.size>25*1024*1024){toast(__t('Fichier trop lourd (25 Mo max)'));return;}
+    toast(__t('Préparation de l\'image…'));
+    try{
+        const url=await fileToImage(f),img=new Image();
+        await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src=url;});
+        const ratio=img.naturalHeight/img.naturalWidth;
+        const empty=!state.qrcodes.length&&state.floors.every(x=>!x.rooms.length)&&!Object.keys(bgByFloor).length;
+        if(empty){state.building.depth_m=r2(bw()*ratio);updateViewBox();pushDims();}   // plan vierge : le cadre prend la forme de l'image
+        const w=Math.min(bw(),bd()/ratio),h=w*ratio;
+        bgByFloor[activeFloor]={url,x:pX((bw()-w)/2),y:pY((bd()-h)/2),w:pX(w),h:pY(h)};
+        $('#bgChk').checked=true;fitView();render();setTool('calib');
+        toast(__t('Image placée. Réglez maintenant l\'échelle.'));
+    }catch(err){toast(__t('Image illisible'));}
+};
+$('#bgMoveBtn').onclick=()=>setTool(tool==='bgmove'?'select':'bgmove');
+
+// ═════════ Régler l'échelle : deux points + distance réelle ═════════
+$('#calibBtn').onclick=()=>setTool(tool==='calib'?'select':'calib');
+const calibLen=()=>Math.hypot(calibPts[0].x-calibPts[1].x,calibPts[0].y-calibPts[1].y)/S;
+function addCalibPoint(p){
+    if(calibPts.length>=2)calibPts=[];
+    calibPts.push(p);draw();
+    if(calibPts.length<2)return;
+    if(calibLen()<.05){calibPts.pop();draw();return;}
+    const hasBg=!!bgByFloor[activeFloor]&&$('#bgChk').checked,drawn=state.floors.some(f=>f.rooms.length)||state.qrcodes.length;
+    $('#calibScope').style.display=hasBg&&drawn?'':'none';
+    document.querySelector(`input[name=calibScope][value=${hasBg&&drawn?'bg':'all'}]`).checked=true;
+    $('#calibNow').textContent=__t('Sur le plan, cette longueur mesure actuellement :n m.',{n:fmt(calibLen())});
+    $('#calibDist').value='';$('#calibOverlay').classList.add('show');$('#calibDist').focus();
+}
+function drawCalib(){
+    if(!calibPts.length)return;
+    if(calibPts.length===2)add('line',{x1:calibPts[0].x,y1:calibPts[0].y,x2:calibPts[1].x,y2:calibPts[1].y,stroke:'var(--warn)','stroke-width':2.5,'pointer-events':'none'});
+    calibPts.forEach(p=>add('circle',{cx:p.x,cy:p.y,r:5*view.u,fill:'var(--warn)',stroke:'var(--bg2)','stroke-width':1.5,'pointer-events':'none'}));
+}
+function closeCalib(){$('#calibOverlay').classList.remove('show');setTool('select');}
+$('#calibCancel').onclick=closeCalib;
+$('#calibForm').onsubmit=e=>{
+    e.preventDefault();
+    const real=parseFloat($('#calibDist').value),k=real/calibLen();
+    if(!(real>0))return;
+    if(document.querySelector('input[name=calibScope]:checked').value==='bg'){
+        const b=bgByFloor[activeFloor],x=pcX(calibPts[0].x),y=pcY(calibPts[0].y);
+        b.x=x+(b.x-x)*k;b.y=y+(b.y-y)*k;b.w*=k;b.h*=k;
+        toast(__t('Image mise à l\'échelle'));
+    }else{
+        const nw=bw()*k,nd=bd()*k;
+        if(nw<1||nd<1||nw>5000||nd>5000){toast(__t('Cette distance donnerait un bâtiment de :w × :d m. Vérifiez-la.',{w:fmt(nw),d:fmt(nd)}));return;}
+        // Tout change d'échelle ensemble : les % restent valables, donc les tracés aussi
+        state.building.width_m=Math.round(nw*1000)/1000;state.building.depth_m=Math.round(nd*1000)/1000;
+        updateViewBox();pushDims();fitView();
+        toast(__t('Échelle réglée : bâtiment de :w × :d m',{w:fmt(bw()),d:fmt(bd())}));
+    }
+    closeCalib();render();syncProps();
+};
 
 // ═════════ Lecture de plan par l'IA ═════════
 let visionImage=null;
@@ -1239,9 +1599,11 @@ function applyVision(data,mode){
     if(b.width_m)state.building.width_m=b.width_m;
     if(b.depth_m)state.building.depth_m=b.depth_m;
     if(b.width_m||b.depth_m){pushSiteToInputs();updateViewBox();}
-    bgByFloor[activeFloor]={url:visionImage,bbox:data.bbox||{x:0,y:0,w:100,h:100}};
+    // bbox = contour du bâtiment dans l'image (en %) : ce contour recouvre exactement le bâtiment
+    const bb=data.bbox||{x:0,y:0,w:100,h:100};
+    bgByFloor[activeFloor]={url:visionImage,x:-bb.x*100/bb.w,y:-bb.y*100/bb.h,w:1e4/bb.w,h:1e4/bb.h};
     $('#bgChk').checked=true;
-    closeVision();render();syncProps();
+    closeVision();fitView();render();syncProps();
     const warns=(data.warnings||[]).length;
     toast(__t(':n pièce(s) importée(s)',{n:rooms.length})+(warns?' — '+__t(':n point(s) à vérifier',{n:warns}):'')+'. '+__t('Corrigez en vous aidant du plan en fond.'));
     if(warns)setTimeout(()=>alertWarnings(data.warnings),400);
@@ -1249,11 +1611,13 @@ function applyVision(data,mode){
 function alertWarnings(list){$('#stageHint').textContent=__t('À vérifier :')+' '+list.join(' · ');}
 function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+updateViewBox();resetPathT();
 if(window.__INITIAL__){
     try{ loadFrom(window.__INITIAL__); }catch(e){ console.error(e); }
 }
 
-updateViewBox();renderFloors();updateFloorPill();render();syncProps();
+renderFloors();updateFloorPill();fitView();render();syncProps();setTool('select');resetHistory();
+new ResizeObserver(()=>draw()).observe(svg);
 </script>
 </body>
 </html>
