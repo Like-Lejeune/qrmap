@@ -146,6 +146,8 @@
     .rrect .body{stroke-width:1.5;fill-opacity:.85}
     .rrect.salle .body{fill:var(--room);stroke:var(--room-stroke)}
     .rrect.open .body{fill:var(--open);stroke:var(--open-stroke)}
+    .rrect.pass .body{fill:rgba(120,190,90,.16);stroke:#7fae5a;stroke-dasharray:2 3}
+    .rrect.block .body{fill:rgba(230,90,90,.16);stroke:var(--danger);stroke-width:2}
     .rrect.conn .body{fill:var(--conn);stroke:var(--conn-stroke);stroke-dasharray:4 3}
     .rrect.sel .body{stroke-width:2.5;stroke:var(--accent);fill-opacity:.95}
     .rrect .lbl{font-family:var(--head);font-weight:600;fill:var(--text);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
@@ -320,10 +322,13 @@
             <input class="f" id="rNameEn" placeholder="{{ __('(English name)') }}" lang="en">
             <label class="f">{{ __('Type') }}</label>
             <select class="f" id="rType">
-                <option value="salle">{{ __('Salle / Bureau (obstacle)') }}</option>
-                <option value="open">{{ __('Circulation (couloir, hall, allée…)') }}</option>
+                <option value="room">{{ __('Pièce : on n\'y entre que pour y aller') }}</option>
+                <option value="circ">{{ __('Circulation (couloir, hall, allée…)') }}</option>
+                <option value="pass">{{ __('Traversable (pelouse, parking, cour…)') }}</option>
+                <option value="block">{{ __('Interdit (bassin, patio fermé, chantier…)') }}</option>
                 <option value="conn">{{ __('Connecteur (ascenseur / escalier)') }}</option>
             </select>
+            <div class="note" id="zoneNote"></div>
             <label class="f">{{ __('Forme') }}</label>
             <select class="f" id="rShape">
                 <option value="rect">{{ __('Rectangle') }}</option>
@@ -488,6 +493,7 @@
 <div class="toast" id="toast"></div>
 
 @include('partials.room-types')
+@include('partials.qrmap-pathfinder')
 
 <script>
 // ── Repère de dessin ────────────────────────────────────────────────────
@@ -657,16 +663,11 @@ function redo(){if(drag)return;commitNow();if(!redoStack.length)return;undoStack
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
 
-function typeOf(room){
-    if(room._type)return room._type;
-    const n=(room.name||'').toLowerCase();
-    // Mêmes mots-clés que le moteur (AStarPathfinder), français et anglais
-    const open=['couloir','hall','accueil','sortie','entrée','entree','escalier','ascenseur','attente','circulation','palier','allée','allee','galerie','lobby','lounge','foyer','terrasse','passage','rampe','esplanade','parvis','corridor','reception','entrance','exit','stair','elevator','lift','landing','waiting','walkway','aisle','gallery','terrace','ramp','concourse','atrium'];
-    const conn=['ascenseur','escalier','palier','élévateur','elevateur','stair','elevator','lift','landing'];
-    if(conn.some(k=>n.includes(k)))return 'conn';
-    if(open.some(k=>n.includes(k)))return 'open';
-    return 'salle';
-}
+// Type de zone : celui choisi par le gestionnaire (r.zone), sinon déduit du nom.
+// Même règle que le calcul d'itinéraire : circ, pass, conn, room, block.
+const typeOf=r=>QRMapPathfinder.zoneOf(r);
+const ZONE_CLASS={room:'salle',circ:'open',conn:'conn',pass:'pass',block:'block'};
+const ZONE_LABEL={room:'pièce',circ:'circulation',conn:'connecteur',pass:'traversable',block:'interdit'};
 
 function render(){draw();refreshLists();scheduleCommit();}
 
@@ -721,7 +722,7 @@ function roomBodyEl(r,x,y,w,h,parent){
 
 function drawRoom(r){
     const t=typeOf(r);
-    const g=add('g',{class:`rrect ${t} ${sel&&sel.kind==='room'&&sel.id===r._id?'sel':''} ${r._dest?'dest':''}`});
+    const g=add('g',{class:`rrect ${ZONE_CLASS[t]} ${sel&&sel.kind==='room'&&sel.id===r._id?'sel':''} ${r._dest?'dest':''}`});
     g.dataset.id=r._id;
     const x=pxX(r.x),y=pxY(r.y),w=pxX(r.w),h=pxY(r.h);
     const u=view.u,sw=w/u,sh=h/u,isSel=sel&&sel.kind==='room'&&sel.id===r._id;   // sw, sh : taille à l'écran
@@ -855,7 +856,7 @@ function finishPoly(){
         const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
         const minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
         if(mX(maxX-minX)>=.2&&mY(maxY-minY)>=.2){
-            const r={_id:uid(),id:nextRoomId(),name:'',_type:'salle',shape:'poly',points:pts,x:minX,y:minY,w:q4(maxX-minX),h:q4(maxY-minY)};
+            const r={_id:uid(),id:nextRoomId(),name:'',shape:'poly',points:pts,x:minX,y:minY,w:q4(maxX-minX),h:q4(maxY-minY)};
             floor().rooms.push(r);growToFit();select('room',r._id);
         }
     }
@@ -955,6 +956,19 @@ function loadDoors(r){
 }
 // Recolle un point sur le bord le plus proche d'une pièce (même logique que le serveur)
 function snapToEdge(r,x,y){
+    if(r.shape==='poly'&&Array.isArray(r.points)&&r.points.length>=3){          // vrai bord du polygone
+        const px=mX(x),py=mY(y);let best=null,bd=Infinity;
+        r.points.forEach((p,i)=>{
+            const q=r.points[(i+1)%r.points.length],ax=mX(p[0]),ay=mY(p[1]),dx=mX(q[0])-ax,dy=mY(q[1])-ay;
+            const t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1),ex=ax+t*dx,ey=ay+t*dy,d=Math.hypot(px-ex,py-ey);
+            if(d<bd){bd=d;best={x:pX(ex),y:pY(ey)};}
+        });
+        return best;
+    }
+    if(r.shape==='circle'){
+        const rx=mX(r.w)/2,ry=mY(r.h)/2,ox=mX(r.x)+rx,oy=mY(r.y)+ry,a=Math.atan2((mY(y)-oy)/(ry||1),(mX(x)-ox)/(rx||1));
+        return {x:pX(ox+rx*Math.cos(a)),y:pY(oy+ry*Math.sin(a))};
+    }
     const cx=clamp(x,r.x,r.x+r.w),cy=clamp(y,r.y,r.y+r.h);
     // Distances en mètres : 1 % de largeur et 1 % de profondeur n'ont pas la même longueur
     const d={l:mX(cx-r.x),r:mX(r.x+r.w-cx),t:mY(cy-r.y),b:mY(r.y+r.h-cy)};
@@ -985,7 +999,7 @@ svg.addEventListener('pointerup',e=>{
     if(d.mode==='draw'){
         const b=d.box;
         if(b.w>=.3&&b.h>=.3){
-            const r={_id:uid(),id:nextRoomId(),name:'',_type:'salle',x:pX(b.x),y:pY(b.y),w:pX(b.w),h:pY(b.h)};
+            const r={_id:uid(),id:nextRoomId(),name:'',x:pX(b.x),y:pY(b.y),w:pX(b.w),h:pY(b.h)};
             floor().rooms.push(r);growToFit();select('room',r._id);setTool('select');
         }
     }else if(d.mode!=='bg')growToFit();
@@ -1043,6 +1057,7 @@ function syncProps(){
     $('#propQr').style.display=q?'block':'none';
     if(r){
         $('#rName').value=r.name||'';$('#rNameEn').value=r.name_en||'';$('#rId').value=r.id||'';$('#rType').value=typeOf(r);
+        $('#zoneNote').textContent=r.zone?'':__t('Type proposé d\'après le nom. Choisissez-en un autre si besoin.');
         $('#rShape').value=r.shape||'rect';
         setNum('rX',mX(r.x));setNum('rY',mY(r.y));setNum('rW',mX(r.w));setNum('rH',mY(r.h));
         $('#rIsDest').checked=!!r._dest;$('#destFields').style.display=r._dest?'block':'none';
@@ -1058,7 +1073,7 @@ function syncProps(){
         if(id==='rName')r.name=$('#rName').value;
         if(id==='rNameEn')r.name_en=$('#rNameEn').value;
         if(id==='rId')r.id=$('#rId').value;
-        if(id==='rType')r._type=$('#rType').value;
+        if(id==='rType'){r.zone=$('#rType').value;$('#zoneNote').textContent='';}
         if(id==='rShape'){
             const v=$('#rShape').value;
             r.shape=v;
@@ -1117,7 +1132,7 @@ function refreshLists(){
         d.className='item'+(sel&&sel.kind==='room'&&sel.id===r._id?'':'');
         const t=typeOf(r);
         const nm=r.name||'(sans nom)';
-        d.innerHTML=`<span class="tag">${r.id||'—'}</span> ${nm} <span class="tag" style="margin-left:auto">${__t(t)}</span> <span class="x">×</span>`;
+        d.innerHTML=`<span class="tag">${r.id||'—'}</span> ${nm} <span class="tag" style="margin-left:auto">${__t(ZONE_LABEL[t])}</span> <span class="x">×</span>`;
         d.querySelector('.x').onclick=ev=>{ev.stopPropagation();floor().rooms=floor().rooms.filter(x=>x._id!==r._id);if(sel&&sel.id===r._id)select(null);else render();};
         d.onclick=ev=>{if(!ev.target.classList.contains('x'))select('room',r._id);};
         rl.appendChild(d);
@@ -1177,7 +1192,7 @@ $('#addFloorBtn').onclick=()=>{
 };
 
 $('#addLiftBtn').onclick=()=>{
-    const lift={name:'Ascenseurs',_type:'conn',x:pX(bw()/2-1.5),y:pY(bd()/2-1.5),w:pX(3),h:pY(3)};
+    const lift={name:'Ascenseurs',zone:'conn',x:pX(bw()/2-1.5),y:pY(bd()/2-1.5),w:pX(3),h:pY(3)};
     state.floors.forEach(f=>{
         if(f.rooms.some(r=>typeOf(r)==='conn'&&Math.abs(r.x-lift.x)<2&&Math.abs(r.y-lift.y)<2))return;
         f.rooms.push({_id:uid(),id:'F'+f.level+'ASC',...lift});
@@ -1282,6 +1297,7 @@ function buildJSON(){
         floors:state.floors.map(f=>({level:f.level,label:f.label,label_en:f.label_en||null,outline:f.outline||null,rooms:f.rooms.map(r=>{
             const o={id:r.id,name:r.name||'',x:r.x,y:r.y,w:r.w,h:r.h};
             if(r.name_en&&r.name_en.trim())o.name_en=r.name_en.trim();
+            if(r.zone)o.zone=r.zone;
             if(r.shape&&r.shape!=='rect')o.shape=r.shape;
             if(r.shape==='poly'&&r.points)o.points=r.points;
             if(r.doors&&r.doors.length){
@@ -1358,7 +1374,7 @@ function loadFrom(data){
     state.site={name:'',address:'',latitude:'',longitude:'',description:'',...(data.site||{})};
     const m=(data.building&&data.building.model_3d)||{};
     state.building={name:(data.building&&data.building.name)||'',width_m:m.width_m||40,depth_m:m.depth_m||25,floor_height_m:m.floor_height_m||3.3};
-    state.floors=(data.floors||[]).map(f=>({level:f.level,label:f.label,label_en:f.label_en||'',outline:QRMapOutline.valid(f.outline)?f.outline.map(p=>mapPt(p,Number,Number)):undefined,rooms:(f.rooms||[]).map(r=>({_id:uid(),id:r.id,name:r.name||'',name_en:r.name_en||'',x:r.x,y:r.y,w:r.w,h:r.h,shape:r.shape||'rect',points:r.points||undefined,doors:loadDoors(r)}))}));
+    state.floors=(data.floors||[]).map(f=>({level:f.level,label:f.label,label_en:f.label_en||'',outline:QRMapOutline.valid(f.outline)?f.outline.map(p=>mapPt(p,Number,Number)):undefined,rooms:(f.rooms||[]).map(r=>({_id:uid(),zone:r.zone||undefined,id:r.id,name:r.name||'',name_en:r.name_en||'',x:r.x,y:r.y,w:r.w,h:r.h,shape:r.shape||'rect',points:r.points||undefined,doors:loadDoors(r)}))}));
     if(!state.floors.length)state.floors=[{level:0,label:'Rez-de-chaussée',rooms:[]}];
     (data.destinations||[]).forEach(d=>{
         const f=state.floors.find(fl=>fl.level===d.floor_level);if(!f)return;

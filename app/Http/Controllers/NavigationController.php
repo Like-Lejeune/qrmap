@@ -126,7 +126,7 @@ class NavigationController extends Controller
             $path   = $override->waypoints;
             $smooth = (bool) $override->smooth;
         } else {
-            $path   = $finder->find($rooms, $from, $to, $solidEnd) ?? [$from, $to];
+            $path   = $finder->find($rooms, $from, $to, $solidEnd, AStarPathfinder::planOf($floor)) ?? [$from, $to];
             $smooth = (bool) ($override->smooth ?? false);
         }
 
@@ -188,16 +188,16 @@ class NavigationController extends Controller
         // ── Tronçon 1 : départ → connecteur (étage courant) ────────────────
         if ($connCurrent) {
             $connCurrentCenter = $finder->roomCenter($connCurrent);
-            $leg1 = $finder->find($currentRooms, $from, $connCurrentCenter) ?? [$from, $connCurrentCenter];
+            $leg1 = $finder->find($currentRooms, $from, $connCurrentCenter, false, AStarPathfinder::planOf($currentFloor)) ?? [$from, $connCurrentCenter];
         } else {
             // Pas de connecteur identifié : on se dirige vers le bord bas du plan
             $connCurrentCenter = ['x' => 50, 'y' => 95];
-            $leg1 = $finder->find($currentRooms, $from, $connCurrentCenter) ?? [$from, $connCurrentCenter];
+            $leg1 = $finder->find($currentRooms, $from, $connCurrentCenter, false, AStarPathfinder::planOf($currentFloor)) ?? [$from, $connCurrentCenter];
         }
 
         // ── Tronçon 2 : connecteur → destination (étage d'arrivée) ─────────
         $connDestCenter = $connDest ? $finder->roomCenter($connDest) : $connCurrentCenter;
-        $leg2 = $finder->find($destRooms, $connDestCenter, $to, $solidEnd) ?? [$connDestCenter, $to];
+        $leg2 = $finder->find($destRooms, $connDestCenter, $to, $solidEnd, AStarPathfinder::planOf($destFloor)) ?? [$connDestCenter, $to];
 
         // ── Instruction texte ──────────────────────────────────────────────
         $levelDiff = $destFloor->level - $currentFloor->level;

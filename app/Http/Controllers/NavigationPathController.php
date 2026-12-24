@@ -84,7 +84,7 @@ class NavigationPathController extends Controller
             // Tracé figé à la main (s'il finit sur une porte) ? sinon A* vers $to
             $wp = $astar->savedPathUsable($room, $saved[0]['waypoints'] ?? null)
                 ? $saved[0]['waypoints']
-                : ($astar->find($rooms, $from, $to, $solidEnd) ?: [$from, $to]);
+                : ($astar->find($rooms, $from, $to, $solidEnd, AStarPathfinder::planOf($floor)) ?: [$from, $to]);
             $to = $this->lastPoint($wp, $to);
 
             return response()->json([
@@ -124,10 +124,10 @@ class NavigationPathController extends Controller
         $connCcenter = $connC ? $astar->roomCenter($connC) : ['x' => 50, 'y' => 95];
         $connDcenter = $connD ? $astar->roomCenter($connD) : $connCcenter;
 
-        $leg1 = ($saved[0]['waypoints'] ?? null) ?: ($astar->find($cr, $from, $connCcenter) ?: [$from, $connCcenter]);
+        $leg1 = ($saved[0]['waypoints'] ?? null) ?: ($astar->find($cr, $from, $connCcenter, false, AStarPathfinder::planOf($cf)) ?: [$from, $connCcenter]);
         $leg2 = $astar->savedPathUsable($room, $saved[1]['waypoints'] ?? null)
             ? $saved[1]['waypoints']
-            : ($astar->find($dr, $connDcenter, $to, $solidEnd2) ?: [$connDcenter, $to]);
+            : ($astar->find($dr, $connDcenter, $to, $solidEnd2, AStarPathfinder::planOf($df)) ?: [$connDcenter, $to]);
         $to = $this->lastPoint($leg2, $to);
 
         return response()->json([
