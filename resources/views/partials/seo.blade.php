@@ -24,8 +24,8 @@
 <meta property="og:description" content="{{ $description }}">
 <meta property="og:image" content="{{ $seoImage }}">
 <meta property="og:locale" content="{{ $seoEn ? 'en_US' : 'fr_FR' }}">
+@include('partials.favicon')
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="192x192" href="/images/seo/qrmap-192.png">
 @if (config('qrmap.google_verification'))
 <meta name="google-site-verification" content="{{ config('qrmap.google_verification') }}">
 @endif

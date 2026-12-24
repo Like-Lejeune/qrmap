@@ -6,9 +6,8 @@
     <meta name="theme-color" content="#4fffb0" id="meta-theme">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- Favicon --}}
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}"> {{-- fallback anciens navigateurs --}}
-    <title>@yield('title', 'QRMap')</title>
+    @include('partials.favicon')
+<title>@yield('title', 'QRMap')</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="preconnect" href="https://fonts.googleapis.com">

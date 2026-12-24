@@ -52,7 +52,7 @@ class Seo
                 '@type'       => 'Organization',
                 'name'        => 'QRMap',
                 'url'         => $home,
-                'logo'        => ['@type' => 'ImageObject', 'url' => self::abs('/images/seo/qrmap-512.png'), 'width' => 512, 'height' => 512],
+                'logo'        => ['@type' => 'ImageObject', 'url' => self::abs('/images/logo/icon-512.png'), 'width' => 512, 'height' => 512],
                 'description' => $en
                     ? 'Indoor navigation by QR code and building signage: visitors scan, then follow step-by-step directions to the right door.'
                     : "Navigation intérieure par QR code et signalétique de bâtiment : le visiteur scanne, puis suit l'itinéraire jusqu'à la bonne porte.",
