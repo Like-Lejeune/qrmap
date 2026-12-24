@@ -27,3 +27,33 @@ Artisan::command('qrmap:super-admin {email} {--retirer : Retire le rôle}', func
     $this->line('Super administrateurs : ' . \App\Models\User::where('role', \App\Models\User::ROLE_SUPER_ADMIN)->pluck('email')->implode(', '));
     return 0;
 })->purpose('Donner ou retirer le rôle de super administrateur QRMap');
+
+// Vérifier l'envoi des e-mails :            php artisan qrmap:test-mail vous@exemple.com
+Artisan::command('qrmap:test-mail {email}', function (string $email) {
+    $user = new \App\Models\User(['name' => 'Test QRMap', 'email' => $email, 'locale' => 'fr']);
+    $this->line('Envoi via ' . config('mail.default') . ' (' . config('mail.mailers.smtp.host') . ':' . config('mail.mailers.smtp.port') . '), expéditeur ' . config('qrmap.noreply'));
+    if (in_array(config('mail.default'), ['log', 'array'], true)) {
+        $this->error('MAIL_MAILER=' . config('mail.default') . ' : aucun e-mail ne part réellement. Mettez MAIL_MAILER=smtp dans .env.');
+        return 1;
+    }
+    try {
+        \Illuminate\Support\Facades\Mail::to($email)->locale('fr')->send(new \App\Mail\WelcomeActivationMail($user, '123456'));
+    } catch (\Throwable $e) {
+        $this->error('Échec : ' . $e->getMessage());
+        return 1;
+    }
+    $this->info("E-mail de test envoyé à {$email} (le code 123456 est factice).");
+    return 0;
+})->purpose("Envoyer un e-mail de bienvenue de test");
+
+// Confirmer un compte à la main (client qui ne reçoit pas son code) : php artisan qrmap:activer client@exemple.com
+Artisan::command('qrmap:activer {email}', function (string $email) {
+    $user = \App\Models\User::whereRaw('LOWER(email) = ?', [strtolower($email)])->first();
+    if (!$user) {
+        $this->error("Aucun compte avec l'e-mail {$email}.");
+        return 1;
+    }
+    app(\App\Services\AccountActivation::class)->markVerified($user);
+    $this->info("{$user->email} : compte activé.");
+    return 0;
+})->purpose("Activer un compte sans code");
