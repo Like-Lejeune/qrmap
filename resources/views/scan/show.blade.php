@@ -141,6 +141,9 @@
     .maprow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 12px 0;pointer-events:none!important}
     .maprow > *{pointer-events:auto}
     .maprow .floorbadge{border:1px solid var(--border2);background:var(--bg2);border-radius:999px;padding:7px 12px;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    /* « Étape 6 / 6 » doit rester entier sur les petits téléphones */
+    @media(max-width:480px){.maprow .lv{display:none}}
+    @media(max-width:380px){.maprow .floorbadge{padding:7px 9px;gap:6px;font-size:11px}.maprow button{padding-left:9px;padding-right:9px;font-size:11px;gap:5px}}
     .maprow .plan-reset{position:static;height:34px;border-radius:999px;padding:0 12px;white-space:nowrap;flex-shrink:0}
     .navhud-bottom{position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;padding:28px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 34%)}
     .navhud-bottom .steps{padding:0;margin:0 0 10px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;max-height:38vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.2)}
@@ -512,7 +515,7 @@ function drawStep(){
 
     // étage courant
     const fl=floorsById[s.floorId];
-    document.getElementById('floorName').innerHTML=fl?(T('level')+' <b>'+escapeXml(L(fl,'label')||('N'+fl.level))+'</b>'):'';
+    document.getElementById('floorName').innerHTML=fl?('<span class="lv">'+T('level')+' </span><b>'+escapeXml(L(fl,'label')||('N'+fl.level))+'</b>'):'';
     document.getElementById('stepCount').textContent=T('step_of',{i:curIdx+1,n:curSteps.length});
 
     showPlanStep(s);

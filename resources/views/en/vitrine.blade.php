@@ -44,10 +44,10 @@
       <figure style="margin: 0; flex: 0 0 270px; display: flex; flex-direction: column; align-items: center; gap: 16px">
         <div style="width: 270px; padding: 10px; border-radius: 44px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 40px 100px rgba(0,0,0,.6), 0 0 90px rgba(79,255,176,.12)">
           <div style="position: relative; overflow: hidden; border-radius: 34px">
-            <img src="/images/vitrine/hero.jpg" alt="QRMap screen: the floor plan opens with the route, then step-by-step guidance to the destination" style="display: block; width: 100%; height: auto">
-            <img class="scr" src="/images/vitrine/suit.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -12s">
-            <img class="scr" src="/images/vitrine/etage.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -8s">
-            <img class="scr" src="/images/vitrine/arrivee.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -4s">
+            <img src="/images/vitrine/trajet-depart-en.jpg" alt="QRMap screen: the floor plan opens with the route, then step-by-step guidance to the destination" style="display: block; width: 100%; height: auto">
+            <img class="scr" src="/images/vitrine/trajet-virage-en.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -12s">
+            <img class="scr" src="/images/vitrine/trajet-etage-en.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -8s">
+            <img class="scr" src="/images/vitrine/trajet-arrivee-en.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: -4s">
           </div>
         </div>
         <figcaption style="text-align: center; font-size: 15px; line-height: 1.4; color: #b4bcc9"><strong style="display: block; color: #eef1f5; font-size: 16px">2. The floor plan opens</strong>with the route to the right door</figcaption>
@@ -106,7 +106,7 @@
         <figcaption style="margin-top: 16px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .14em; color: #9aa3b2">BEFORE</figcaption>
       </figure>
       <figure style="margin: 0; width: 280px">
-        <div style="padding: 10px; border-radius: 44px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 30px 80px rgba(0,0,0,.6), 0 0 80px rgba(79,255,176,.14)"><img src="/images/vitrine/hero.jpg" alt="New interface: full-screen map" style="display: block; width: 100%; border-radius: 34px"></div>
+        <div style="padding: 10px; border-radius: 44px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 30px 80px rgba(0,0,0,.6), 0 0 80px rgba(79,255,176,.14)"><img src="/images/vitrine/trajet-depart-en.jpg" alt="New interface: full-screen map" style="display: block; width: 100%; border-radius: 34px"></div>
         <figcaption style="margin-top: 16px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .14em; color: #4fffb0">NOW</figcaption>
       </figure>
     </div>
@@ -123,25 +123,25 @@
       <ol style="list-style: none; margin: 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 32px">
         <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">1</span>
-          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/hero.jpg" alt="Floor plan opened after the scan" style="display: block; width: 100%; border-radius: 27px"></div>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/trajet-depart-en.jpg" alt="Floor plan opened after the scan" style="display: block; width: 100%; border-radius: 27px"></div>
           <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Scan</p>
           <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">The phone camera is enough. The plan opens, no download.</p>
         </li>
         <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">2</span>
-          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/suit.jpg" alt="Instruction: turn right, the map zooms in on the turn" style="display: block; width: 100%; border-radius: 27px"></div>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/trajet-virage-en.jpg" alt="Instruction: turn right, the map zooms in on the turn" style="display: block; width: 100%; border-radius: 27px"></div>
           <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Follow</p>
           <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">“Turn right.” The map locks onto every turn, with voice guidance.</p>
         </li>
         <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <span style="width: 46px; height: 46px; border-radius: 50%; background: #4fffb0; color: #0b0d12; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 8px #0d1016">3</span>
-          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/etage.jpg" alt="Changing floors in a hospital, towards the maternity ward" style="display: block; width: 100%; border-radius: 27px"></div>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140"><img src="/images/vitrine/trajet-etage-en.jpg" alt="Instruction: take the elevator to the 1st floor" style="display: block; width: 100%; border-radius: 27px"></div>
           <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Change floors</p>
           <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">Elevator or stairs: the plan switches to the right level by itself.</p>
         </li>
         <li style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <span style="width: 46px; height: 46px; border-radius: 50%; background: #0b0d12; color: #4fffb0; border: 3px solid #4fffb0; box-sizing: border-box; display: grid; place-items: center; box-shadow: 0 0 0 8px #0d1016"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
-          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 0 60px rgba(79,255,176,.15)"><img src="/images/vitrine/arrivee.jpg" alt="You have arrived: North Building is in front of you" style="display: block; width: 100%; border-radius: 27px"></div>
+          <div style="margin-top: 28px; width: 210px; padding: 8px; border-radius: 34px; background: #1b1f29; box-shadow: 0 0 0 2px #2b3140, 0 0 60px rgba(79,255,176,.15)"><img src="/images/vitrine/trajet-arrivee-en.jpg" alt="You have arrived: the maternity ward is in front of you" style="display: block; width: 100%; border-radius: 27px"></div>
           <p style="margin: 24px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Arrive</p>
           <p style="margin: 8px 0 0; max-width: 240px; font-size: 16px; line-height: 1.5; color: #9aa3b2">At the right door. Not at the wall next to it.</p>
         </li>
