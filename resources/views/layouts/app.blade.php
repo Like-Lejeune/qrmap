@@ -128,6 +128,10 @@
     <a href="{{ route('qrcodes.index') }}" class="nav-link {{ request()->routeIs('qrcodes.*') && !request()->routeIs('qrcodes.print') ? 'active' : '' }}">{{ __('QR Codes') }}</a>
     <a href="{{ route('qrcodes.print') }}" class="nav-link {{ request()->routeIs('qrcodes.print') ? 'active' : '' }}">{{ __('Impression') }}</a>
     <a href="{{ route('stats.index') }}" class="nav-link {{ request()->routeIs('stats.*') ? 'active' : '' }}">{{ __('Stats') }}</a>
+    @can('leads')
+    @php($newLeads = \App\Models\ContactRequest::where('status', 'new')->count())
+    <a href="{{ route('admin.leads.index') }}" class="nav-link {{ request()->routeIs('admin.leads.*') ? 'active' : '' }}">{{ __('Demandes') }}@if ($newLeads)<span class="badge badge-green" style="margin-left:6px;padding:1px 7px">{{ $newLeads }}</span>@endif</a>
+    @endcan
     @can('super-admin')
     <a href="{{ route('admin.blog.index') }}" class="nav-link {{ request()->routeIs('admin.blog.*') ? 'active' : '' }}">{{ __('Blog') }}</a>
     @endcan

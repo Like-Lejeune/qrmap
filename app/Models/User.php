@@ -60,10 +60,17 @@ class User extends Authenticatable
 
     public const ROLE_USER = 'user';
     public const ROLE_SUPER_ADMIN = 'super_admin';
+    public const ROLE_SALES = 'commercial';
 
     /** Super administrateur QRMap (le rôle n'est jamais modifiable par formulaire). */
     public function isSuperAdmin(): bool
     {
         return $this->role === self::ROLE_SUPER_ADMIN;
+    }
+
+    /** Accès aux demandes reçues : super administrateurs et commerciaux QRMap. */
+    public function canSeeLeads(): bool
+    {
+        return in_array($this->role, [self::ROLE_SUPER_ADMIN, self::ROLE_SALES], true);
     }
 }

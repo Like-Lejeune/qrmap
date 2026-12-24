@@ -109,7 +109,16 @@ Route::middleware(['auth', 'auth.session', \App\Http\Middleware\EnsureAccountAct
         Route::resource('blog', \App\Http\Controllers\Admin\PostController::class)
             ->parameters(['blog' => 'post'])->except(['show']);
     });
- 
+
+    // Demandes reçues (super administrateurs et commerciaux)
+    Route::middleware('can:leads')->prefix('admin/demandes')->name('admin.leads.')->controller(\App\Http\Controllers\Admin\LeadController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/export', 'export')->name('export');
+        Route::get('/{lead}', 'show')->name('show');
+        Route::put('/{lead}', 'update')->name('update');
+        Route::delete('/{lead}', 'destroy')->name('destroy');
+    });
+
     // Recherche globale
     Route::get('/search', [SearchController::class, 'index'])->name('search');
  

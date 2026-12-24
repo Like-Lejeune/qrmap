@@ -25,5 +25,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Super administrateur QRMap (blog, contenus du site) : colonne users.role
         Gate::define('super-admin', fn (User $user) => $user->isSuperAdmin());
+        // Demandes reçues : super administrateurs et commerciaux
+        Gate::define('leads', fn (User $user) => $user->canSeeLeads());
     }
 }

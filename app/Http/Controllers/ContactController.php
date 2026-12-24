@@ -88,8 +88,15 @@ class ContactController extends Controller
             $body = "Nouvelle demande QRMap — {$lead->subject_label}" . ($en ? ' (site anglais)' : '') . "\n\n"
                 . "Nom : {$lead->name}\nOrganisation : {$lead->organization}\n"
                 . "Téléphone : {$lead->phone}\nE-mail : {$lead->email}\n"
-                . "Bâtiment : {$lead->building_type}\n\n{$lead->message}\n";
-            Mail::raw($body, fn ($m) => $m->to($to)->subject("[QRMap] {$lead->subject_label} — {$lead->name}"));
+                . "Bâtiment : {$lead->building_type}\n\n{$lead->message}\n\n"
+                . "Suivre la demande : " . route('admin.leads.show', $lead) . "\n";
+            Mail::raw($body, function ($m) use ($to, $lead) {
+                $m->to($to)->from(config('qrmap.noreply'), 'QRMap')
+                  ->subject("[QRMap] {$lead->subject_label} — {$lead->name}");
+                if ($lead->email) {
+                    $m->replyTo($lead->email, $lead->name);   // « Répondre » écrit directement au prospect
+                }
+            });
         } catch (\Throwable $e) {
             Log::warning('Notification de contact non envoyée', ['id' => $lead->id, 'error' => $e->getMessage()]);
         }

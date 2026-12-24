@@ -616,5 +616,6 @@
     "Le lien est valable :n minutes.": "The link is valid for :n minutes.",
     "Le bouton ne marche pas ? Copiez cette adresse dans votre navigateur :": "Button not working? Copy this address into your browser:",
     "Vous n'avez rien demandé ? Ignorez cet e-mail : votre mot de passe reste le même.": "Didn't ask for this? Ignore this email: your password stays the same.",
-    "Plan de l'étage": "Floor plan"
+    "Plan de l'étage": "Floor plan",
+    "Demandes": "Enquiries"
 }

@@ -57,3 +57,22 @@ Artisan::command('qrmap:activer {email}', function (string $email) {
     $this->info("{$user->email} : compte activé.");
     return 0;
 })->purpose("Activer un compte sans code");
+
+// Donner ou retirer l'accès aux demandes reçues (sans le blog) :
+//   php artisan qrmap:commercial parfait@exemple.com
+//   php artisan qrmap:commercial parfait@exemple.com --retirer
+Artisan::command('qrmap:commercial {email} {--retirer : Retire l\'accès}', function (string $email) {
+    $user = \App\Models\User::whereRaw('LOWER(email) = ?', [strtolower($email)])->first();
+    if (!$user) {
+        $this->error("Aucun compte avec l'e-mail {$email}. La personne doit d'abord créer son compte.");
+        return 1;
+    }
+    if ($user->isSuperAdmin()) {
+        $this->info("{$user->email} est super administrateur : il voit déjà les demandes. Rien n'a changé.");
+        return 0;
+    }
+    $user->role = $this->option('retirer') ? \App\Models\User::ROLE_USER : \App\Models\User::ROLE_SALES;
+    $user->save();
+    $this->info("{$user->email} : " . ($user->canSeeLeads() ? 'voit les demandes reçues.' : 'ne voit plus les demandes reçues.'));
+    return 0;
+})->purpose('Donner ou retirer l\'accès aux demandes reçues');
