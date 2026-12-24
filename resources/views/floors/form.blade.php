@@ -2,7 +2,7 @@
 @section('title', __('Configurer l\'étage — QRMap'))
 @section('content')
 <div class="breadcrumb">
-    <a href="#">{{ __('Sites') }}</a>
+    <a href="{{ route('plan-editor.index') }}">{{ __('Sites') }}</a>
     <span class="sep">/</span>
     <a href="{{ route('plan-editor.edit', $building->site) }}">{{ $building->site->name }}</a>
     <span class="sep">/</span>
@@ -154,9 +154,10 @@ document.getElementById('plan_svg').addEventListener('input', function() {
         const canvas = document.getElementById('preview-canvas');
         canvas.style.display = 'none';
         let prev = document.getElementById('svg-preview');
-        if (!prev) { prev = document.createElement('div'); prev.id = 'svg-preview'; canvas.parentNode.appendChild(prev); }
-        prev.innerHTML = this.value;
-        prev.querySelector('svg').style.width = '100%';
+        if (!prev) { prev = document.createElement('img'); prev.id = 'svg-preview'; prev.alt = ''; prev.style.width = '100%'; canvas.parentNode.appendChild(prev); }
+        // Affiché comme image : un script caché dans le fichier ne s'exécute pas
+        const code = /<svg\b[^>]*\sxmlns\s*=/i.test(this.value) ? this.value.trim() : this.value.trim().replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+        prev.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(code);
     }
 });
 

@@ -17,6 +17,7 @@ use App\Http\Controllers\PlanEditorController;
 use App\Http\Controllers\NavigationPathController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\ActivationController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DemoController;
@@ -69,6 +70,11 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register',[AuthController::class, 'register'])->middleware('throttle:10,1');
 });
+// Mot de passe oublié
+Route::get('/mot-de-passe-oublie',   [PasswordResetController::class, 'request'])->name('password.request');
+Route::post('/mot-de-passe-oublie',  [PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/nouveau-mot-de-passe/{token}', [PasswordResetController::class, 'show'])->name('password.reset');
+Route::post('/nouveau-mot-de-passe', [PasswordResetController::class, 'store'])->middleware('throttle:10,1')->name('password.store');
 // Activation d'un nouveau compte par code reçu par e-mail
 Route::middleware('auth')->group(function () {
     Route::get('/activation',          [ActivationController::class, 'show'])->name('activation.show');
@@ -88,7 +94,8 @@ Route::get('/offline',     fn() => view('offline'))->name('offline');
  
 // ── ADMINISTRATION (auth requise, adresse e-mail confirmée pour les nouveaux comptes) ──
 // scopeBindings : l'étage doit être celui du bâtiment de l'adresse, la destination celle de l'étage…
-Route::middleware(['auth', \App\Http\Middleware\EnsureAccountActivated::class])->scopeBindings()->group(function () {
+// auth.session : changer de mot de passe déconnecte les autres appareils
+Route::middleware(['auth', 'auth.session', \App\Http\Middleware\EnsureAccountActivated::class])->scopeBindings()->group(function () {
  
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

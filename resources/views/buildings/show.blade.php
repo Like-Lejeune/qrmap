@@ -2,7 +2,7 @@
 @section('title', $building->name . ' — QRMap')
 @section('content')
 <div class="breadcrumb">
-    <a href="#">{{ __('Sites') }}</a>
+    <a href="{{ route('plan-editor.index') }}">{{ __('Sites') }}</a>
     <span class="sep">/</span>
     <a href="{{ route('plan-editor.edit', $building->site) }}">{{ $building->site->name }}</a>
     <span class="sep">/</span>
@@ -59,9 +59,9 @@
         <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; position: relative; overflow: hidden; min-height: 300px;">
             {{-- Rendu SVG direct --}}
             @if(is_array($floor->plan_2d) && isset($floor->plan_2d['svg']))
-                <div style="width: 100%; overflow: auto;">{!! $floor->plan_2d['svg'] !!}</div>
+                <div style="width: 100%; overflow: auto;"><img src="{{ \App\Support\SvgImage::src((string) $floor->plan_2d['svg']) }}" alt="{{ __('Plan de l\'étage') }}" style="display: block; max-width: 100%; margin: auto;"></div>
             @elseif(is_string($floor->plan_2d))
-                <div style="width: 100%; overflow: auto;">{!! $floor->plan_2d !!}</div>
+                <div style="width: 100%; overflow: auto;"><img src="{{ \App\Support\SvgImage::src($floor->plan_2d) }}" alt="{{ __('Plan de l\'étage') }}" style="display: block; max-width: 100%; margin: auto;"></div>
             @else
                 {{-- Plan auto-généré à partir des rooms --}}
                 <canvas id="canvas-floor-{{ $floor->id }}" width="800" height="400" style="width:100%; height: auto; border-radius: 8px;"></canvas>

@@ -96,12 +96,10 @@
         <div class="form-group">
             <label>{{ __('Adresse e-mail') }}</label>
             <input type="email" name="email" value="{{ old('email') }}" required autofocus placeholder="admin@qrmap.com">
-            @error('email')<div class="error-msg">{{ $message }}</div>@enderror
         </div>
         <div class="form-group">
             <label>{{ __('Mot de passe') }}</label>
             <input type="password" name="password" required placeholder="••••••••">
-            @error('password')<div class="error-msg">{{ $message }}</div>@enderror
         </div>
         <div class="form-check">
             <input type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
