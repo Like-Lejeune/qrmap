@@ -72,6 +72,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/register',[AuthController::class, 'register']);
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+// Sélecteur FR/EN de l'espace gestionnaire (aussi sur les pages de connexion)
+Route::get('/langue/{locale}', [\App\Http\Controllers\LocaleController::class, 'switch'])
+    ->where('locale', 'fr|en')->name('app.locale');
 
 // ── PUBLIC (sans auth) ───────────────────────────
 Route::get('/scan/{uuid}', [ScanController::class, 'show'])->name('scan.show');

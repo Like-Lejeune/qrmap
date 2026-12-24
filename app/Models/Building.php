@@ -11,4 +11,5 @@ class Building extends Model {
 
     public function site()   { return $this->belongsTo(Site::class); }
     public function floors() { return $this->hasMany(Floor::class); }
+    public function qrCodes() { return $this->hasMany(QrCode::class); }
 }

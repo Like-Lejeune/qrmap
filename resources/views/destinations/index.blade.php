@@ -1,9 +1,8 @@
 @extends('layouts.app')
-@section('title', 'Destinations — ' . $floor->label)
-
+@section('title', __('Destinations').' — '. $floor->label)
 @section('content')
 <div class="breadcrumb">
-    <a href="#">Sites</a>
+    <a href="#">{{ __('Sites') }}</a>
     <span class="sep">/</span>
     <a href="{{ route('sites.show', $building->site) }}">{{ $building->site->name }}</a>
     <span class="sep">/</span>
@@ -14,11 +13,11 @@
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Destinations <span>navigables</span></h1>
+        <h1 class="page-title">{!! __('Destinations <span>navigables</span>') !!}</h1>
         <p class="page-sub">{{ $floor->label }} · {{ $building->name }} · {{ $destinations->count() }} destination(s)</p>
     </div>
     <a href="{{ route('buildings.floors.destinations.create', [$building, $floor]) }}" class="btn btn-primary">
-        + Ajouter une destination
+        {{ __('+ Ajouter une destination') }}
     </a>
 </div>
 
@@ -27,11 +26,9 @@
     <div style="display:flex;gap:12px;align-items:flex-start;">
         <div style="font-size:1.5rem;flex-shrink:0;">🧭</div>
         <div>
-            <div style="font-weight:600;margin-bottom:4px;color:var(--accent);">Navigation A* activée sur cet étage</div>
+            <div style="font-weight:600;margin-bottom:4px;color:var(--accent);">{{ __('Navigation A* activée sur cet étage') }}</div>
             <div style="font-size:13px;color:var(--muted);line-height:1.6;">
-                Chaque destination correspond à une pièce de cet étage. Quand un utilisateur scanne un QR code,
-                il voit la liste des destinations et le chemin est calculé automatiquement en temps réel
-                via l'algorithme A* — le chemin contourne les murs et optimise la trajectoire.
+                {{ __('Chaque destination correspond à une pièce de cet étage. Quand un utilisateur scanne un QR code, il voit la liste des destinations et le chemin est calculé automatiquement en temps réel via l\'algorithme A* — le chemin contourne les murs et optimise la trajectoire.') }}
             </div>
         </div>
     </div>
@@ -40,12 +37,12 @@
 @if($destinations->isEmpty())
 <div class="card" style="text-align:center;padding:3rem;">
     <div style="font-size:2.5rem;margin-bottom:1rem;">🗺</div>
-    <div style="font-weight:600;margin-bottom:8px;">Aucune destination configurée</div>
+    <div style="font-weight:600;margin-bottom:8px;">{{ __('Aucune destination configurée') }}</div>
     <div style="color:var(--muted);font-size:14px;margin-bottom:1.5rem;">
-        Ajoutez les destinations navigables de cet étage (Pharmacie, Urgences, Accueil…)
+        {{ __('Ajoutez les destinations navigables de cet étage (Pharmacie, Urgences, Accueil…)') }}
     </div>
     <a href="{{ route('buildings.floors.destinations.create', [$building, $floor]) }}" class="btn btn-primary">
-        Ajouter la première destination
+        {{ __('Ajouter la première destination') }}
     </a>
 </div>
 @else
@@ -54,7 +51,7 @@
 @if($floor->rooms && count($floor->rooms) > 0)
 <div class="card" style="margin-bottom:1.5rem;">
     <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:10px;">
-        Aperçu du plan — destinations en vert
+        {{ __('Aperçu du plan — destinations en vert') }}
     </div>
     <canvas id="dest-preview" width="800" height="300" style="width:100%;height:auto;border-radius:8px;background:var(--bg3);"></canvas>
 </div>
@@ -64,13 +61,13 @@
     <table>
         <thead>
             <tr>
-                <th>Ordre</th>
-                <th>Destination</th>
-                <th>Pièce (room_id)</th>
-                <th>Catégorie</th>
-                <th>Description</th>
-                <th>Statut</th>
-                <th>Actions</th>
+                <th>{{ __('Ordre') }}</th>
+                <th>{{ __('Destination') }}</th>
+                <th>{{ __('Pièce (room_id)') }}</th>
+                <th>{{ __('Catégorie') }}</th>
+                <th>{{ __('Description') }}</th>
+                <th>{{ __('Statut') }}</th>
+                <th>{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -86,15 +83,15 @@
                 <td style="color:var(--muted);font-size:13px;">{{ $dest->description ?? '—' }}</td>
                 <td>
                     @if($dest->is_active)
-                        <span class="badge badge-green">Actif</span>
+                        <span class="badge badge-green">{{ __('Actif') }}</span>
                     @else
-                        <span class="badge badge-gray">Inactif</span>
+                        <span class="badge badge-gray">{{ __('Inactif') }}</span>
                     @endif
                 </td>
                 <td>
                     <div class="btn-actions">
                         <a href="{{ route('buildings.floors.destinations.edit', [$building, $floor, $dest]) }}"
-                           class="btn btn-outline btn-sm">Éditer</a>
+                           class="btn btn-outline btn-sm">{{ __('Éditer') }}</a>
                         <form method="POST"
                               action="{{ route('buildings.floors.destinations.destroy', [$building, $floor, $dest]) }}"
                               onsubmit="return confirm('Supprimer cette destination ?')">

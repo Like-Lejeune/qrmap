@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>QRMap — Éditeur de plan</title>
+<title>{{ __('QRMap — Éditeur de plan') }}</title>
 <script>
     window.__INITIAL__ = @json($initial ?? null);
     window.__SITE_ID__ = @json($siteId ?? null);
@@ -165,67 +165,69 @@
     ::-webkit-scrollbar{width:10px;height:10px}
     ::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:6px;border:2px solid var(--bg2)}
 </style>
+    @include('partials.js-i18n')
 </head>
 <body>
 <div class="app">
     <div class="topbar">
-        <div class="brand">QRMap <small>Éditeur de plan</small></div>
+        <div class="brand">QRMap <small>{{ __('Éditeur de plan') }}</small></div>
         <div class="top-actions">
-            <a class="btn" href="{{ route('plan-editor.index') }}" style="text-decoration:none">← Plans</a>
-            <button class="btn icon" id="themeBtn" title="Thème clair/sombre">
+            @include('partials.lang-switch', ['style' => 'margin-right:4px'])
+            <a class="btn" href="{{ route('plan-editor.index') }}" style="text-decoration:none">{{ __('← Plans') }}</a>
+            <button class="btn icon" id="themeBtn" title="{{ __('Thème clair/sombre') }}">
                 <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></svg>
             </button>
-            <button class="btn" id="visionBtn" title="Le modèle de Meta lit une photo ou un PDF du plan et propose les pièces">✦ Lire un plan (IA)</button>
-            <button class="btn" id="translateBtn" title="Saisissez les noms en français ou en anglais : l'IA complète l'autre langue (étages, pièces, destinations, QR). Relisez, puis enregistrez.">✦ Compléter FR ⇄ EN (IA)</button>
-            <button class="btn" id="importBtn">Importer JSON</button>
-            <button class="btn" id="exportBtn">Exporter</button>
-            <button class="btn accent" id="saveBtn">Enregistrer</button>
+            <button class="btn" id="visionBtn" title="{{ __('Le modèle de Meta lit une photo ou un PDF du plan et propose les pièces') }}">{{ __('✦ Lire un plan (IA)') }}</button>
+            <button class="btn" id="translateBtn" title="{{ __('Saisissez les noms en français ou en anglais : l\'IA complète l\'autre langue (étages, pièces, destinations, QR). Relisez, puis enregistrez.') }}">{{ __('✦ Compléter FR ⇄ EN (IA)') }}</button>
+            <button class="btn" id="importBtn">{{ __('Importer JSON') }}</button>
+            <button class="btn" id="exportBtn">{{ __('Exporter') }}</button>
+            <button class="btn accent" id="saveBtn">{{ __('Enregistrer') }}</button>
         </div>
     </div>
 
     <div class="panel left">
-        <div class="sec-title">Site</div>
-        <input class="f" id="siteName" placeholder="Nom du site">
-        <input class="f" id="siteAddr" placeholder="Adresse" style="margin-top:8px">
+        <div class="sec-title">{{ __('Site') }}</div>
+        <input class="f" id="siteName" placeholder="{{ __('Nom du site') }}">
+        <input class="f" id="siteAddr" placeholder="{{ __('Adresse') }}" style="margin-top:8px">
         <div class="row2" style="margin-top:8px">
-            <input class="f" id="siteLat" placeholder="Latitude" type="number" step="any">
-            <input class="f" id="siteLng" placeholder="Longitude" type="number" step="any">
+            <input class="f" id="siteLat" placeholder="{{ __('Latitude') }}" type="number" step="any">
+            <input class="f" id="siteLng" placeholder="{{ __('Longitude') }}" type="number" step="any">
         </div>
-        <textarea class="f" id="siteDesc" placeholder="Description" style="margin-top:8px"></textarea>
+        <textarea class="f" id="siteDesc" placeholder="{{ __('Description') }}" style="margin-top:8px"></textarea>
 
-        <div class="sec-title">Bâtiment</div>
-        <input class="f" id="bldName" placeholder="Nom du bâtiment">
-        <div class="sec-title" style="margin-top:12px">Modèle 3D (mètres)</div>
+        <div class="sec-title">{{ __('Bâtiment') }}</div>
+        <input class="f" id="bldName" placeholder="{{ __('Nom du bâtiment') }}">
+        <div class="sec-title" style="margin-top:12px">{{ __('Modèle 3D (mètres)') }}</div>
         <div class="row3">
-            <div><label class="f">Largeur</label><input class="f" id="bldW" type="number" value="40"></div>
-            <div><label class="f">Profond.</label><input class="f" id="bldD" type="number" value="25"></div>
-            <div><label class="f">H. étage</label><input class="f" id="bldH" type="number" value="3.3"></div>
+            <div><label class="f">{{ __('Largeur') }}</label><input class="f" id="bldW" type="number" value="40"></div>
+            <div><label class="f">{{ __('Profond.') }}</label><input class="f" id="bldD" type="number" value="25"></div>
+            <div><label class="f">{{ __('H. étage') }}</label><input class="f" id="bldH" type="number" value="3.3"></div>
         </div>
 
         <div class="sec-title" style="display:flex;align-items:center;justify-content:space-between">
-            <span>Étages</span>
-            <button class="btn sm ghost" id="addFloorBtn">+ étage</button>
+            <span>{{ __('Étages') }}</span>
+            <button class="btn sm ghost" id="addFloorBtn">{{ __('+ étage') }}</button>
         </div>
         <div class="floor-list" id="floorList"></div>
 
-        <div class="sec-title">Outils</div>
+        <div class="sec-title">{{ __('Outils') }}</div>
         <div class="tools">
-            <button class="tool active" data-tool="select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7 18 2-7 7-2z"/></svg> Sélection <span class="k">V</span></button>
-            <button class="tool" data-tool="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> Dessiner une pièce <span class="k">R</span></button>
-            <button class="tool" data-tool="poly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 7-3.5 11h-11L3 9z"/></svg> Polygone (clics) <span class="k">P</span></button>
-            <button class="tool" data-tool="qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/></svg> Poser un QR <span class="k">Q</span></button>
+            <button class="tool active" data-tool="select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7 18 2-7 7-2z"/></svg> {{ __('Sélection') }} <span class="k">{{ __('V') }}</span></button>
+            <button class="tool" data-tool="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> {{ __('Dessiner une pièce') }} <span class="k">{{ __('R') }}</span></button>
+            <button class="tool" data-tool="poly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 7-3.5 11h-11L3 9z"/></svg> {{ __('Polygone (clics)') }} <span class="k">{{ __('P') }}</span></button>
+            <button class="tool" data-tool="qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/></svg> {{ __('Poser un QR') }} <span class="k">{{ __('Q') }}</span></button>
         </div>
-        <button class="btn" id="addLiftBtn" style="width:100%;margin-top:8px">+ Ascenseur aligné (tous étages)</button>
+        <button class="btn" id="addLiftBtn" style="width:100%;margin-top:8px">{{ __('+ Ascenseur aligné (tous étages)') }}</button>
     </div>
 
     <div class="stage">
         <div class="stage-bar">
-            <span class="pill" id="floorPill">RDC</span>
-            <span class="hint" id="stageHint">Glissez pour dessiner une pièce, ou sélectionnez un élément pour l'éditer.</span>
+            <span class="pill" id="floorPill">{{ __('RDC') }}</span>
+            <span class="hint" id="stageHint">{{ __('Glissez pour dessiner une pièce, ou sélectionnez un élément pour l\'éditer.') }}</span>
             <span class="spacer"></span>
-            <label class="chk" id="bgToggle" style="display:none"><input type="checkbox" id="bgChk" checked> Plan importé en fond</label>
-            <label class="chk"><input type="checkbox" id="snapChk" checked> Aimanter à la grille</label>
+            <label class="chk" id="bgToggle" style="display:none"><input type="checkbox" id="bgChk" checked> {{ __('Plan importé en fond') }}</label>
+            <label class="chk"><input type="checkbox" id="snapChk" checked> {{ __('Aimanter à la grille') }}</label>
         </div>
         <div class="canvas-wrap">
             <svg class="editor" id="svg" viewBox="0 0 900 600"></svg>
@@ -233,94 +235,94 @@
     </div>
 
     <div class="panel right" id="rightPanel">
-        <div id="propEmpty" class="empty" style="padding:30px 0">Aucune sélection.<br>Cliquez sur une pièce ou un QR.</div>
+        <div id="propEmpty" class="empty" style="padding:30px 0">{{ __('Aucune sélection.') }}<br>{{ __('Cliquez sur une pièce ou un QR.') }}</div>
 
         <div id="propRoom" style="display:none">
-            <div class="sec-title">Pièce</div>
-            <label class="f">Nom <span style="color:var(--muted);font-weight:400">(facultatif — français, ou anglais : « Compléter FR ⇄ EN » fera le reste)</span></label>
-            <input class="f" id="rName" placeholder="(sans nom)">
-            <label class="f">Nom en anglais <span style="color:var(--muted);font-weight:400">(vide = nom français)</span></label>
-            <input class="f" id="rNameEn" placeholder="(English name)" lang="en">
-            <label class="f">Type</label>
+            <div class="sec-title">{{ __('Pièce') }}</div>
+            <label class="f">{{ __('Nom') }} <span style="color:var(--muted);font-weight:400">{{ __('(facultatif — français, ou anglais : « Compléter FR ⇄ EN » fera le reste)') }}</span></label>
+            <input class="f" id="rName" placeholder="{{ __('(sans nom)') }}">
+            <label class="f">{{ __('Nom en anglais') }} <span style="color:var(--muted);font-weight:400">{{ __('(vide = nom français)') }}</span></label>
+            <input class="f" id="rNameEn" placeholder="{{ __('(English name)') }}" lang="en">
+            <label class="f">{{ __('Type') }}</label>
             <select class="f" id="rType">
-                <option value="salle">Salle / Bureau (obstacle)</option>
-                <option value="open">Circulation (couloir, hall, allée…)</option>
-                <option value="conn">Connecteur (ascenseur / escalier)</option>
+                <option value="salle">{{ __('Salle / Bureau (obstacle)') }}</option>
+                <option value="open">{{ __('Circulation (couloir, hall, allée…)') }}</option>
+                <option value="conn">{{ __('Connecteur (ascenseur / escalier)') }}</option>
             </select>
-            <label class="f">Forme</label>
+            <label class="f">{{ __('Forme') }}</label>
             <select class="f" id="rShape">
-                <option value="rect">Rectangle</option>
-                <option value="circle">Cercle / ellipse</option>
-                <option value="poly">Polygone (libre)</option>
+                <option value="rect">{{ __('Rectangle') }}</option>
+                <option value="circle">{{ __('Cercle / ellipse') }}</option>
+                <option value="poly">{{ __('Polygone (libre)') }}</option>
             </select>
-            <label class="f">Identifiant</label>
+            <label class="f">{{ __('Identifiant') }}</label>
             <input class="f" id="rId">
 
-            <label class="f">Superposition (ordre d'affichage)</label>
+            <label class="f">{{ __('Superposition (ordre d\'affichage)') }}</label>
             <div class="zorder">
-                <button class="btn sm" id="zBackBtn" title="Envoyer derrière">⤓ Arrière</button>
-                <button class="btn sm" id="zFrontBtn" title="Amener devant">⤒ Avant</button>
+                <button class="btn sm" id="zBackBtn" title="{{ __('Envoyer derrière') }}">{{ __('⤓ Arrière') }}</button>
+                <button class="btn sm" id="zFrontBtn" title="{{ __('Amener devant') }}">{{ __('⤒ Avant') }}</button>
             </div>
 
             <div class="row2" style="margin-top:8px">
-                <div><label class="f">X (%)</label><input class="f" id="rX" type="number"></div>
-                <div><label class="f">Y (%)</label><input class="f" id="rY" type="number"></div>
+                <div><label class="f">{{ __('X (%)') }}</label><input class="f" id="rX" type="number"></div>
+                <div><label class="f">{{ __('Y (%)') }}</label><input class="f" id="rY" type="number"></div>
             </div>
             <div class="row2">
-                <div><label class="f">Largeur (%)</label><input class="f" id="rW" type="number"></div>
-                <div><label class="f">Hauteur (%)</label><input class="f" id="rH" type="number"></div>
+                <div><label class="f">{{ __('Largeur (%)') }}</label><input class="f" id="rW" type="number"></div>
+                <div><label class="f">{{ __('Hauteur (%)') }}</label><input class="f" id="rH" type="number"></div>
             </div>
 
-            <div class="sec-title">Destination</div>
-            <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="rIsDest"> Faire de cette pièce une destination</label>
+            <div class="sec-title">{{ __('Destination') }}</div>
+            <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="rIsDest"> {{ __('Faire de cette pièce une destination') }}</label>
             <div id="destFields" style="display:none">
-                <label class="f">Libellé affiché</label>
+                <label class="f">{{ __('Libellé affiché') }}</label>
                 <input class="f" id="dLabel">
-                <label class="f">Libellé en anglais</label>
-                <input class="f" id="dLabelEn" placeholder="(vide = libellé français)" lang="en">
-                <label class="f">Catégorie</label>
+                <label class="f">{{ __('Libellé en anglais') }}</label>
+                <input class="f" id="dLabelEn" placeholder="{{ __('(vide = libellé français)') }}" lang="en">
+                <label class="f">{{ __('Catégorie') }}</label>
                 <select class="f" id="dCat">
-                    <option value="service">service</option>
-                    <option value="medical">medical</option>
-                    <option value="admin">admin</option>
-                    <option value="shop">shop</option>
-                    <option value="exit">exit</option>
+                    <option value="service">{{ __('service') }}</option>
+                    <option value="medical">{{ __('medical') }}</option>
+                    <option value="admin">{{ __('admin') }}</option>
+                    <option value="shop">{{ __('shop') }}</option>
+                    <option value="exit">{{ __('exit') }}</option>
                 </select>
-                <label class="f">Description</label>
+                <label class="f">{{ __('Description') }}</label>
                 <input class="f" id="dDesc">
-                <label class="f">Description en anglais</label>
+                <label class="f">{{ __('Description en anglais') }}</label>
                 <input class="f" id="dDescEn" lang="en">
             </div>
 
-            <div class="sec-title">Portes de la pièce</div>
+            <div class="sec-title">{{ __('Portes de la pièce') }}</div>
             <div class="zorder">
-                <button class="btn sm" id="doorPlaceBtn" title="Cliquez ensuite sur un bord de la pièce">+ Ajouter une porte</button>
-                <button class="btn sm" id="doorClearBtn">Tout retirer</button>
+                <button class="btn sm" id="doorPlaceBtn" title="{{ __('Cliquez ensuite sur un bord de la pièce') }}">{{ __('+ Ajouter une porte') }}</button>
+                <button class="btn sm" id="doorClearBtn">{{ __('Tout retirer') }}</button>
             </div>
             <div id="doorList"></div>
-            <div style="font-size:11px;color:var(--muted);margin-top:6px" id="doorInfo">Aucune porte : la navigation vise le centre.</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px" id="doorInfo">{{ __('Aucune porte : la navigation vise le centre.') }}</div>
 
-            <button class="btn danger" id="delRoomBtn" style="width:100%;margin-top:16px">Supprimer la pièce</button>
+            <button class="btn danger" id="delRoomBtn" style="width:100%;margin-top:16px">{{ __('Supprimer la pièce') }}</button>
         </div>
 
         <div id="propQr" style="display:none">
-            <div class="sec-title">QR code</div>
-            <label class="f">Libellé (emplacement)</label>
+            <div class="sec-title">{{ __('QR code') }}</div>
+            <label class="f">{{ __('Libellé (emplacement)') }}</label>
             <input class="f" id="qLabel">
-            <label class="f">Libellé en anglais</label>
-            <input class="f" id="qLabelEn" placeholder="(vide = libellé français)" lang="en">
+            <label class="f">{{ __('Libellé en anglais') }}</label>
+            <input class="f" id="qLabelEn" placeholder="{{ __('(vide = libellé français)') }}" lang="en">
             <div class="row2" style="margin-top:4px">
-                <div><label class="f">pos_x (%)</label><input class="f" id="qX" type="number"></div>
-                <div><label class="f">pos_y (%)</label><input class="f" id="qY" type="number"></div>
+                <div><label class="f">{{ __('pos_x (%)') }}</label><input class="f" id="qX" type="number"></div>
+                <div><label class="f">{{ __('pos_y (%)') }}</label><input class="f" id="qY" type="number"></div>
             </div>
-            <button class="btn danger" id="delQrBtn" style="width:100%;margin-top:16px">Supprimer le QR</button>
+            <button class="btn danger" id="delQrBtn" style="width:100%;margin-top:16px">{{ __('Supprimer le QR') }}</button>
         </div>
 
-        <div class="sec-title" style="margin-top:24px">Pièces de l'étage <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(haut = devant)</span></div>
+        <div class="sec-title" style="margin-top:24px">{{ __('Pièces de l\'étage') }} <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">{{ __('(haut = devant)') }}</span></div>
         <div id="roomList"></div>
-        <div class="sec-title">Destinations de l'étage</div>
+        <div class="sec-title">{{ __('Destinations de l\'étage') }}</div>
         <div id="destList"></div>
-        <div class="sec-title">QR de l'étage</div>
+        <div class="sec-title">{{ __('QR de l\'étage') }}</div>
         <div id="qrList"></div>
     </div>
 </div>
@@ -328,17 +330,17 @@
 <div class="overlay" id="overlay">
     <div class="modal">
         <div class="modal-head">
-            <h3 id="modalTitle">Exporter</h3>
+            <h3 id="modalTitle">{{ __('Exporter') }}</h3>
             <button class="btn ghost icon" id="modalClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
         </div>
         <div class="modal-tabs" id="modalTabs">
             <button class="mtab active" data-mt="json">JSON</button>
-            <button class="mtab" data-mt="php">Seeder PHP</button>
+            <button class="mtab" data-mt="php">{{ __('Seeder PHP') }}</button>
         </div>
         <div class="modal-body"><pre class="code" id="codeOut"></pre></div>
         <div class="modal-foot">
-            <button class="btn" id="copyBtn">Copier</button>
-            <button class="btn accent" id="downloadBtn">Télécharger</button>
+            <button class="btn" id="copyBtn">{{ __('Copier') }}</button>
+            <button class="btn accent" id="downloadBtn">{{ __('Télécharger') }}</button>
         </div>
     </div>
 </div>
@@ -346,28 +348,28 @@
 <div class="overlay" id="visionOverlay">
     <div class="modal" style="max-width:560px">
         <div class="modal-head">
-            <h3>Lire un plan avec l'IA</h3>
+            <h3>{{ __('Lire un plan avec l\'IA') }}</h3>
             <button class="btn ghost icon" id="visionClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
         </div>
         <div class="modal-body">
-            <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Photo du plan d'évacuation, scan ou PDF d'architecte. Le modèle de Meta propose les pièces de l'étage actif ; vous corrigez ensuite, l'image restant affichée en fond.</p>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px">{{ __('Photo du plan d\'évacuation, scan ou PDF d\'architecte. Le modèle de Meta propose les pièces de l\'étage actif ; vous corrigez ensuite, l\'image restant affichée en fond.') }}</p>
             <label class="vision-drop" id="visionDrop">
                 <input type="file" id="visionFile" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none">
-                <span id="visionDropTxt">Choisir une image ou un PDF (1re page)</span>
+                <span id="visionDropTxt">{{ __('Choisir une image ou un PDF (1re page)') }}</span>
                 <img id="visionPreview" alt="" style="display:none">
             </label>
-            <label class="f" style="margin-top:12px">Précision (facultatif)</label>
-            <input class="f" id="visionHint" maxlength="300" placeholder="Ex. : rez-de-chaussée, bâtiment de 40 × 25 m">
+            <label class="f" style="margin-top:12px">{{ __('Précision (facultatif)') }}</label>
+            <input class="f" id="visionHint" maxlength="300" placeholder="{{ __('Ex. : rez-de-chaussée, bâtiment de 40 × 25 m') }}">
             <div class="radio-row">
-                <label><input type="radio" name="visionMode" value="replace" checked> Remplacer les pièces de l'étage</label>
-                <label><input type="radio" name="visionMode" value="append"> Ajouter aux pièces existantes</label>
+                <label><input type="radio" name="visionMode" value="replace" checked> {{ __('Remplacer les pièces de l\'étage') }}</label>
+                <label><input type="radio" name="visionMode" value="append"> {{ __('Ajouter aux pièces existantes') }}</label>
             </div>
             <div class="vision-status" id="visionStatus"></div>
             <div class="vision-warn" id="visionWarn"></div>
         </div>
         <div class="modal-foot">
-            <button class="btn" id="visionCancel">Annuler</button>
-            <button class="btn accent" id="visionRun" disabled>Lire le plan</button>
+            <button class="btn" id="visionCancel">{{ __('Annuler') }}</button>
+            <button class="btn accent" id="visionRun" disabled>{{ __('Lire le plan') }}</button>
         </div>
     </div>
 </div>
@@ -375,16 +377,16 @@
 <div class="overlay" id="importOverlay">
     <div class="modal">
         <div class="modal-head">
-            <h3>Importer un JSON</h3>
+            <h3>{{ __('Importer un JSON') }}</h3>
             <button class="btn ghost icon" id="importClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
         </div>
         <div class="modal-body">
-            <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Collez un JSON précédemment exporté pour reprendre l'édition.</p>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:8px">{{ __('Collez un JSON précédemment exporté pour reprendre l\'édition.') }}</p>
             <textarea class="f" id="importText" style="min-height:300px;font-family:var(--mono);font-size:12px"></textarea>
         </div>
         <div class="modal-foot">
-            <button class="btn" id="importCancel">Annuler</button>
-            <button class="btn accent" id="importApply">Charger</button>
+            <button class="btn" id="importCancel">{{ __('Annuler') }}</button>
+            <button class="btn accent" id="importApply">{{ __('Charger') }}</button>
         </div>
     </div>
 </div>
@@ -537,7 +539,7 @@ svg.addEventListener('pointerdown',e=>{
         drag={mode:'draw',x0:p.x,y0:p.y,ghost:add('rect',{class:'ghost-rect',x:p.x,y:p.y,width:0,height:0,rx:5})};
         svg.setPointerCapture(e.pointerId);
     }else if(tool==='qr'){
-        const q={_id:uid(),floorIndex:activeFloor,label:'Nouveau QR',pos_x:snapV(pcX(p.x)),pos_y:snapV(pcY(p.y))};
+        const q={_id:uid(),floorIndex:activeFloor,label:__t('Nouveau QR'),pos_x:snapV(pcX(p.x)),pos_y:snapV(pcY(p.y))};
         state.qrcodes.push(q);select('qr',q._id);render();setTool('select');
     }else select(null);
 });
@@ -637,13 +639,13 @@ function snapToEdge(r,x,y){
 }
 function placeDoorAt(p){
     const r=selRoom();
-    if(!r){toast('Sélectionnez d\'abord la pièce');setTool('select');return;}
+    if(!r){toast(__t('Sélectionnez d\'abord la pièce'));setTool('select');return;}
     const d=snapToEdge(r,pcX(p.x),pcY(p.y));
     r.doors=r.doors||[];
     // Un clic sur une porte existante ne crée pas de doublon
-    if(r.doors.some(o=>Math.abs(o.x-d.x)<1&&Math.abs(o.y-d.y)<1)){toast('Une porte existe déjà ici');setTool('select');return;}
+    if(r.doors.some(o=>Math.abs(o.x-d.x)<1&&Math.abs(o.y-d.y)<1)){toast(__t('Une porte existe déjà ici'));setTool('select');return;}
     r.doors.push({x:d.x,y:d.y,main:false});
-    setTool('select');render();syncProps();toast('Porte '+r.doors.length+' ajoutée');
+    setTool('select');render();syncProps();toast(__t('Porte :n ajoutée',{n:r.doors.length}));
 }
 
 svg.addEventListener('pointerup',()=>{
@@ -765,13 +767,13 @@ function refreshLists(){
     // Liste des pièces (du haut = devant). On affiche dans l'ordre inverse du tableau.
     const rl=$('#roomList');
     const rooms=floor().rooms;
-    rl.innerHTML=rooms.length?'':'<div class="empty">Aucune pièce</div>';
+    rl.innerHTML=rooms.length?'':'<div class="empty">'+__t('Aucune pièce')+'</div>';
     [...rooms].reverse().forEach(r=>{
         const d=document.createElement('div');
         d.className='item'+(sel&&sel.kind==='room'&&sel.id===r._id?'':'');
         const t=typeOf(r);
         const nm=r.name||'(sans nom)';
-        d.innerHTML=`<span class="tag">${r.id||'—'}</span> ${nm} <span class="tag" style="margin-left:auto">${t}</span> <span class="x">×</span>`;
+        d.innerHTML=`<span class="tag">${r.id||'—'}</span> ${nm} <span class="tag" style="margin-left:auto">${__t(t)}</span> <span class="x">×</span>`;
         d.querySelector('.x').onclick=ev=>{ev.stopPropagation();floor().rooms=floor().rooms.filter(x=>x._id!==r._id);if(sel&&sel.id===r._id)select(null);else render();};
         d.onclick=ev=>{if(!ev.target.classList.contains('x'))select('room',r._id);};
         rl.appendChild(d);
@@ -779,16 +781,16 @@ function refreshLists(){
 
     const dl=$('#destList'),ql=$('#qrList');
     const dests=floor().rooms.filter(r=>r._dest);
-    dl.innerHTML=dests.length?'':'<div class="empty">Aucune destination</div>';
+    dl.innerHTML=dests.length?'':'<div class="empty">'+__t('Aucune destination')+'</div>';
     dests.forEach(r=>{
         const d=document.createElement('div');d.className='item';
-        d.innerHTML=`<span class="tag">${r._dest.category}</span> ${r._dest.label||r.name||'(sans nom)'} <span class="x">×</span>`;
+        d.innerHTML=`<span class="tag">${r._dest.category}</span> ${r._dest.label||r.name||__t('(sans nom)')} <span class="x">×</span>`;
         d.querySelector('.x').onclick=ev=>{ev.stopPropagation();delete r._dest;render();};
         d.onclick=ev=>{if(!ev.target.classList.contains('x'))select('room',r._id);};
         dl.appendChild(d);
     });
     const qrs=state.qrcodes.filter(q=>q.floorIndex===activeFloor);
-    ql.innerHTML=qrs.length?'':'<div class="empty">Aucun QR</div>';
+    ql.innerHTML=qrs.length?'':'<div class="empty">'+__t('Aucun QR')+'</div>';
     qrs.forEach(q=>{
         const d=document.createElement('div');d.className='item';
         d.innerHTML=`<span class="tag">${q.pos_x},${q.pos_y}</span> ${q.label} <span class="x">×</span>`;
@@ -803,11 +805,11 @@ function renderFloors(){
     state.floors.forEach((f,i)=>{
         const row=document.createElement('div');
         row.className='floor-row'+(i===activeFloor?' active':'');
-        row.innerHTML=`<span class="lvl">N${f.level}</span><span class="nm">${f.label||('Niveau '+f.level)}</span><span class="del">×</span>`;
+        row.innerHTML=`<span class="lvl">N${f.level}</span><span class="nm">${f.label||(__t('Niveau')+' '+f.level)}</span><span class="del">×</span>`;
         row.onclick=e=>{
             if(e.target.classList.contains('del')){
-                if(state.floors.length<=1){toast('Au moins un étage requis');return;}
-                if(!confirm('Supprimer cet étage ?'))return;
+                if(state.floors.length<=1){toast(__t('Au moins un étage requis'));return;}
+                if(!confirm(__t('Supprimer cet étage ?')))return;
                 state.qrcodes=state.qrcodes.filter(q=>q.floorIndex!==i).map(q=>({...q,floorIndex:q.floorIndex>i?q.floorIndex-1:q.floorIndex}));
                 state.floors.splice(i,1);
                 if(activeFloor>=state.floors.length)activeFloor=state.floors.length-1;
@@ -815,13 +817,13 @@ function renderFloors(){
             }else{activeFloor=i;select(null);renderFloors();render();updateFloorPill();}
         };
         row.querySelector('.nm').addEventListener('dblclick',()=>{
-            const nv=prompt('Nom de l\'étage',f.label);if(nv!==null){f.label=nv;renderFloors();updateFloorPill();}
-            if(nv!==null){const ne=prompt('Nom de l\'étage en anglais (vide = nom français)',f.label_en||'');if(ne!==null)f.label_en=ne;}
+            const nv=prompt(__t('Nom de l\'étage'),f.label);if(nv!==null){f.label=nv;renderFloors();updateFloorPill();}
+            if(nv!==null){const ne=prompt(__t('Nom de l\'étage en anglais (vide = nom français)'),f.label_en||'');if(ne!==null)f.label_en=ne;}
         });
         list.appendChild(row);
     });
 }
-function updateFloorPill(){$('#floorPill').textContent=floor().label||('Niveau '+floor().level);}
+function updateFloorPill(){$('#floorPill').textContent=floor().label||(__t('Niveau')+' '+floor().level);}
 
 $('#addFloorBtn').onclick=()=>{
     const lvl=Math.max(...state.floors.map(f=>f.level),-1)+1;
@@ -835,14 +837,14 @@ $('#addLiftBtn').onclick=()=>{
         if(f.rooms.some(r=>typeOf(r)==='conn'&&Math.abs(r.x-lift.x)<2&&Math.abs(r.y-lift.y)<2))return;
         f.rooms.push({_id:uid(),id:'F'+f.level+'ASC',...lift});
     });
-    toast('Ascenseur ajouté à tous les étages');render();
+    toast(__t('Ascenseur ajouté à tous les étages'));render();
 };
 
 function setTool(t){
     if(tool==='poly'&&t!=='poly'){polyPts=[];}
     tool=t;
     document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));
-    const hints={select:'Glissez une pièce pour la déplacer, utilisez la poignée pour redimensionner. Les pièces peuvent se superposer.',room:'Glissez sur le plan pour dessiner une pièce.',qr:'Cliquez sur le plan pour poser un QR code.',poly:'Cliquez pour ajouter des sommets. Double-clic (ou Entrée) pour terminer, Échap pour annuler.',door:'Cliquez sur le bord de la pièce sélectionnée, là où se trouve son entrée.'};
+    const hints={select:__t('Glissez une pièce pour la déplacer, utilisez la poignée pour redimensionner. Les pièces peuvent se superposer.'),room:__t('Glissez sur le plan pour dessiner une pièce.'),qr:__t('Cliquez sur le plan pour poser un QR code.'),poly:__t('Cliquez pour ajouter des sommets. Double-clic (ou Entrée) pour terminer, Échap pour annuler.'),door:__t('Cliquez sur le bord de la pièce sélectionnée, là où se trouve son entrée.')};
     $('#stageHint').textContent=hints[t];
 }
 document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
@@ -961,20 +963,20 @@ function showExport(m){
 $('#exportBtn').onclick=openExport;
 $('#modalClose').onclick=()=>$('#overlay').classList.remove('show');
 document.querySelectorAll('.mtab').forEach(b=>b.onclick=()=>showExport(b.dataset.mt));
-$('#copyBtn').onclick=()=>{navigator.clipboard.writeText($('#codeOut').textContent).then(()=>toast('Copié'));};
+$('#copyBtn').onclick=()=>{navigator.clipboard.writeText($('#codeOut').textContent).then(()=>toast(__t('Copié')));};
 $('#downloadBtn').onclick=()=>{
     const isJson=modalMode==='json';
     const base=(state.site.name||'qrmap').replace(/[^a-z0-9]/gi,'_');
     const fn=isJson?base+'.json':(state.site.name||'Generated').replace(/[^a-zA-Z0-9]/g,'')+'Seeder.php';
     const blob=new Blob([$('#codeOut').textContent],{type:'text/plain'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click();toast('Téléchargé');
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click();toast(__t('Téléchargé'));
 };
 
 $('#importBtn').onclick=()=>$('#importOverlay').classList.add('show');
 $('#importClose').onclick=$('#importCancel').onclick=()=>$('#importOverlay').classList.remove('show');
 $('#importApply').onclick=()=>{
-    try{loadFrom(JSON.parse($('#importText').value));$('#importOverlay').classList.remove('show');toast('Plan chargé');}
-    catch(err){toast('JSON invalide');}
+    try{loadFrom(JSON.parse($('#importText').value));$('#importOverlay').classList.remove('show');toast(__t('Plan chargé'));}
+    catch(err){toast(__t('JSON invalide'));}
 };
 function loadFrom(data){
     state.site={name:'',address:'',latitude:'',longitude:'',description:'',...(data.site||{})};
@@ -999,15 +1001,15 @@ function loadFrom(data){
 let siteId = window.__SITE_ID__ || null;
 
 function validateBeforeSave(){
-    if(!state.site.name.trim()){toast('Renseignez le nom du site');return false;}
-    if(!state.building.name.trim()){toast('Renseignez le nom du bâtiment');return false;}
-    if(state.floors.every(f=>f.rooms.length===0)){toast('Dessinez au moins une pièce');return false;}
+    if(!state.site.name.trim()){toast(__t('Renseignez le nom du site'));return false;}
+    if(!state.building.name.trim()){toast(__t('Renseignez le nom du bâtiment'));return false;}
+    if(state.floors.every(f=>f.rooms.length===0)){toast(__t('Dessinez au moins une pièce'));return false;}
     return true;
 }
 
 async function saveToServer(){
     if(!validateBeforeSave())return;
-    const btn=$('#saveBtn');btn.disabled=true;const prev=btn.textContent;btn.textContent='Enregistrement…';
+    const btn=$('#saveBtn');btn.disabled=true;const prev=btn.textContent;btn.textContent=__t('Enregistrement…');
     const payload=buildJSON();
     const token=document.querySelector('meta[name="csrf-token"]').content;
     const isUpdate=!!siteId;
@@ -1030,9 +1032,9 @@ async function saveToServer(){
                 if(match){match.db_id=srv.id;match.uuid=srv.uuid;}
             });
         }
-        toast(isUpdate?'Plan mis à jour':'Plan enregistré ✓');
+        toast(isUpdate?__t('Plan mis à jour'):__t('Plan enregistré ✓'));
     }catch(e){
-        toast('Échec : '+e.message);
+        toast(__t('Échec :')+' '+e.message);
     }finally{
         btn.disabled=false;btn.textContent=prev;
     }
@@ -1040,7 +1042,7 @@ async function saveToServer(){
 $('#saveBtn').onclick=saveToServer;
 
 // ═════════ Portes ═════════
-$('#doorPlaceBtn').onclick=()=>{if(!selRoom()){toast('Sélectionnez une pièce');return;}setTool('door');};
+$('#doorPlaceBtn').onclick=()=>{if(!selRoom()){toast(__t('Sélectionnez une pièce'));return;}setTool('door');};
 $('#doorClearBtn').onclick=()=>{const r=selRoom();if(!r)return;r.doors=[];render();syncProps();};
 // Liste des portes : principale (sortie par défaut quand le QR est dans la pièce) / supprimer
 function renderDoorList(r){
@@ -1048,21 +1050,21 @@ function renderDoorList(r){
     const ds=r.doors||[];
     ds.forEach((d,i)=>{
         const row=document.createElement('div');row.className='door-row';
-        const lbl=document.createElement('span');lbl.textContent=`Porte ${i+1} · ${d.x} %, ${d.y} %`;
+        const lbl=document.createElement('span');lbl.textContent=`${__t('Porte')} ${i+1} · ${d.x} %, ${d.y} %`;
         const main=document.createElement('button');main.className='btn sm'+(d.main?' on':'');
-        main.textContent=d.main?'★ Principale':'☆ Principale';
+        main.textContent=d.main?__t('★ Principale'):__t('☆ Principale');
         main.title='Sortie par défaut quand le QR code est dans cette pièce';
         main.onclick=()=>{const was=d.main;ds.forEach(o=>o.main=false);d.main=!was;render();syncProps();};
-        const del=document.createElement('button');del.className='btn sm';del.textContent='✕';del.title='Retirer cette porte';
+        const del=document.createElement('button');del.className='btn sm';del.textContent='✕';del.title=__t('Retirer cette porte');
         del.onclick=()=>{ds.splice(i,1);render();syncProps();};
         row.append(lbl,main,del);box.appendChild(row);
     });
     const m=ds.find(d=>d.main);
     $('#doorInfo').textContent=!ds.length
-        ?'Aucune porte : la navigation vise le centre.'
-        :'Arrivée : la porte la plus proche du visiteur. '+(m
-            ?'Départ depuis cette pièce : sortie par la porte principale (★).'
-            :(ds.length>1?'Départ depuis cette pièce : sortie par la porte la plus favorable. Marquez une porte ★ pour l\'imposer.':''));
+        ?__t('Aucune porte : la navigation vise le centre.')
+        :__t('Arrivée : la porte la plus proche du visiteur. ')+(m
+            ?__t('Départ depuis cette pièce : sortie par la porte principale (★).')
+            :(ds.length>1?__t('Départ depuis cette pièce : sortie par la porte la plus favorable. Marquez une porte ★ pour l\'imposer.'):''));
 }
 
 // ═════════ Plan importé en fond (calque de correction) ═════════
@@ -1116,7 +1118,7 @@ async function fileToImage(file){
 
 function openVision(){
     visionImage=null;$('#visionFile').value='';$('#visionPreview').style.display='none';
-    $('#visionDropTxt').textContent='Choisir une image ou un PDF (1re page)';
+    $('#visionDropTxt').textContent=__t('Choisir une image ou un PDF (1re page)');
     $('#visionStatus').textContent='';$('#visionWarn').innerHTML='';$('#visionRun').disabled=true;
     $('#visionOverlay').classList.add('show');
 }
@@ -1159,8 +1161,8 @@ function collectToTranslate(){
 }
 async function translateAll(){
     const {items,apply}=collectToTranslate();
-    if(!items.length){toast('Tous les noms existent déjà en français et en anglais');return;}
-    const btn=$('#translateBtn');btn.disabled=true;const prev=btn.textContent;btn.textContent='Traduction… ('+items.length+')';
+    if(!items.length){toast(__t('Tous les noms existent déjà en français et en anglais'));return;}
+    const btn=$('#translateBtn');btn.disabled=true;const prev=btn.textContent;btn.textContent=__t('Traduction…')+' ('+items.length+')';
     try{
         const res=await fetch(window.__URLS__.translate,{
             method:'POST',
@@ -1175,9 +1177,9 @@ async function translateAll(){
             const how=apply[k](r);if(how==='en')toEn++;else toFr++;
         });
         syncProps();render();renderFloors();updateFloorPill();
-        const parts=[];if(toEn)parts.push(toEn+' en anglais');if(toFr)parts.push(toFr+' en français');
-        toast((parts.join(', ')||'Aucun texte')+' — relisez, puis cliquez sur Enregistrer');
-    }catch(e){toast('Traduction impossible : '+e.message);}
+        const parts=[];if(toEn)parts.push(__t(':n en anglais',{n:toEn}));if(toFr)parts.push(__t(':n en français',{n:toFr}));
+        toast((parts.join(', ')||__t('Aucun texte'))+' — '+__t('relisez, puis cliquez sur Enregistrer'));
+    }catch(e){toast(__t('Traduction impossible :')+' '+e.message);}
     finally{btn.disabled=false;btn.textContent=prev;}
 }
 $('#translateBtn').onclick=translateAll;
@@ -1185,23 +1187,23 @@ $('#visionClose').onclick=$('#visionCancel').onclick=closeVision;
 
 $('#visionFile').onchange=async e=>{
     const f=e.target.files[0];if(!f)return;
-    if(f.size>25*1024*1024){toast('Fichier trop lourd (25 Mo max)');return;}
-    $('#visionStatus').textContent='Préparation de l\'image…';$('#visionRun').disabled=true;
+    if(f.size>25*1024*1024){toast(__t('Fichier trop lourd (25 Mo max)'));return;}
+    $('#visionStatus').textContent=__t('Préparation de l\'image…');$('#visionRun').disabled=true;
     try{
         visionImage=await fileToImage(f);
         $('#visionPreview').src=visionImage;$('#visionPreview').style.display='block';
         $('#visionDropTxt').textContent=f.name;
-        $('#visionStatus').textContent='Prêt. La lecture prend en général 20 à 60 secondes.';
+        $('#visionStatus').textContent=__t('Prêt. La lecture prend en général 20 à 60 secondes.');
         $('#visionRun').disabled=false;
-    }catch(err){visionImage=null;$('#visionStatus').textContent='Erreur : '+err.message;}
+    }catch(err){visionImage=null;$('#visionStatus').textContent=__t('Erreur :')+' '+err.message;}
 };
 
 $('#visionRun').onclick=async()=>{
     if(!visionImage)return;
     const mode=document.querySelector('input[name="visionMode"]:checked').value;
-    if(mode==='replace'&&floor().rooms.length&&!confirm('Remplacer les '+floor().rooms.length+' pièces de cet étage ?'))return;
+    if(mode==='replace'&&floor().rooms.length&&!confirm(__t('Remplacer les :n pièces de cet étage ?',{n:floor().rooms.length})))return;
     const btn=$('#visionRun');btn.disabled=true;
-    $('#visionStatus').textContent='Le modèle lit le plan…';$('#visionWarn').innerHTML='';
+    $('#visionStatus').textContent=__t('Le modèle lit le plan…');$('#visionWarn').innerHTML='';
     try{
         const res=await fetch(window.__URLS__.vision,{
             method:'POST',
@@ -1211,14 +1213,14 @@ $('#visionRun').onclick=async()=>{
         const data=await res.json().catch(()=>({}));
         if(!res.ok)throw new Error(data.message||('Erreur '+res.status));
         applyVision(data,mode);
-    }catch(err){$('#visionStatus').textContent='Échec : '+err.message;}
+    }catch(err){$('#visionStatus').textContent=__t('Échec :')+' '+err.message;}
     finally{btn.disabled=false;}
 };
 
 function applyVision(data,mode){
     const rooms=Array.isArray(data.rooms)?data.rooms:[];
     if(!rooms.length){
-        $('#visionStatus').textContent='Aucune pièce détectée.';
+        $('#visionStatus').textContent=__t('Aucune pièce détectée.');
         $('#visionWarn').innerHTML=(data.warnings||[]).map(w=>'⚠ '+escHtml(w)).join('<br>');
         return;
     }
@@ -1241,10 +1243,10 @@ function applyVision(data,mode){
     $('#bgChk').checked=true;
     closeVision();render();syncProps();
     const warns=(data.warnings||[]).length;
-    toast(rooms.length+' pièce(s) importée(s)'+(warns?' — '+warns+' point(s) à vérifier':'')+'. Corrigez en vous aidant du plan en fond.');
+    toast(__t(':n pièce(s) importée(s)',{n:rooms.length})+(warns?' — '+__t(':n point(s) à vérifier',{n:warns}):'')+'. '+__t('Corrigez en vous aidant du plan en fond.'));
     if(warns)setTimeout(()=>alertWarnings(data.warnings),400);
 }
-function alertWarnings(list){$('#stageHint').textContent='À vérifier : '+list.join(' · ');}
+function alertWarnings(list){$('#stageHint').textContent=__t('À vérifier :')+' '+list.join(' · ');}
 function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 if(window.__INITIAL__){

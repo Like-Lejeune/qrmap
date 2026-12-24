@@ -51,7 +51,7 @@ class DestinationController extends Controller
 
         return redirect()
             ->route('buildings.floors.destinations.index', [$building, $floor])
-            ->with('success', 'Destination « ' . $data['label'] . ' » ajoutée.');
+            ->with('success', __('Destination « :label » ajoutée.', ['label' => $data['label']]));
     }
 
     /**
@@ -85,7 +85,7 @@ class DestinationController extends Controller
 
         return redirect()
             ->route('buildings.floors.destinations.index', [$building, $floor])
-            ->with('success', 'Destination mise à jour.');
+            ->with('success', __('Destination mise à jour.'));
     }
 
     /**
@@ -98,6 +98,6 @@ class DestinationController extends Controller
 
         return redirect()
             ->route('buildings.floors.destinations.index', [$building, $floor])
-            ->with('success', '« ' . $label . ' » supprimée.');
+            ->with('success', __('« :label » supprimée.', ['label' => $label]));
     }
 }

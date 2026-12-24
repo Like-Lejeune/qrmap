@@ -1,10 +1,10 @@
 {{-- resources/views/auth/register.blade.php --}}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inscription — QRMap</title>
+    <title>{{ __('Inscription — QRMap') }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,44 +34,44 @@
 </head>
 <body>
 <div class="auth-card">
-    <div class="logo">QRMap</div>
-    <h1>Créer un compte</h1>
-    <p class="subtitle">Commencez à cartographier vos bâtiments</p>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="logo">QRMap</div>@include('partials.lang-switch')</div>
+    <h1>{{ __('Créer un compte') }}</h1>
+    <p class="subtitle">{{ __('Commencez à cartographier vos bâtiments') }}</p>
 
     <form method="POST" action="{{ route('register') }}">
         @csrf
         <div class="form-row">
             <div class="form-group">
-                <label>Prénom</label>
-                <input type="text" name="first_name" value="{{ old('first_name') }}" required placeholder="Jean">
+                <label>{{ __('Prénom') }}</label>
+                <input type="text" name="first_name" value="{{ old('first_name') }}" required placeholder="{{ __('Jean') }}">
                 @error('first_name')<div class="error-msg">{{ $message }}</div>@enderror
             </div>
             <div class="form-group">
-                <label>Nom</label>
-                <input type="text" name="last_name" value="{{ old('last_name') }}" required placeholder="Dupont">
+                <label>{{ __('Nom') }}</label>
+                <input type="text" name="last_name" value="{{ old('last_name') }}" required placeholder="{{ __('Dupont') }}">
                 @error('last_name')<div class="error-msg">{{ $message }}</div>@enderror
             </div>
         </div>
         <div class="form-group">
-            <label>Adresse e-mail</label>
+            <label>{{ __('Adresse e-mail') }}</label>
             <input type="email" name="email" value="{{ old('email') }}" required placeholder="admin@monsite.com">
             @error('email')<div class="error-msg">{{ $message }}</div>@enderror
         </div>
         <div class="form-group">
-            <label>Mot de passe</label>
-            <input type="password" name="password" id="pwd" required placeholder="8 caractères minimum" oninput="checkStrength(this.value)">
+            <label>{{ __('Mot de passe') }}</label>
+            <input type="password" name="password" id="pwd" required placeholder="{{ __('8 caractères minimum') }}" oninput="checkStrength(this.value)">
             <div class="strength-bar"><div class="strength-fill" id="strength-fill" style="width:0%"></div></div>
             @error('password')<div class="error-msg">{{ $message }}</div>@enderror
         </div>
         <div class="form-group" style="margin-bottom:1.5rem;">
-            <label>Confirmer le mot de passe</label>
+            <label>{{ __('Confirmer le mot de passe') }}</label>
             <input type="password" name="password_confirmation" required placeholder="••••••••">
         </div>
-        <button type="submit" class="btn-submit">Créer mon compte</button>
+        <button type="submit" class="btn-submit">{{ __('Créer mon compte') }}</button>
     </form>
 
     <div class="footer-links">
-        Déjà un compte ? <a href="{{ route('login') }}" class="link">Se connecter</a>
+        {{ __('Déjà un compte ?') }} <a href="{{ route('login') }}" class="link">{{ __('Se connecter') }}</a>
     </div>
 </div>
 <script>

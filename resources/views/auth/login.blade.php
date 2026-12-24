@@ -1,11 +1,11 @@
 {{-- resources/views/auth/login.blade.php --}}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#4fffb0">
-    <title>Connexion — QRMap</title>
+    <title>{{ __('Connexion — QRMap') }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -80,9 +80,9 @@
 </head>
 <body>
 <div class="auth-card">
-    <div class="logo">QRMap</div>
-    <h1>Connexion</h1>
-    <p class="subtitle">Accédez à votre espace d'administration</p>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="logo">QRMap</div>@include('partials.lang-switch')</div>
+    <h1>{{ __('Connexion') }}</h1>
+    <p class="subtitle">{{ __('Accédez à votre espace d\'administration') }}</p>
 
     @if($errors->any())
     <div class="alert alert-error">{{ $errors->first() }}</div>
@@ -94,33 +94,33 @@
     <form method="POST" action="{{ route('login') }}">
         @csrf
         <div class="form-group">
-            <label>Adresse e-mail</label>
+            <label>{{ __('Adresse e-mail') }}</label>
             <input type="email" name="email" value="{{ old('email') }}" required autofocus placeholder="admin@qrmap.com">
             @error('email')<div class="error-msg">{{ $message }}</div>@enderror
         </div>
         <div class="form-group">
-            <label>Mot de passe</label>
+            <label>{{ __('Mot de passe') }}</label>
             <input type="password" name="password" required placeholder="••••••••">
             @error('password')<div class="error-msg">{{ $message }}</div>@enderror
         </div>
         <div class="form-check">
             <input type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-            <label for="remember">Se souvenir de moi</label>
+            <label for="remember">{{ __('Se souvenir de moi') }}</label>
         </div>
-        <button type="submit" class="btn-submit">Se connecter</button>
+        <button type="submit" class="btn-submit">{{ __('Se connecter') }}</button>
     </form>
 
     @if(Route::has('password.request'))
     <div class="footer-links">
-        <a href="{{ route('password.request') }}" class="link">Mot de passe oublié ?</a>
+        <a href="{{ route('password.request') }}" class="link">{{ __('Mot de passe oublié ?') }}</a>
     </div>
     @endif
 
     @if(Route::has('register'))
-    <div class="divider">ou</div>
+    <div class="divider">{{ __('ou') }}</div>
     <div class="footer-links">
-        Pas encore de compte ?
-        <a href="{{ route('register') }}" class="link">Créer un compte</a>
+        {{ __('Pas encore de compte ?') }}
+        <a href="{{ route('register') }}" class="link">{{ __('Créer un compte') }}</a>
     </div>
     @endif
 </div>

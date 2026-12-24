@@ -26,7 +26,7 @@ class SiteController extends Controller
             'description' => 'nullable|string',
         ]);
         $site = Site::create($data);
-        return redirect()->route('sites.show', $site)->with('success', 'Site créé avec succès.');
+        return redirect()->route('sites.show', $site)->with('success', __('Site créé avec succès.'));
     }
  
     public function show(Site $site)
@@ -50,7 +50,7 @@ class SiteController extends Controller
             'description' => 'nullable|string',
         ]);
         $site->update($data);
-        return redirect()->route('sites.show', $site)->with('success', 'Site mis à jour.');
+        return redirect()->route('sites.show', $site)->with('success', __('Site mis à jour.'));
     }
  
 }

@@ -192,7 +192,7 @@ class NavigationPathController extends Controller
         foreach ($data['segments'] as $i => $s) {
                     if (empty($s['waypoints']) && empty($s['end_point'])) {
                         return response()->json([
-                            'message' => "Le tronçon #{$i} doit avoir un tracé ou un point d'arrivée.",
+                            'message' => __("Le tronçon #:i doit avoir un tracé ou un point d'arrivée.", ['i' => $i]),
                         ], 422);
                     }
         }
@@ -221,7 +221,7 @@ class NavigationPathController extends Controller
             ]
         );
 
-        return response()->json(['id' => $path->id, 'message' => 'Tracé enregistré', 'multi' => $isMulti]);
+        return response()->json(['id' => $path->id, 'message' => __('Tracé enregistré'), 'multi' => $isMulti]);
     }
 
     /**
@@ -239,7 +239,7 @@ class NavigationPathController extends Controller
             ->where('destination_id', $data['destination_id'])
             ->delete();
 
-        return response()->json(['message' => 'Tracé réinitialisé (A* automatique)']);
+        return response()->json(['message' => __('Tracé réinitialisé (A* automatique)')]);
     }
 
     // ──────────────────────────────────────────────────────────────────
