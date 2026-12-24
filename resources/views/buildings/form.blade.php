@@ -4,7 +4,7 @@
 <div class="breadcrumb">
     <a href="#">{{ __('Sites') }}</a>
     <span class="sep">/</span>
-    <a href="{{ route('sites.show', $site) }}">{{ $site->name }}</a>
+    <a href="{{ route('plan-editor.edit', $site) }}">{{ $site->name }}</a>
     <span class="sep">/</span>
     <span>{{ isset($building) ? __('Éditer') : __('Nouveau bâtiment') }}</span>
 </div>
@@ -70,7 +70,7 @@
         <hr class="divider">
         <div class="btn-actions">
             <button type="submit" class="btn btn-primary">{{ isset($building) ? __('Enregistrer') : __('Créer le bâtiment') }}</button>
-            <a href="{{ route('sites.show', $site) }}" class="btn btn-outline">{{ __('Annuler') }}</a>
+            <a href="{{ route('plan-editor.edit', $site) }}" class="btn btn-outline">{{ __('Annuler') }}</a>
         </div>
     </form>
 </div>

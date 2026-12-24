@@ -3,12 +3,13 @@
 
 namespace App\Models;
 
+use App\Traits\HasPublicId;
 use App\Traits\HasTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class Site extends Model
 {
-    use HasTenant;
+    use HasPublicId, HasTenant;
 
     protected $fillable = [
         'user_id', 'name', 'address', 'latitude', 'longitude', 'description',

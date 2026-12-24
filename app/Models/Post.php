@@ -2,12 +2,15 @@
 // app/Models/Post.php — article du blog
 namespace App\Models;
 
+use App\Traits\HasPublicId;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Post extends Model
 {
+    use HasPublicId;
+
     protected $fillable = [
         'title', 'slug', 'locale', 'excerpt', 'body', 'cover', 'author',
         'status', 'published_at', 'meta_description',

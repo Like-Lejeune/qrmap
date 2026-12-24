@@ -31,16 +31,16 @@ class DashboardController extends Controller
                 }
 
                 return [
-                    'id'            => $site->id,
+                    'id'            => $site->public_id,
                     'name'          => $site->name,
                     'address'       => $site->address,
                     'building'      => $building?->name,
                     'floors'        => $floorsCount,
                     'destinations'  => Destination::whereIn('floor_id', $floorIds)->count(),
                     'count_qrcodes'       => QrCode::whereIn('floor_id', $floorIds)->count(),
-                    'edit_url'      => route('plan-editor.edit', $site->id),
-                    'duplicate_url' => route('plan-editor.duplicate', $site->id),
-                    'destroy_url'   => route('plan-editor.destroy', $site->id),
+                    'edit_url'      => route('plan-editor.edit', $site),
+                    'duplicate_url' => route('plan-editor.duplicate', $site),
+                    'destroy_url'   => route('plan-editor.destroy', $site),
                 ];
             });
         return view('dashboard', [

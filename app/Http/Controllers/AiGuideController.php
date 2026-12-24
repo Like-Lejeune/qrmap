@@ -71,8 +71,9 @@ class AiGuideController extends Controller
         }
 
         // ── Outil d'itinéraire : A* + descripteur (même priorité que /navigate) ──
-        $route = function (int $destId) use ($qr, $finder, $describer, $W, $D) {
-            $dest = Destination::with('floor')->find($destId);
+        $floorIds = $floors->pluck('id');
+        $route = function (int $destId) use ($qr, $finder, $describer, $W, $D, $floorIds) {
+            $dest = Destination::with('floor')->whereIn('floor_id', $floorIds)->find($destId);
             if (!$dest) return null;
             return $this->buildRoute($qr, $dest, $finder, $describer, $W, $D);
         };

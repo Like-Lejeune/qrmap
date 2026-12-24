@@ -15,11 +15,6 @@ Route::post('/v1/scan/{uuid}/guide', [AiGuideController::class, 'chat'])
 Route::get('/v1/scan/{uuid}/bundle', [NavigationBundleController::class, 'show']);
 Route::prefix('v1')->group(function () {
  
-    // Chargement dynamique des selects (admin)
-    Route::get('/sites/{site}/buildings',
-        [BuildingApiController::class, 'bySite']);
-    Route::get('/buildings/{building}/floors',
-        [BuildingApiController::class, 'floors']);
     Route::get('/scan/{uuid}/destinations', [NavigationController::class, 'destinations']);
     Route::post('/navigate', [NavigationController::class, 'navigate']);
  
@@ -38,20 +33,20 @@ Route::prefix('v1')->group(function () {
             'position'      => ['x' => $qr->pos_x, 'y' => $qr->pos_y],
             'scan_count'    => $qr->scan_count,
             'site' => $qr->site ? [
-                'id'        => $qr->site->id,
+                'id'        => $qr->site->public_id,
                 'name'      => $qr->site->name,
                 'address'   => $qr->site->address,
                 'latitude'  => $qr->site->latitude,
                 'longitude' => $qr->site->longitude,
             ] : null,
             'building' => $qr->building ? [
-                'id'           => $qr->building->id,
+                'id'           => $qr->building->public_id,
                 'name'         => $qr->building->name,
                 'floors_count' => $qr->building->floors_count,
                 'dimensions'   => $qr->building->model_3d,
             ] : null,
             'current_floor' => $qr->floor ? [
-                'id'    => $qr->floor->id,
+                'id'    => $qr->floor->public_id,
                 'level' => $qr->floor->level,
                 'label' => $qr->floor->label,
                 'rooms' => $qr->floor->rooms ?? [],
@@ -59,7 +54,7 @@ Route::prefix('v1')->group(function () {
             'all_floors' => $qr->building?->floors
                 ->sortBy('level')
                 ->map(fn($f) => [
-                    'id'    => $f->id,
+                    'id'    => $f->public_id,
                     'level' => $f->level,
                     'label' => $f->label,
                     'rooms' => $f->rooms ?? [],
@@ -67,18 +62,22 @@ Route::prefix('v1')->group(function () {
         ]);
     })->name('api.scan');
  
-    // === LISTE DES SITES (lecture seule, publique) ===
-    // GET /api/v1/sites
-    Route::get('/sites', function () {
-        return response()->json(
-            \App\Models\Site::withCount('buildings')
-                ->select('id', 'name', 'address', 'latitude', 'longitude')
-                ->get()
-        );
-    });
- 
     // === ENDPOINTS PROTÉGÉS (token Sanctum) ===
     Route::middleware('auth:sanctum')->group(function () {
+ 
+        // Sites, bâtiments et étages du compte connecté
+        Route::get('/sites', fn () => response()->json(
+            \App\Models\Site::withCount('buildings')->get()->map(fn ($s) => [
+                'id'              => $s->public_id,
+                'name'            => $s->name,
+                'address'         => $s->address,
+                'latitude'        => $s->latitude,
+                'longitude'       => $s->longitude,
+                'buildings_count' => $s->buildings_count,
+            ])
+        ));
+        Route::get('/sites/{site}/buildings', [BuildingApiController::class, 'bySite']);
+        Route::get('/buildings/{building}/floors', [BuildingApiController::class, 'floors']);
  
         // Statistiques globales
         Route::get('/stats', function () {
@@ -88,7 +87,7 @@ Route::prefix('v1')->group(function () {
                 'floors'     => \App\Models\Floor::count(),
                 'qrcodes'    => \App\Models\QrCode::count(),
                 'total_scans'=> \App\Models\QrCode::sum('scan_count'),
-                'today_scans'=> \App\Models\ScanLog::whereDate('scanned_at', today())->count(),
+                'today_scans'=> \App\Models\ScanLog::whereHas('qrCode')->whereDate('scanned_at', today())->count(),
             ]);
         });
  
@@ -97,14 +96,7 @@ Route::prefix('v1')->group(function () {
  
         // Générer un QR code via API
         Route::post('/qrcodes', function (Request $request) {
-            $data = $request->validate([
-                'site_id'        => 'required|exists:sites,id',
-                'building_id'    => 'nullable|exists:buildings,id',
-                'floor_id'       => 'nullable|exists:floors,id',
-                'location_label' => 'required|string|max:255',
-                'pos_x'          => 'nullable|numeric|min:0|max:100',
-                'pos_y'          => 'nullable|numeric|min:0|max:100',
-            ]);
+            $data = \App\Http\Controllers\QrCodeController::validated($request);
             $result = app(\App\Services\QrCodeService::class)->generate($data);
             return response()->json([
                 'uuid'      => $result['uuid'],

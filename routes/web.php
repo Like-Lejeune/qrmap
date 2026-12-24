@@ -62,9 +62,6 @@ Route::get('/demo/{scenario}', [DemoController::class, 'scan'])
     ->where('scenario', '[a-z0-9-]+')->name('demo.scan');
 Route::get('/sitemap.xml', [BlogController::class, 'sitemap'])->name('sitemap');
 
-Route::post('/plan-editor/vision', [PlanVisionController::class, 'extract'])
-    ->middleware('throttle:10,1')
-    ->name('plan-editor.vision');
 // ── AUTHENTIFICATION ──────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login',     [AuthController::class, 'showLogin'])->name('login');
@@ -85,11 +82,13 @@ Route::get('/langue/{locale}', [\App\Http\Controllers\LocaleController::class, '
     ->where('locale', 'fr|en')->name('app.locale');
 
 // ── PUBLIC (sans auth) ───────────────────────────
-Route::get('/scan/{uuid}', [ScanController::class, 'show'])->name('scan.show');
+Route::get('/scan/{uuid}', [ScanController::class, 'show'])
+    ->middleware(\App\Http\Middleware\PublicVisitor::class)->name('scan.show');
 Route::get('/offline',     fn() => view('offline'))->name('offline');
  
 // ── ADMINISTRATION (auth requise, adresse e-mail confirmée pour les nouveaux comptes) ──
-Route::middleware(['auth', \App\Http\Middleware\EnsureAccountActivated::class])->group(function () {
+// scopeBindings : l'étage doit être celui du bâtiment de l'adresse, la destination celle de l'étage…
+Route::middleware(['auth', \App\Http\Middleware\EnsureAccountActivated::class])->scopeBindings()->group(function () {
  
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -166,6 +165,9 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureAccountActivated::class])-
         Route::put('/plan-editor/{site}',       [PlanEditorController::class, 'update'])->name('plan-editor.update');
 
         Route::post('/plan-editor/import',      [PlanEditorController::class, 'import'])->name('plan-editor.import');
+        // Lecture d'un plan par l'IA : réservée aux comptes connectés
+        Route::post('/plan-editor/vision',      [PlanVisionController::class, 'extract'])
+            ->middleware('throttle:10,1')->name('plan-editor.vision');
         // Bouton « Traduire en anglais (IA) » : propose les noms anglais, sans rien enregistrer
         Route::post('/plan-editor/translate',   [PlanEditorController::class, 'translate'])
             ->middleware('throttle:10,1')->name('plan-editor.translate');
