@@ -14,12 +14,12 @@
     "rooms": [
      {
       "id": "F0R1",
-      "name": "PARKEN HRW",
+      "name": "Parking est P",
       "x": 46,
       "y": 1,
       "w": 19,
       "h": 29,
-      "name_en": "PARKEN HRW (car park)"
+      "name_en": "East car park P"
      },
      {
       "id": "F0R2",
@@ -41,30 +41,30 @@
      },
      {
       "id": "F0R4",
-      "name": "Bâtiment principal HRW",
+      "name": "Bâtiment principal",
       "x": 15,
       "y": 59,
       "w": 71,
       "h": 40,
-      "name_en": "HRW Main Building"
+      "name_en": "Main Building"
      },
      {
       "id": "F0R5",
-      "name": "Hall - EINGANG HRW",
+      "name": "Hall d'entrée",
       "x": 29,
       "y": 35,
       "w": 19,
       "h": 12,
-      "name_en": "Lobby - EINGANG HRW"
+      "name_en": "Entrance lobby"
      },
      {
       "id": "F0R6",
-      "name": "Allée FUSSWEG",
+      "name": "Allée piétonne",
       "x": 49,
       "y": 31,
       "w": 51,
       "h": 24,
-      "name_en": "FUSSWEG footpath"
+      "name_en": "Footpath"
      },
      {
       "id": "F0R7",
@@ -110,13 +110,13 @@
     "destinations": [
      {
       "id": 1,
-      "label": "PARKEN HRW",
+      "label": "Parking est P",
       "category": "service",
       "room_id": "F0R1",
       "floor_id": 41,
       "same_floor": true,
       "icon": "📍",
-      "label_en": "PARKEN HRW (car park)"
+      "label_en": "East car park P"
      },
      {
       "id": 2,
@@ -140,33 +140,33 @@
      },
      {
       "id": 4,
-      "label": "Bâtiment principal HRW",
+      "label": "Bâtiment principal",
       "category": "service",
       "room_id": "F0R4",
       "floor_id": 41,
       "same_floor": true,
       "icon": "📍",
-      "label_en": "HRW Main Building"
+      "label_en": "Main Building"
      },
      {
       "id": 5,
-      "label": "Hall - EINGANG HRW",
+      "label": "Hall d'entrée",
       "category": "service",
       "room_id": "F0R5",
       "floor_id": 41,
       "same_floor": true,
       "icon": "📍",
-      "label_en": "Lobby - EINGANG HRW"
+      "label_en": "Entrance lobby"
      },
      {
       "id": 6,
-      "label": "Allée FUSSWEG",
+      "label": "Allée piétonne",
       "category": "service",
       "room_id": "F0R6",
       "floor_id": 41,
       "same_floor": true,
       "icon": "📍",
-      "label_en": "FUSSWEG footpath"
+      "label_en": "Footpath"
      },
      {
       "id": 7,
