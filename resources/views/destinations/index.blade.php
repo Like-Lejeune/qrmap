@@ -4,7 +4,7 @@
 <div class="breadcrumb">
     <a href="#">{{ __('Sites') }}</a>
     <span class="sep">/</span>
-    <a href="{{ route('sites.show', $building->site) }}">{{ $building->site->name }}</a>
+    <a href="{{ route('plan-editor.edit', $building->site) }}">{{ $building->site->name }}</a>
     <span class="sep">/</span>
     <a href="{{ route('buildings.show', $building) }}">{{ $building->name }}</a>
     <span class="sep">/</span>

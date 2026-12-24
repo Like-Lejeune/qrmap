@@ -79,7 +79,10 @@ class NavigationController extends Controller
         ]);
 
         $qr   = QrCode::with('floor')->where('uuid', $data['uuid'])->firstOrFail();
-        $dest = Destination::with('floor')->findOrFail($data['destination_id']);
+        // Uniquement une destination du bâtiment où se trouve le QR code
+        $dest = Destination::with('floor')
+            ->whereHas('floor', fn ($q) => $q->where('building_id', $qr->floor?->building_id))
+            ->findOrFail($data['destination_id']);
 
         $sameFloor = $qr->floor_id === $dest->floor_id;
 

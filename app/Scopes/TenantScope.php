@@ -17,11 +17,7 @@ class TenantScope implements Scope
 {
     public function apply(Builder $builder, Model $model): void
     {
-        if (Tenancy::isSingle()) {
-            return; // mode dédié : pas de cloisonnement
-        }
-
-        if (auth()->check()) {
+        if (Tenancy::filters()) {
             $builder->where($model->getTable() . '.user_id', auth()->id());
         }
     }

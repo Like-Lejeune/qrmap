@@ -4,7 +4,7 @@
 <div class="breadcrumb">
     <a href="#">{{ __('Sites') }}</a>
     <span class="sep">/</span>
-    <a href="{{ route('sites.show', $building->site) }}">{{ $building->site->name }}</a>
+    <a href="{{ route('plan-editor.edit', $building->site) }}">{{ $building->site->name }}</a>
     <span class="sep">/</span>
     <span>{{ $building->name }}</span>
 </div>
@@ -16,7 +16,7 @@
     </div>
     <div class="btn-actions">
         <a href="{{ route('buildings.floors.create', $building) }}" class="btn btn-primary">{{ __('+ Étage') }}</a>
-        <a href="{{ route('qrcodes.create', ['building_id' => $building->id]) }}" class="btn btn-outline">{{ __('+ QR Code') }}</a>
+        <a href="{{ route('qrcodes.create', ['building_id' => $building->public_id]) }}" class="btn btn-outline">{{ __('+ QR Code') }}</a>
         <a href="{{ route('sites.buildings.edit', [$building->site, $building]) }}" class="btn btn-outline">{{ __('Éditer') }}</a>
     </div>
 </div>
@@ -170,7 +170,7 @@
 {{-- ONGLET QR CODES --}}
 <div id="pane-qrcodes" style="display: none;">
     <div style="margin-bottom: 1rem;">
-        <a href="{{ route('qrcodes.create', ['building_id' => $building->id]) }}" class="btn btn-primary">{{ __('+ Générer un QR Code') }}</a>
+        <a href="{{ route('qrcodes.create', ['building_id' => $building->public_id]) }}" class="btn btn-primary">{{ __('+ Générer un QR Code') }}</a>
     </div>
     @if($building->qrCodes->isEmpty())
     <div class="card" style="text-align: center; padding: 2rem;">

@@ -29,7 +29,7 @@
         </div>
         <div class="card-grid">
             @foreach($sites as $site)
-            <a href="{{ route('sites.show', $site) }}" style="text-decoration:none;">
+            <a href="{{ route('plan-editor.edit', $site) }}" style="text-decoration:none;">
                 <div class="card">
                     <div class="card-title">@highlight($site->name, request('q'))</div>
                     <div class="card-meta">{{ $site->address ?? __('Adresse non renseignée') }}</div>

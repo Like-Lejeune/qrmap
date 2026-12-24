@@ -90,6 +90,7 @@ class FloorController extends Controller
 
     public function destroy(Building $building, Floor $floor)
     {
+        $floor->qrCodes()->delete();   // sinon la base refuse la suppression (comme dans l'éditeur)
         $floor->delete();
         return redirect()->route('buildings.show', $building)
             ->with('success', __('Étage supprimé.'));

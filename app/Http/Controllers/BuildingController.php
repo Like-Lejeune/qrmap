@@ -99,7 +99,8 @@ class BuildingController extends Controller
  
     public function destroy(Site $site, Building $building)
     {
+        $building->qrCodes()->delete();   // sinon la base refuse la suppression (comme dans l'éditeur)
         $building->delete();
-        return redirect()->route('sites.show', $site)->with('success', __('Bâtiment supprimé.'));
+        return redirect()->route('plan-editor.index')->with('success', __('Bâtiment supprimé.'));
     }
 }

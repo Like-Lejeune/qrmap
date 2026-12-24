@@ -33,16 +33,17 @@ class PlanEditorController extends Controller
                 }
 
                 return [
-                    'id'            => $site->id,
+                    'id'            => $site->public_id,
                     'name'          => $site->name,
                     'address'       => $site->address,
                     'building'      => $building?->name,
                     'floors'        => $floorsCount,
                     'destinations'  => Destination::whereIn('floor_id', $floorIds)->count(),
                     'qrcodes'       => QrCode::whereIn('floor_id', $floorIds)->count(),
-                    'edit_url'      => route('plan-editor.edit', $site->id),
-                    'duplicate_url' => route('plan-editor.duplicate', $site->id),
-                    'destroy_url'   => route('plan-editor.destroy', $site->id),
+                    'edit_url'      => route('plan-editor.edit', $site),
+                    'duplicate_url' => route('plan-editor.duplicate', $site),
+                    'destroy_url'   => route('plan-editor.destroy', $site),
+                    'paths_url'     => route('paths.editor', $site),
                 ];
             });
 
@@ -74,7 +75,7 @@ class PlanEditorController extends Controller
     {
         return view('admin.plan-editor', [
             'initial' => $this->siteToEditorPayload($site),
-            'siteId'  => $site->id,
+            'siteId'  => $site->public_id,
         ]);
     }
 
@@ -88,7 +89,7 @@ class PlanEditorController extends Controller
         $result = $this->persistNewSite($data, $service);
 
         return response()->json([
-            'site_id'  => $result['site']->id,
+            'site_id'  => $result['site']->public_id,
             'qrcodes'  => $result['qrs'],
             'message'  => __('Plan enregistré'),
         ], 201);
@@ -143,7 +144,7 @@ class PlanEditorController extends Controller
 
         // 4a) Import DANS un site existant → mise à jour (préserve les QR existants)
         if ($request->filled('target_site_id')) {
-            $target = Site::find($request->input('target_site_id'));
+            $target = Site::findByPublicId($request->input('target_site_id'));
             if (!$target) {
                 return $this->importError($request, 'Site cible introuvable.');
             }
@@ -176,12 +177,12 @@ class PlanEditorController extends Controller
 
             if ($request->expectsJson()) {
                 return response()->json([
-                    'site_id'  => $target->id,
-                    'edit_url' => route('plan-editor.edit', $target->id),
+                    'site_id'  => $target->public_id,
+                    'edit_url' => route('plan-editor.edit', $target),
                     'message'  => __('Plan importé dans le site existant'),
                 ]);
             }
-            return redirect()->route('plan-editor.edit', $target->id)
+            return redirect()->route('plan-editor.edit', $target)
                 ->with('success', __('Plan importé dans le site existant.'));
         }
 
@@ -191,14 +192,14 @@ class PlanEditorController extends Controller
         // Réponse : JSON pour fetch, redirection pour soumission de formulaire classique
         if ($request->expectsJson()) {
             return response()->json([
-                'site_id'  => $result['site']->id,
-                'edit_url' => route('plan-editor.edit', $result['site']->id),
+                'site_id'  => $result['site']->public_id,
+                'edit_url' => route('plan-editor.edit', $result['site']),
                 'message'  => __('Plan importé'),
             ], 201);
         }
 
         return redirect()
-            ->route('plan-editor.edit', $result['site']->id)
+            ->route('plan-editor.edit', $result['site'])
             ->with('success', __('Plan importé avec succès.'));
     }
 
@@ -269,7 +270,7 @@ class PlanEditorController extends Controller
         });
 
         return response()->json([
-            'site_id' => $site->id,
+            'site_id' => $site->public_id,
             'qrcodes' => $result['qrs'],
             'message' => __('Plan mis à jour'),
         ]);
@@ -358,8 +359,8 @@ class PlanEditorController extends Controller
         });
 
         return response()->json([
-            'site_id'  => $newSite->id,
-            'edit_url' => route('plan-editor.edit', $newSite->id),
+            'site_id'  => $newSite->public_id,
+            'edit_url' => route('plan-editor.edit', $newSite),
             'message'  => __('Site dupliqué'),
         ], 201);
     }
@@ -495,7 +496,11 @@ class PlanEditorController extends Controller
             $floor = $floorsByLevel[$q['floor_level']] ?? null;
             if (!$floor) continue;
  
-            $existing = !empty($q['db_id']) ? QrCode::find($q['db_id']) : null;
+            // Uniquement un QR déjà posé sur CE plan : importer le plan d'un autre site
+            // ne doit jamais lui retirer ses QR codes déjà imprimés
+            $existing = !empty($q['db_id'])
+                ? QrCode::whereIn('floor_id', $keptFloorIds)->find($q['db_id'])
+                : null;
  
             if ($existing) {
                 $existing->update([
@@ -620,7 +625,6 @@ class PlanEditorController extends Controller
     private function rules(): array
     {
         return [
-            'target_site_id'          => 'nullable|integer|exists:sites,id',
             'site'                    => 'required|array',
             'site.name'               => 'required|string|max:255',
             'site.address'            => 'nullable|string|max:255',

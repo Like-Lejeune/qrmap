@@ -28,8 +28,8 @@ class NavigationPathController extends Controller
             foreach ($building->floors->sortBy('level') as $floor) {
                 foreach (QrCode::where('floor_id', $floor->id)->get() as $qr) {
                     $origins->push([
-                        'id'          => $qr->id,
-                        'label'       => $qr->location_label ?? ('QR #' . $qr->id),
+                        'id'          => $qr->public_id,
+                        'label'       => $qr->location_label ?? ('QR ' . substr($qr->uuid, 0, 8)),
                         'floor_level' => $floor->level,
                         'x'           => $qr->pos_x,
                         'y'           => $qr->pos_y,
@@ -38,7 +38,7 @@ class NavigationPathController extends Controller
                 foreach ($floor->destinations as $d) {
                     $room = $this->resolveRoom($floor, $d);
                     $dests->push([
-                        'id'          => $d->id,
+                        'id'          => $d->public_id,
                         'label'       => $d->label,
                         'floor_level' => $floor->level,
                         'x'           => $room['cx'] ?? null,
@@ -62,13 +62,7 @@ class NavigationPathController extends Controller
      */
     public function compute(Request $request, AStarPathfinder $astar): JsonResponse
     {
-        $data = $request->validate([
-            'qr_code_id'     => 'required|exists:qr_codes,id',
-            'destination_id' => 'required|exists:destinations,id',
-        ]);
-
-        $qr   = QrCode::with('floor')->findOrFail($data['qr_code_id']);
-        $dest = Destination::with('floor')->findOrFail($data['destination_id']);
+        [$qr, $dest] = $this->endpoints($request);
 
         $existing = NavigationPath::where('qr_code_id', $qr->id)
             ->where('destination_id', $dest->id)->first();
@@ -173,9 +167,8 @@ class NavigationPathController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        [$qr, $dest] = $this->endpoints($request);
         $data = $request->validate([
-            'qr_code_id'                => 'required|exists:qr_codes,id',
-            'destination_id'            => 'required|exists:destinations,id',
             'segments'                  => 'required|array|min:1',
             'segments.*.floor_id'       => 'nullable|integer',
             'segments.*.role'           => 'nullable|string|max:32',
@@ -210,7 +203,7 @@ class NavigationPathController extends Controller
         $first   = $segments[0];
 
         $path = NavigationPath::updateOrCreate(
-            ['qr_code_id' => $data['qr_code_id'], 'destination_id' => $data['destination_id']],
+            ['qr_code_id' => $qr->id, 'destination_id' => $dest->id],
             [
                 // Compat mono-étage : 1er tronçon dans waypoints/smooth
                 'waypoints' => $first['waypoints'],
@@ -230,19 +223,33 @@ class NavigationPathController extends Controller
      */
     public function destroy(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'qr_code_id'     => 'required|integer',
-            'destination_id' => 'required|integer',
-        ]);
+        [$qr, $dest] = $this->endpoints($request);
 
-        NavigationPath::where('qr_code_id', $data['qr_code_id'])
-            ->where('destination_id', $data['destination_id'])
+        NavigationPath::where('qr_code_id', $qr->id)
+            ->where('destination_id', $dest->id)
             ->delete();
 
         return response()->json(['message' => __('Tracé réinitialisé (A* automatique)')]);
     }
 
     // ──────────────────────────────────────────────────────────────────
+
+    /**
+     * Départ (QR) et arrivée (destination) demandés : ils doivent appartenir au compte
+     * connecté et au même bâtiment.
+     *
+     * @return array{0: QrCode, 1: Destination}
+     */
+    private function endpoints(Request $request): array
+    {
+        $request->validate(['qr_code_id' => 'required|string', 'destination_id' => 'required|string']);
+
+        $qr   = QrCode::findByPublicId($request->input('qr_code_id'));
+        $dest = Destination::findByPublicId($request->input('destination_id'));
+        abort_unless($qr?->floor && $dest && $qr->floor->building_id === $dest->floor->building_id, 404);
+
+        return [$qr, $dest];
+    }
 
     private function resolveRoom($floor, Destination $dest): array
     {

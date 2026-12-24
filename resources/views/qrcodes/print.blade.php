@@ -17,7 +17,7 @@
             <select id="filter-site" onchange="filterQR()" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;outline:none;">
                 <option value="">{{ __('Tous les sites') }}</option>
                 @foreach($sites as $site)
-                <option value="{{ $site->id }}">{{ $site->name }}</option>
+                <option value="{{ $site->public_id }}">{{ $site->name }}</option>
                 @endforeach
             </select>
         </div>
@@ -40,7 +40,7 @@
 {{-- GRILLE QR CODES --}}
 <div id="qr-grid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1rem;">
     @forelse($qrcodes as $qr)
-    <div class="qr-item card" data-site="{{ $qr->site_id }}" data-id="{{ $qr->id }}"
+    <div class="qr-item card" data-site="{{ $qr->site?->public_id }}" data-id="{{ $qr->public_id }}"
          onclick="toggleSelect(this)"
          style="cursor:pointer; text-align:center; transition:all 0.15s; user-select:none;">
 

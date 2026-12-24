@@ -47,6 +47,7 @@ class ExportController extends Controller
     public function scanLogsCsv(): Response
     {
         $logs = ScanLog::with(['qrCode.site', 'qrCode.building'])
+            ->whereHas('qrCode')   // QrCode est limité au compte connecté
             ->orderByDesc('scanned_at')
             ->limit(50000)
             ->get();
@@ -79,7 +80,7 @@ class ExportController extends Controller
  
         $headers = [
             'Content-Type'        => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="' .'"\"'.Str::slug($site->name) . '_qrcodes.csv"',
+            'Content-Disposition' => 'attachment; filename="' . Str::slug($site->name) . '_qrcodes.csv"',
         ];
  
         $csv = $this->buildCsv(

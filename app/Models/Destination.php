@@ -3,11 +3,20 @@
 
 namespace App\Models;
 
+use App\Scopes\ParentTenantScope;
+use App\Traits\HasPublicId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Destination extends Model
 {
+    use HasPublicId;
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new ParentTenantScope(Floor::class, 'floor_id'));
+    }
+
     protected $fillable = [
         'floor_id', 'room_id', 'label', 'label_en',
         'category', 'description', 'description_en', 'sort_order', 'is_active',
