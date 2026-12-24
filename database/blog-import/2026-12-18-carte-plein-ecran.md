@@ -3,7 +3,7 @@ title: La carte QRMap passe en plein écran
 date: 2026-12-18
 excerpt: Une carte qui occupe tout l'écran, une caméra qui suit chaque étape et des gestes fluides : ce qui change pour vos visiteurs, et pourquoi.
 author: Équipe QRMap
-cover: /images/vitrine/hero.jpg
+cover: /images/vitrine/trajet-virage-fr.jpg
 ---
 
 Jusqu'ici, le plan de QRMap tenait dans un cadre au milieu de la page. Il faisait le travail, mais sur un petit téléphone il fallait plisser les yeux pour suivre son trajet. Pour un service dont le but est d'éviter qu'on se perde, ce n'était pas acceptable.

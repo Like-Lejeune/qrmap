@@ -233,7 +233,7 @@
         });
 
         // ── 2. Pièces pleines ; départ et arrivée « à murs » ──
-        const destIdx = destRoomIndex(rooms, to, solidEnd);
+        const destIdx = plan.probe ? null : destRoomIndex(rooms, to, solidEnd);   // probe : grille seule, pour walkable()
         const inner = function (a, b) {      // la zone a est entièrement dans la pièce b
             return a.bx >= b.bx - .01 && a.by >= b.by - .01 && a.bx + a.bw <= b.bx + b.bw + .01 && a.by + a.bh <= b.by + b.bh + .01;
         };
@@ -307,6 +307,8 @@
                     }
                 }
         });
+
+        if (plan.probe) { owner[start] = -1; return { nx, ny, c, owner, isVoid, start, shapes, zones, outline }; }
 
         // Cibles : les portes de la pièce, ou le point demandé
         let targets = [{ x: num(to.x), y: num(to.y) }];
@@ -431,6 +433,104 @@
         const out = [];
         for (let i = n - 1; i >= 0; i = back[i]) out.push({ x: phpRound(pts[i][0] / W * 100, 2), y: phpRound(pts[i][1] / D * 100, 2) });
         return out.reverse();
+    }
+
+    /**
+     * Où peut-on marcher ? Carte affichée dans l'éditeur, avec les règles du calcul v3.
+     *
+     * starts : points de départ en % (QR codes, ascenseurs).
+     * @returns {
+     *   nx, ny, c,
+     *   cells : par case, 0 rien, 1 accessible, 2 libre mais isolé, 3 hors des zones (évité), 4 trop étroit
+     *   rooms : par pièce, 'ok' | 'nodoor' (accessible, sans porte) | 'blocked' | 'closed' (zone interdite)
+     *   reach : par départ, une carte des cases atteintes
+     * }
+     */
+    function walkable(rooms, plan, starts) {
+        rooms = rooms || [];
+        const p = { outline: plan.outline || null, w: num(plan.w), d: num(plan.d), probe: true };
+        const base = search3(rooms, { x: -1e6, y: -1e6 }, { x: -1e6, y: -1e6 }, true, p, false);
+        const { nx, ny, c, shapes, zones, outline } = base, N = nx * ny;
+        const next = function (owner, k, fn) {                 // mêmes déplacements que la recherche
+            const x = k % nx, y = (k - x) / nx;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const x2 = x + dx, y2 = y + dy;
+                if (x2 < 0 || y2 < 0 || x2 >= nx || y2 >= ny) continue;
+                if (dx && dy && (owner[y * nx + x2] !== -1 || owner[y2 * nx + x] !== -1)) continue;
+                fn(y2 * nx + x2);
+            }
+        };
+        const grids = [];
+        const reach = (starts || []).map(function (s) {
+            const seen = new Uint8Array(N);
+            [false, true].forEach(function (anyExit) {         // porte principale, sinon les autres portes
+                const g = search3(rooms, s, s, true, p, anyExit), stack = [g.start], mine = new Uint8Array(N);
+                mine[g.start] = 1;
+                while (stack.length) {
+                    const k = stack.pop(); seen[k] = 1;
+                    next(g.owner, k, function (k2) { if (!mine[k2] && g.owner[k2] === -1) { mine[k2] = 1; stack.push(k2); } });
+                }
+                grids.push({ owner: g.owner, seen: mine });
+            });
+            return seen;
+        });
+        const any = new Uint8Array(N);
+        reach.forEach(r => { for (let k = 0; k < N; k++) if (r[k]) any[k] = 1; });
+
+        // Une pièce est accessible si l'une de ses portes touche une case atteinte
+        const touches = function (region) {
+            return grids.some(function (g) {
+                const own = g.owner.slice(); region.forEach(k => { own[k] = -1; });
+                return region.some(function (k) {
+                    if (g.seen[k]) return true;
+                    let hit = false; next(own, k, k2 => { if (g.seen[k2]) hit = true; }); return hit;
+                });
+            });
+        };
+        const within = function (x0, y0, x1, y1, test) {
+            const out = [];
+            for (let j = Math.max(0, Math.floor(y0 / c)); j <= Math.min(ny - 1, Math.floor(y1 / c)); j++)
+                for (let i = Math.max(0, Math.floor(x0 / c)); i <= Math.min(nx - 1, Math.floor(x1 / c)); i++) {
+                    const x = (i + .5) * c, y = (j + .5) * c;
+                    if (test(x, y, j * nx + i)) out.push(j * nx + i);
+                }
+            return out;
+        };
+        const doorR = Math.max(.6, 1.5 * c);
+        // Vérification par la vraie recherche (cas douteux : pièce sans porte, ou jugée inaccessible),
+        // dans une limite de temps pour que l'éditeur reste fluide sur un très grand plan
+        const t0 = Date.now(), real = { outline: p.outline, w: p.w, d: p.d };
+        const check = function (room, guess) {
+            if (Date.now() - t0 > 800) return guess;
+            const solid = hasDoor(room), to = targetPoint(room);
+            return (starts || []).some(f => search3(rooms, f, to, solid, real, false) || search3(rooms, f, to, solid, real, true));
+        };
+        const status = rooms.map(function (room, i) {
+            const s = shapes[i];
+            if (zones[i] === 'block') return 'closed';
+            const free = within(s.x, s.y, s.x + s.w, s.y + s.h, (x, y, k) => inShape(s, x, y) && (base.owner[k] === -1 || base.owner[k] === i));
+            if (zones[i] !== 'room') return free.some(k => any[k]) ? 'ok' : 'blocked';
+            const doors = doorsOf(room);
+            if (!doors.length) return check(room, touches(free)) ? 'nodoor' : 'blocked';
+            const near = doors.some(function (d) {
+                const x = d.x / 100 * p.w, y = d.y / 100 * p.d, r = d.w !== null ? Math.max(doorR, d.w / 100 * p.w / 2) : doorR;
+                const region = within(x - r, y - r, x + r, y + r, (a, b) => (a - x) * (a - x) + (b - y) * (b - y) <= r * r && !(outline && !inPoly(outline, a, b)));
+                const gx = Math.max(0, Math.min(nx - 1, Math.floor(x / c))), gy = Math.max(0, Math.min(ny - 1, Math.floor(y / c)));
+                region.push(gy * nx + gx);                      // la case de la porte est toujours ouverte
+                return touches(region);
+            });
+            return near || check(room, false) ? 'ok' : 'blocked';
+        });
+
+        const cells = new Uint8Array(N);
+        for (let k = 0; k < N; k++) {
+            const x = (k % nx + .5) * c, y = (Math.floor(k / nx) + .5) * c;
+            if (any[k]) cells[k] = !outline && base.isVoid[k] && base.owner[k] === -1 ? 3 : 1;
+            else if (base.owner[k] === -1) cells[k] = !outline && base.isVoid[k] ? 0 : 2;
+            else if (base.owner[k] === -2 && (!outline || inPoly(outline, x, y))) cells[k] = 4;
+        }
+        return { nx, ny, c, cells, rooms: status, reach };
     }
 
     /** plan : { outline, w, d } ; sans plan, seul l'ancien calcul (v2) est utilisé. */
@@ -795,7 +895,7 @@
 
     return {
         GRID, OPEN_KEYWORDS, CONNECTOR_KEYWORDS,
-        find, simplify, isOpenZone, zoneOf, roomCenter, doorsOf, doorOf, hasDoor, targetPoint,
+        find, walkable, simplify, isOpenZone, zoneOf, roomCenter, doorsOf, doorOf, hasDoor, targetPoint,
         snapToEdge, findConnectorRoom, route,
     };
 });

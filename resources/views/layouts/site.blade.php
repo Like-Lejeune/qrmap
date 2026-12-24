@@ -72,6 +72,7 @@ input[type=range]{height:24px}
 .prose li{margin:6px 0}
 .prose a{color:#0f7a3a;text-decoration:underline;text-underline-offset:3px}
 .prose strong{color:#10141b}
+.prose img{display:block;max-width:100%;height:auto;border-radius:16px;margin:24px 0 0}
 .prose blockquote{margin:24px 0 0;padding:4px 0 4px 20px;border-left:3px solid #0f7a3a;color:#4a5260}
 .prose table{width:100%;border-collapse:collapse;margin:20px 0 0;font-size:15px}
 .prose th,.prose td{text-align:left;padding:10px 12px;border-bottom:1px solid #d6ddd3;vertical-align:top}

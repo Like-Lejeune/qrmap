@@ -3,7 +3,7 @@ title: The QRMap map goes full screen
 date: 2026-12-18
 excerpt: A map that fills the whole screen, a camera that follows every step and smooth gestures: what changes for your visitors, and why.
 author: QRMap team
-cover: /images/vitrine/hero.jpg
+cover: /images/vitrine/trajet-virage-en.jpg
 ---
 
 Until now, the QRMap floor plan sat in a frame in the middle of the page. It did the job, but on a small phone you had to squint to follow your route. For a service whose whole purpose is to stop people getting lost, that wasn't good enough.
