@@ -1,24 +1,23 @@
 @extends('layouts.app')
-@section('title', 'Sites — QRMap')
-
+@section('title', __('Sites — QRMap'))
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-title">Sites</h1>
-        <p class="page-sub">{{ $sites->total() }} site(s) enregistré(s)</p>
+        <h1 class="page-title">{{ __('Sites') }}</h1>
+        <p class="page-sub">{{ $sites->total() }} {{ __('site(s) enregistré(s)') }}</p>
     </div>
-    <a href="{{ route('sites.create') }}" class="btn btn-primary">+ Nouveau site</a>
+    <a href="{{ route('sites.create') }}" class="btn btn-primary">{{ __('+ Nouveau site') }}</a>
 </div>
 
 <div class="table-wrap">
     <table>
         <thead>
             <tr>
-                <th>Nom du site</th>
-                <th>Adresse</th>
-                <th>Bâtiments</th>
-                <th>QR Codes</th>
-                <th>Actions</th>
+                <th>{{ __('Nom du site') }}</th>
+                <th>{{ __('Adresse') }}</th>
+                <th>{{ __('Bâtiments') }}</th>
+                <th>{{ __('QR Codes') }}</th>
+                <th>{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -34,11 +33,11 @@
                 <td><span class="badge badge-green">{{ $site->qr_codes_count }}</span></td>
                 <td>
                     <div class="btn-actions">
-                        <a href="{{ route('sites.show', $site) }}" class="btn btn-outline btn-sm">Voir</a>
-                        <a href="{{ route('sites.edit', $site) }}" class="btn btn-outline btn-sm">Éditer</a>
+                        <a href="{{ route('sites.show', $site) }}" class="btn btn-outline btn-sm">{{ __('Voir') }}</a>
+                        <a href="{{ route('sites.edit', $site) }}" class="btn btn-outline btn-sm">{{ __('Éditer') }}</a>
                         <form method="POST" action="{{ route('sites.destroy', $site) }}" onsubmit="return confirm('Supprimer ce site ?')">
                             @csrf @method('DELETE')
-                            <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                            <button type="submit" class="btn btn-danger btn-sm">{{ __('Supprimer') }}</button>
                         </form>
                     </div>
                 </td>
@@ -46,7 +45,7 @@
             @empty
             <tr>
                 <td colspan="5" style="text-align: center; padding: 3rem; color: var(--muted);">
-                    Aucun site. <a href="{{ route('sites.create') }}" style="color: var(--accent);">Créer le premier</a>
+                    {{ __('Aucun site.') }} <a href="{{ route('sites.create') }}" style="color: var(--accent);">{{ __('Créer le premier') }}</a>
                 </td>
             </tr>
             @endforelse

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>QRMap — Éditeur de tracé</title>
+<title>{{ __('QRMap — Éditeur de tracé') }}</title>
 <script>
     window.__PATHS__ = {
         origins:   @json($origins),
@@ -112,57 +112,59 @@
     .stat{font-family:var(--mono);font-size:11px;color:var(--muted)}
     ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:6px;border:2px solid var(--bg2)}
 </style>
+    @include('partials.js-i18n')
 </head>
 <body>
 <div class="app">
     <div class="topbar">
-        <div class="brand">QRMap <small>Éditeur de tracé</small></div>
+        <div class="brand">QRMap <small>{{ __('Éditeur de tracé') }}</small></div>
         <div class="top-actions">
-            <button class="tbtn" onclick="toggleTheme()" aria-label="Basculer le thème" title="Thème clair / sombre" style="margin-right:4px">
+            @include('partials.lang-switch', ['style' => 'margin-right:6px'])
+            <button class="tbtn" onclick="toggleTheme()" aria-label="{{ __('Basculer le thème') }}" title="{{ __('Thème clair / sombre') }}" style="margin-right:4px">
                 <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></svg>
             </button>
-            <a class="btn" href="{{ route('plan-editor.index') }}" style="width:auto;margin:0;padding:9px 14px">← Plans</a>
-            <button class="btn accent" id="saveBtn" style="width:auto;margin:0;padding:9px 18px" disabled>Enregistrer le tracé</button>
+            <a class="btn" href="{{ route('plan-editor.index') }}" style="width:auto;margin:0;padding:9px 14px">{{ __('← Plans') }}</a>
+            <button class="btn accent" id="saveBtn" style="width:auto;margin:0;padding:9px 18px" disabled>{{ __('Enregistrer le tracé') }}</button>
         </div>
     </div>
 
     <div class="panel">
-        <div class="sec">Trajet</div>
-        <label class="f">Origine (QR)</label>
+        <div class="sec">{{ __('Trajet') }}</div>
+        <label class="f">{{ __('Origine (QR)') }}</label>
         <select class="f" id="originSel"></select>
-        <label class="f">Destination</label>
+        <label class="f">{{ __('Destination') }}</label>
         <select class="f" id="destSel"></select>
-        <button class="btn accent" id="computeBtn">↻ Calculer le chemin (A*)</button>
+        <button class="btn accent" id="computeBtn">{{ __('↻ Calculer le chemin (A*)') }}</button>
 
         <div id="legsBlock" style="display:none">
-            <div class="sec">Tronçons (multi-étage)</div>
+            <div class="sec">{{ __('Tronçons (multi-étage)') }}</div>
             <div class="legs" id="legsList"></div>
         </div>
 
-        <div class="sec">Édition du tronçon</div>
-        <label class="chk"><input type="checkbox" id="smoothChk"> Lisser la courbe</label>
+        <div class="sec">{{ __('Édition du tronçon') }}</div>
+        <label class="chk"><input type="checkbox" id="smoothChk"> {{ __('Lisser la courbe') }}</label>
         <div class="row" style="margin-top:10px">
-            <button class="btn ghost" id="resetBtn">Réinitialiser (A*)</button>
-            <button class="btn ghost" id="clearSelBtn">Désélectionner</button>
+            <button class="btn ghost" id="resetBtn">{{ __('Réinitialiser (A*)') }}</button>
+            <button class="btn ghost" id="clearSelBtn">{{ __('Désélectionner') }}</button>
         </div>
-        <button class="btn danger" id="deleteBtn" style="margin-top:8px">Supprimer le tracé enregistré</button>
+        <button class="btn danger" id="deleteBtn" style="margin-top:8px">{{ __('Supprimer le tracé enregistré') }}</button>
 
         <div class="help">
-            <b>Déplacer</b> : glisse un point (libre). La <b>destination ★</b> est déplaçable, le <b>QR</b> et l'<b>ascenseur ↕</b> sont fixes.<br>
-            <b>Ajouter</b> : survole un segment, ou double-clic sur la ligne.<br>
-            <b>Supprimer</b> : sélectionne + <kbd>Suppr</kbd>, ou clic droit.<br>
-            <b>Portes</b> : ● porte, ◎ porte principale. Si la pièce d'arrivée a des portes, le calcul vise la plus rapide d'accès et la ★ reste toujours sur une porte ; sans porte, elle va au centre.
+            {!! __('<b>Déplacer</b> : glisse un point (libre). La <b>destination ★</b> est déplaçable, le <b>QR</b> et l\'<b>ascenseur ↕</b> sont fixes.') !!}<br>
+            {!! __('<b>Ajouter</b> : survole un segment, ou double-clic sur la ligne.') !!}<br>
+            {!! __('<b>Supprimer</b> : sélectionne + <kbd>Suppr</kbd>, ou clic droit.') !!}<br>
+            {!! __('<b>Portes</b> : ● porte, ◎ porte principale. Si la pièce d\'arrivée a des portes, le calcul vise la plus rapide d\'accès et la ★ reste toujours sur une porte ; sans porte, elle va au centre.') !!}
         </div>
 
-        <div class="sec">Infos</div>
-        <div class="stat" id="stat">— points</div>
+        <div class="sec">{{ __('Infos') }}</div>
+        <div class="stat" id="stat">{{ __('— points') }}</div>
     </div>
 
     <div class="stage">
         <div class="stage-bar">
-            <span class="pill" id="statusPill">Prêt</span>
-            <span id="hint">Choisis un trajet puis « Calculer le chemin ».</span>
+            <span class="pill" id="statusPill">{{ __('Prêt') }}</span>
+            <span id="hint">{{ __('Choisis un trajet puis « Calculer le chemin ».') }}</span>
         </div>
         <div class="canvas-wrap">
             <svg class="editor" id="svg" viewBox="0 0 900 600"></svg>
@@ -214,8 +216,8 @@ const norm = wp => (wp||[]).map(p => Array.isArray(p) ? [p[0],p[1]] : [p.x,p.y])
 
 // ---- Compute ----
 $('#computeBtn').onclick=async()=>{
-    if(!origin||!dest){toast('Choisis une origine et une destination');return;}
-    $('#statusPill').textContent='Calcul…';
+    if(!origin||!dest){toast(__t('Choisis une origine et une destination'));return;}
+    $('#statusPill').textContent=__t('Calcul…');
     try{
         const url=`${CFG.computeUrl}?qr_code_id=${origin.id}&destination_id=${dest.id}`;
         const res=await fetch(url,{headers:{'Accept':'application/json','X-CSRF-TOKEN':CSRF}});
@@ -234,10 +236,10 @@ $('#computeBtn').onclick=async()=>{
         segIdx=0;
         buildLegs();
         loadSegment(0);
-        $('#statusPill').textContent = existsInDb ? 'Tracé enregistré chargé' : (isMulti?'Calculé — 2 tronçons':'Calculé (A*)');
-        $('#hint').textContent = isMulti ? 'Édite chaque tronçon, puis enregistre.' : 'Déplace/ajoute/supprime des points, puis enregistre.';
+        $('#statusPill').textContent = existsInDb ? __t('Tracé enregistré chargé') : (isMulti?__t('Calculé — 2 tronçons'):__t('Calculé (A*)'));
+        $('#hint').textContent = isMulti ? __t('Édite chaque tronçon, puis enregistre.') : __t('Déplace/ajoute/supprime des points, puis enregistre.');
         $('#saveBtn').disabled=false;
-    }catch(e){$('#statusPill').textContent='Erreur';toast('Échec du calcul : '+e.message);}
+    }catch(e){$('#statusPill').textContent=__t('Erreur');toast(__t('Échec du calcul :')+' '+e.message);}
 };
 
 // ---- Sélecteur de tronçons ----
@@ -247,12 +249,12 @@ function buildLegs(){
     block.style.display='block';
     list.innerHTML='';
     allSegments.forEach((s,i)=>{
-        const roleTxt = s.role==='vers_connecteur' ? '→ ascenseur/escalier'
-                      : s.role==='depuis_connecteur' ? 'ascenseur → destination'
-                      : '→ destination';
+        const roleTxt = s.role==='vers_connecteur' ? __t('→ ascenseur/escalier')
+                      : s.role==='depuis_connecteur' ? __t('ascenseur → destination')
+                      : __t('→ destination');
         const el=document.createElement('div');
         el.className='leg'+(i===segIdx?' on':'');
-        el.innerHTML=`<div class="ln">${i+1}</div><div class="lt">${s.floor_label||('Niveau '+i)}<br><small>${roleTxt}</small></div>${s._edited?'<div class="edited" title="modifié"></div>':''}`;
+        el.innerHTML=`<div class="ln">${i+1}</div><div class="lt">${s.floor_label||(__t('Niveau')+' '+i)}<br><small>${roleTxt}</small></div>${s._edited?'<div class="edited" title="'+__t('modifié')+'"></div>':''}`;
         el.onclick=()=>{saveAnchorsToSeg();segIdx=i;buildLegs();loadSegment(i);};
         list.appendChild(el);
     });
@@ -329,7 +331,7 @@ function render(){
     // Portes des pièces (● porte, ◎ porte principale) — l'arrivée ★ s'y aimante
     allDoors().forEach(d=>{
         const g=add('g',{});
-        add('title',{},g).textContent=(d.main?'Porte principale':'Porte')+(d.room?' — '+d.room:'');
+        add('title',{},g).textContent=(d.main?__t('Porte principale'):__t('Porte'))+(d.room?' — '+d.room:'');
         add('circle',{class:'door',cx:pxX(d.x),cy:pxY(d.y),r:5},g);
         if(d.main)add('circle',{class:'door-main',cx:pxX(d.x),cy:pxY(d.y),r:9},g);
         if(snapDoor===d.key)add('circle',{class:'door-snap',cx:pxX(d.x),cy:pxY(d.y),r:15},g);
@@ -357,7 +359,7 @@ function render(){
         drawEndpoints();
     }
     const s=curSeg();
-    $('#stat').textContent = anchors.length ? `${anchors.length} points · ${smoothCur()?'lissé':'droit'}${existsInDb?' · enregistré':''}${s&&s.editable_end?' · ★ déplaçable':''}` : '— points';
+    $('#stat').textContent = anchors.length ? `${anchors.length} ${__t('points')} · ${smoothCur()?__t('lissé'):__t('droit')}${existsInDb?' · '+__t('enregistré'):''}${s&&s.editable_end?' · ★ '+__t('déplaçable'):''}` : '— points';
 }
 
 function drawEndpoints(){
@@ -415,7 +417,7 @@ svg.addEventListener('pointerup',()=>{
         if(ds.length){
             const p=anchors[last];
             const d=ds.reduce((a,b)=>Math.hypot(b.x-p[0],b.y-p[1])<Math.hypot(a.x-p[0],a.y-p[1])?b:a);
-            if(d.x!==p[0]||d.y!==p[1]){anchors[last]=[d.x,d.y];saveAnchorsToSeg();toast('Arrivée placée sur la porte la plus proche');}
+            if(d.x!==p[0]||d.y!==p[1]){anchors[last]=[d.x,d.y];saveAnchorsToSeg();toast(__t('Arrivée placée sur la porte la plus proche'));}
         }
     }
     drag=null;snapDoor=null;render();buildLegs();
@@ -434,15 +436,15 @@ document.addEventListener('keydown',e=>{
     if((e.key==='Delete'||e.key==='Backspace')&&sel>0&&sel<anchors.length-1)deletePoint(sel);
 });
 
-$('#resetBtn').onclick=()=>{const s=curSeg();if(s&&s._raw){anchors=s._raw.map(p=>[...p]);s.waypoints=anchors.map(p=>[...p]);s._edited=false;sel=-1;render();buildLegs();toast('Tronçon réinitialisé sur l\'A*');}};
+$('#resetBtn').onclick=()=>{const s=curSeg();if(s&&s._raw){anchors=s._raw.map(p=>[...p]);s.waypoints=anchors.map(p=>[...p]);s._edited=false;sel=-1;render();buildLegs();toast(__t('Tronçon réinitialisé sur l\'A*'));}};
 $('#clearSelBtn').onclick=()=>{sel=-1;render();};
 $('#smoothChk').onchange=e=>{const s=curSeg();if(s){s.smooth=e.target.checked;markEdited();render();buildLegs();}};
 
 // ---- Save (tous les tronçons) ----
 $('#saveBtn').onclick=async()=>{
     saveAnchorsToSeg();
-    if(!allSegments.length||allSegments.some(s=>s.waypoints.length<2)){toast('Calcule d\'abord un chemin');return;}
-    const btn=$('#saveBtn');btn.disabled=true;const prev=btn.textContent;btn.textContent='Enregistrement…';
+    if(!allSegments.length||allSegments.some(s=>s.waypoints.length<2)){toast(__t('Calcule d\'abord un chemin'));return;}
+    const btn=$('#saveBtn');btn.disabled=true;const prev=btn.textContent;btn.textContent=__t('Enregistrement…');
     try{
         const res=await fetch(CFG.storeUrl,{
             method:'POST',
@@ -457,15 +459,15 @@ $('#saveBtn').onclick=async()=>{
         });
         if(!res.ok)throw new Error('HTTP '+res.status);
         existsInDb=true; allSegments.forEach(s=>s._edited=false); buildLegs(); render();
-        toast('Tracé enregistré ✓'); $('#statusPill').textContent='Tracé enregistré';
-    }catch(e){toast('Échec : '+e.message);}
+        toast(__t('Tracé enregistré ✓')); $('#statusPill').textContent=__t('Tracé enregistré');
+    }catch(e){toast(__t('Échec :')+' '+e.message);}
     finally{btn.disabled=false;btn.textContent=prev;}
 };
 
 // ---- Delete override ----
 $('#deleteBtn').onclick=async()=>{
     if(!origin||!dest)return;
-    if(!confirm('Supprimer le tracé enregistré ? La navigation reprendra l\'A* automatique.'))return;
+    if(!confirm(__t('Supprimer le tracé enregistré ? La navigation reprendra l\'A* automatique.')))return;
     try{
         const res=await fetch(CFG.destroyUrl,{
             method:'DELETE',
@@ -473,9 +475,9 @@ $('#deleteBtn').onclick=async()=>{
             body:JSON.stringify({qr_code_id:origin.id,destination_id:dest.id}),
         });
         if(!res.ok)throw new Error('HTTP '+res.status);
-        existsInDb=false; toast('Tracé supprimé — A* automatique rétabli');
+        existsInDb=false; toast(__t('Tracé supprimé — A* automatique rétabli'));
         $('#computeBtn').click();
-    }catch(e){toast('Échec : '+e.message);}
+    }catch(e){toast(__t('Échec :')+' '+e.message);}
 };
 
 fillSelects(); render();

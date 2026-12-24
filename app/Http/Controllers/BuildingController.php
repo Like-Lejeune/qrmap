@@ -48,7 +48,7 @@ class BuildingController extends Controller
             'model_3d'      => !empty($model3d) ? $model3d : null,
         ]);
  
-        return redirect()->route('buildings.show', $building)->with('success', 'Bâtiment créé.');
+        return redirect()->route('buildings.show', $building)->with('success', __('Bâtiment créé.'));
     }
  
     public function show(Building $building)
@@ -94,12 +94,12 @@ class BuildingController extends Controller
             'model_3d'      => !empty($model3d) ? $model3d : null,
         ]);
  
-        return redirect()->route('buildings.show', $building)->with('success', 'Bâtiment mis à jour.');
+        return redirect()->route('buildings.show', $building)->with('success', __('Bâtiment mis à jour.'));
     }
  
     public function destroy(Site $site, Building $building)
     {
         $building->delete();
-        return redirect()->route('sites.show', $site)->with('success', 'Bâtiment supprimé.');
+        return redirect()->route('sites.show', $site)->with('success', __('Bâtiment supprimé.'));
     }
 }

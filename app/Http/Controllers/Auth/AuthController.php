@@ -30,7 +30,7 @@ class AuthController extends Controller
             return redirect()->intended(route('dashboard'));
         }
  
-        return back()->withErrors(['email' => 'Identifiants invalides.'])->onlyInput('email');
+        return back()->withErrors(['email' => __('Identifiants invalides.')])->onlyInput('email');
     }
  
     public function showRegister()
@@ -51,6 +51,7 @@ class AuthController extends Controller
             'name'     => $data['first_name'] . ' ' . $data['last_name'],
             'email'    => $data['email'],
             'password' => Hash::make($data['password']),
+            'locale'   => app()->getLocale(),   // langue choisie au moment de l'inscription
         ]);
  
         Auth::login($user);

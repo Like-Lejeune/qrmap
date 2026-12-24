@@ -90,7 +90,7 @@ class PlanEditorController extends Controller
         return response()->json([
             'site_id'  => $result['site']->id,
             'qrcodes'  => $result['qrs'],
-            'message'  => 'Plan enregistré',
+            'message'  => __('Plan enregistré'),
         ], 201);
     }
 
@@ -109,7 +109,7 @@ class PlanEditorController extends Controller
                 return $this->importError($request, 'Fichier invalide.');
             }
             if (strtolower($file->getClientOriginalExtension()) !== 'json') {
-                return $this->importError($request, 'Le fichier doit être un .json.');
+                return $this->importError($request, __('Le fichier doit être un .json.'));
             }
             $raw = file_get_contents($file->getRealPath());
         } elseif ($request->filled('json')) {
@@ -178,11 +178,11 @@ class PlanEditorController extends Controller
                 return response()->json([
                     'site_id'  => $target->id,
                     'edit_url' => route('plan-editor.edit', $target->id),
-                    'message'  => 'Plan importé dans le site existant',
+                    'message'  => __('Plan importé dans le site existant'),
                 ]);
             }
             return redirect()->route('plan-editor.edit', $target->id)
-                ->with('success', 'Plan importé dans le site existant.');
+                ->with('success', __('Plan importé dans le site existant.'));
         }
 
         // 4b) Import comme NOUVEAU site
@@ -193,13 +193,13 @@ class PlanEditorController extends Controller
             return response()->json([
                 'site_id'  => $result['site']->id,
                 'edit_url' => route('plan-editor.edit', $result['site']->id),
-                'message'  => 'Plan importé',
+                'message'  => __('Plan importé'),
             ], 201);
         }
 
         return redirect()
             ->route('plan-editor.edit', $result['site']->id)
-            ->with('success', 'Plan importé avec succès.');
+            ->with('success', __('Plan importé avec succès.'));
     }
 
     private function importError(Request $request, string $message)
@@ -271,7 +271,7 @@ class PlanEditorController extends Controller
         return response()->json([
             'site_id' => $site->id,
             'qrcodes' => $result['qrs'],
-            'message' => 'Plan mis à jour',
+            'message' => __('Plan mis à jour'),
         ]);
     }
 
@@ -304,7 +304,7 @@ class PlanEditorController extends Controller
             $site->delete();
         });
 
-        return response()->json(['message' => 'Site supprimé']);
+        return response()->json(['message' => __('Site supprimé')]);
     }
 
     /**
@@ -360,7 +360,7 @@ class PlanEditorController extends Controller
         return response()->json([
             'site_id'  => $newSite->id,
             'edit_url' => route('plan-editor.edit', $newSite->id),
-            'message'  => 'Site dupliqué',
+            'message'  => __('Site dupliqué'),
         ], 201);
     }
 
@@ -713,7 +713,7 @@ class PlanEditorController extends Controller
             $out = \App\Services\Ai\Translator::fromConfig()->bilingual($texts, (string) ($data['context'] ?? ''));
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('Traduction IA impossible', ['error' => $e->getMessage()]);
-            return response()->json(['message' => "Le service de traduction ne répond pas. Réessayez dans un instant."], 503);
+            return response()->json(['message' => __("Le service de traduction ne répond pas. Réessayez dans un instant.")], 503);
         }
 
         return response()->json(['translations' => (object) $out]);

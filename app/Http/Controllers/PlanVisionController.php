@@ -30,7 +30,7 @@ class PlanVisionController extends Controller
             'level' => 'nullable|integer|min:-10|max:200',
             'hint'  => 'nullable|string|max:300',
         ], [
-            'image.regex' => 'Format accepté : image JPEG, PNG ou WebP (les PDF sont convertis par l\'éditeur).',
+            'image.regex' => __('Format accepté : image JPEG, PNG ou WebP (les PDF sont convertis par l\'éditeur).'),
         ]);
 
         $req = $vision->request($data['image'], $data['hint'] ?? null);
@@ -41,12 +41,12 @@ class PlanVisionController extends Controller
             $msg = $client->chat($req['messages'], [], $req['response_format'], 8000);
         } catch (Throwable $e) {
             Log::warning('Lecture de plan IA impossible', ['error' => $e->getMessage()]);
-            return response()->json(['message' => "Le modèle n'a pas pu lire ce plan. Réessayez ou dessinez-le à la main."], 503);
+            return response()->json(['message' => __("Le modèle n'a pas pu lire ce plan. Réessayez ou dessinez-le à la main.")], 503);
         }
 
         $raw = $this->decode((string) ($msg['content'] ?? ''));
         if ($raw === null) {
-            return response()->json(['message' => "La réponse du modèle n'était pas exploitable. Réessayez avec une image plus nette."], 422);
+            return response()->json(['message' => __("La réponse du modèle n'était pas exploitable. Réessayez avec une image plus nette.")], 422);
         }
 
         return response()->json($vision->normalize($raw, (int) ($data['level'] ?? 0)));

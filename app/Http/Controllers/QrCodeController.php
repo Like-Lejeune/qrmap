@@ -42,7 +42,7 @@ class QrCodeController extends Controller
         $result = $service->generate($data);
         return redirect()
             ->route('qrcodes.show', $result['qr_code'])
-            ->with('success', 'QR Code généré avec succès !');
+            ->with('success', __('QR Code généré avec succès !'));
     }
 
     public function show(QrCode $qrcode)
@@ -83,6 +83,6 @@ class QrCodeController extends Controller
     {
         Storage::disk('public')->delete('qrcodes/' . $qrcode->uuid . '.svg');
         $qrcode->delete();
-        return redirect()->route('qrcodes.index')->with('success', 'QR Code supprimé.');
+        return redirect()->route('qrcodes.index')->with('success', __('QR Code supprimé.'));
     }
 }

@@ -1,9 +1,8 @@
 @extends('layouts.app')
 @section('title', $building->name . ' — QRMap')
-
 @section('content')
 <div class="breadcrumb">
-    <a href="#">Sites</a>
+    <a href="#">{{ __('Sites') }}</a>
     <span class="sep">/</span>
     <a href="{{ route('sites.show', $building->site) }}">{{ $building->site->name }}</a>
     <span class="sep">/</span>
@@ -13,20 +12,20 @@
 <div class="page-header">
     <div>
         <h1 class="page-title"><span>{{ $building->name }}</span></h1>
-        <p class="page-sub">{{ $building->floors_count }} niveau(x) · {{ $building->site->name }}</p>
+        <p class="page-sub">{{ $building->floors_count }} {{ __('niveau(x)') }} · {{ $building->site->name }}</p>
     </div>
     <div class="btn-actions">
-        <a href="{{ route('buildings.floors.create', $building) }}" class="btn btn-primary">+ Étage</a>
-        <a href="{{ route('qrcodes.create', ['building_id' => $building->id]) }}" class="btn btn-outline">+ QR Code</a>
-        <a href="{{ route('sites.buildings.edit', [$building->site, $building]) }}" class="btn btn-outline">Éditer</a>
+        <a href="{{ route('buildings.floors.create', $building) }}" class="btn btn-primary">{{ __('+ Étage') }}</a>
+        <a href="{{ route('qrcodes.create', ['building_id' => $building->id]) }}" class="btn btn-outline">{{ __('+ QR Code') }}</a>
+        <a href="{{ route('sites.buildings.edit', [$building->site, $building]) }}" class="btn btn-outline">{{ __('Éditer') }}</a>
     </div>
 </div>
 
 {{-- ONGLETS 2D / 3D --}}
 <div style="display: flex; gap: 4px; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border);">
-    <button onclick="showTab('floors')" id="tab-floors" class="tab-btn active">Étages & Plans 2D</button>
-    <button onclick="showTab('3d')" id="tab-3d" class="tab-btn">Vue 3D</button>
-    <button onclick="showTab('qrcodes')" id="tab-qrcodes" class="tab-btn">QR Codes ({{ $building->qrCodes->count() }})</button>
+    <button onclick="showTab('floors')" id="tab-floors" class="tab-btn active">{{ __('Étages & Plans 2D') }}</button>
+    <button onclick="showTab('3d')" id="tab-3d" class="tab-btn">{{ __('Vue 3D') }}</button>
+    <button onclick="showTab('qrcodes')" id="tab-qrcodes" class="tab-btn">{{ __('QR Codes') }} ({{ $building->qrCodes->count() }})</button>
 </div>
 
 {{-- ONGLET ÉTAGES --}}
@@ -34,15 +33,15 @@
     @if($building->floors->isEmpty())
     <div class="card" style="text-align: center; padding: 3rem;">
         <div style="font-size: 2rem; margin-bottom: 1rem;">🗺</div>
-        <div style="color: var(--muted); margin-bottom: 1rem;">Aucun étage configuré</div>
-        <a href="{{ route('buildings.floors.create', $building) }}" class="btn btn-primary">Ajouter le premier étage</a>
+        <div style="color: var(--muted); margin-bottom: 1rem;">{{ __('Aucun étage configuré') }}</div>
+        <a href="{{ route('buildings.floors.create', $building) }}" class="btn btn-primary">{{ __('Ajouter le premier étage') }}</a>
     </div>
     @else
     {{-- Sélecteur d'étage --}}
     <div style="display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap;">
         @foreach($building->floors->sortBy('level') as $floor)
         <button onclick="showFloor({{ $floor->id }})" class="btn btn-outline btn-sm floor-btn" id="floor-btn-{{ $floor->id }}">
-            {{ $floor->label ?? 'Niveau '.$floor->level }}
+            {{ $floor->label ?? __('Niveau').' '.$floor->level }}
         </button>
         @endforeach
     </div>
@@ -51,9 +50,9 @@
     <div id="floor-pane-{{ $floor->id }}" class="floor-pane" style="display: {{ $i === 0 ? 'block' : 'none' }};">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
             <div>
-                <span class="badge badge-blue">{{ $floor->label ?? 'Niveau '.$floor->level }}</span>
+                <span class="badge badge-blue">{{ $floor->label ?? __('Niveau').' '.$floor->level }}</span>
             </div>
-            <a href="{{ route('buildings.floors.edit', [$building, $floor]) }}" class="btn btn-outline btn-sm">Éditer l'étage</a>
+            <a href="{{ route('buildings.floors.edit', [$building, $floor]) }}" class="btn btn-outline btn-sm">{{ __('Éditer l\'étage') }}</a>
         </div>
 
         @if($floor->plan_2d)
@@ -92,7 +91,7 @@
                 ctx.fillStyle = '#8892a4';
                 ctx.font = '16px DM Sans, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Plan non configuré — ajoutez des pièces', W/2, H/2);
+                ctx.fillText(__t('Plan non configuré — ajoutez des pièces'), W/2, H/2);
                 return;
             }
 
@@ -134,14 +133,14 @@
 
         @else
         <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 3rem; text-align: center;">
-            <div style="color: var(--muted); font-size: 14px;">Aucun plan pour cet étage</div>
-            <a href="{{ route('buildings.floors.edit', [$building, $floor]) }}" class="btn btn-outline btn-sm" style="margin-top: 1rem;">Configurer le plan</a>
+            <div style="color: var(--muted); font-size: 14px;">{{ __('Aucun plan pour cet étage') }}</div>
+            <a href="{{ route('buildings.floors.edit', [$building, $floor]) }}" class="btn btn-outline btn-sm" style="margin-top: 1rem;">{{ __('Configurer le plan') }}</a>
         </div>
         @endif
 
         @if($floor->rooms)
         <div style="margin-top: 1rem;">
-            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">Pièces ({{ count($floor->rooms) }})</div>
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">{{ __('Pièces') }} ({{ count($floor->rooms) }})</div>
             <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                 @foreach($floor->rooms as $room)
                 <span class="badge badge-gray">{{ $room['name'] }}</span>
@@ -159,34 +158,34 @@
     <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; height: 500px; position: relative;">
         <canvas id="canvas3d" style="width: 100%; height: 100%;"></canvas>
         <div style="position: absolute; bottom: 1rem; left: 1rem; font-size: 12px; color: var(--muted);">
-            🖱 Cliquer-déplacer pour pivoter · Molette pour zoomer
+            {{ __('🖱 Cliquer-déplacer pour pivoter · Molette pour zoomer') }}
         </div>
     </div>
     <div style="margin-top: 1rem; display: flex; gap: 8px; flex-wrap: wrap;">
-        <button onclick="resetCamera()" class="btn btn-outline btn-sm">Réinitialiser la vue</button>
-        <button onclick="toggleWireframe()" class="btn btn-outline btn-sm" id="wireframe-btn">Filaire</button>
+        <button onclick="resetCamera()" class="btn btn-outline btn-sm">{{ __('Réinitialiser la vue') }}</button>
+        <button onclick="toggleWireframe()" class="btn btn-outline btn-sm" id="wireframe-btn">{{ __('Filaire') }}</button>
     </div>
 </div>
 
 {{-- ONGLET QR CODES --}}
 <div id="pane-qrcodes" style="display: none;">
     <div style="margin-bottom: 1rem;">
-        <a href="{{ route('qrcodes.create', ['building_id' => $building->id]) }}" class="btn btn-primary">+ Générer un QR Code</a>
+        <a href="{{ route('qrcodes.create', ['building_id' => $building->id]) }}" class="btn btn-primary">{{ __('+ Générer un QR Code') }}</a>
     </div>
     @if($building->qrCodes->isEmpty())
     <div class="card" style="text-align: center; padding: 2rem;">
-        <div style="color: var(--muted);">Aucun QR Code pour ce bâtiment</div>
+        <div style="color: var(--muted);">{{ __('Aucun QR Code pour ce bâtiment') }}</div>
     </div>
     @else
     <div class="card-grid">
         @foreach($building->qrCodes as $qr)
         <div class="qr-card">
-            <img src="{{ asset('storage/qrcodes/'.$qr->uuid.'.svg') }}" alt="QR Code" onerror="this.style.display='none'">
-            <div style="margin-top: 12px; font-size: 13px; font-weight: 500;">{{ $qr->location_label ?? 'Sans étiquette' }}</div>
-            <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">{{ $qr->floor->label ?? 'Étage non défini' }} · {{ $qr->scan_count }} scan(s)</div>
+            <img src="{{ asset('storage/qrcodes/'.$qr->uuid.'.svg') }}" alt="{{ __('QR Code') }}" onerror="this.style.display='none'">
+            <div style="margin-top: 12px; font-size: 13px; font-weight: 500;">{{ $qr->location_label ?? __('Sans étiquette') }}</div>
+            <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">{{ $qr->floor->label ?? __('Étage non défini') }} · {{ $qr->scan_count }} {{ __('scan(s)') }}</div>
             <div class="btn-actions" style="justify-content: center;">
-                <a href="{{ route('scan.show', $qr->uuid) }}" class="btn btn-primary btn-sm" target="_blank">Tester</a>
-                <a href="{{ route('qrcodes.show', $qr) }}" class="btn btn-outline btn-sm">Détails</a>
+                <a href="{{ route('scan.show', $qr->uuid) }}" class="btn btn-primary btn-sm" target="_blank">{{ __('Tester') }}</a>
+                <a href="{{ route('qrcodes.show', $qr) }}" class="btn btn-outline btn-sm">{{ __('Détails') }}</a>
             </div>
         </div>
         @endforeach
@@ -407,7 +406,7 @@ function resetCamera() {
 function toggleWireframe() {
     wireframe = !wireframe;
     materials.forEach(m => m.wireframe = wireframe);
-    document.getElementById('wireframe-btn').textContent = wireframe ? 'Solide' : 'Filaire';
+    document.getElementById('wireframe-btn').textContent = wireframe ? __t('Solide') : __t('Filaire');
 }
 
 function animate3D() {

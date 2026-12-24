@@ -50,7 +50,7 @@ class FloorController extends Controller
         ]);
 
         return redirect()->route('buildings.show', $building)
-            ->with('success', 'Étage ajouté avec succès.');
+            ->with('success', __('Étage ajouté avec succès.'));
     }
 
     public function edit(Building $building, Floor $floor)
@@ -85,14 +85,14 @@ class FloorController extends Controller
         ]);
 
         return redirect()->route('buildings.show', $building)
-            ->with('success', 'Étage mis à jour.');
+            ->with('success', __('Étage mis à jour.'));
     }
 
     public function destroy(Building $building, Floor $floor)
     {
         $floor->delete();
         return redirect()->route('buildings.show', $building)
-            ->with('success', 'Étage supprimé.');
+            ->with('success', __('Étage supprimé.'));
     }
 
     private function autoLabel(int $level): string

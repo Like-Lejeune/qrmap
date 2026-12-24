@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             
         ]);
+        // Langue de l'espace gestionnaire (FR/EN) sur toutes les pages web
+        $middleware->web(append: [\App\Http\Middleware\AppLocale::class]);
         $middleware->validateCsrfTokens(except: [
             //'http://127.0.0.1:8000/acemomo/*',
         ]);

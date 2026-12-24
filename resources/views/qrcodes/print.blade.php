@@ -1,39 +1,38 @@
 @extends('layouts.app')
-@section('title', 'Impression des QR Codes — QRMap')
-
+@section('title', __('Impression des QR Codes — QRMap'))
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-title">Impression <span>QR Codes</span></h1>
-        <p class="page-sub">Sélectionnez les QR codes à imprimer en lot</p>
+        <h1 class="page-title">{!! __('Impression <span>QR Codes</span>') !!}</h1>
+        <p class="page-sub">{{ __('Sélectionnez les QR codes à imprimer en lot') }}</p>
     </div>
-    <button onclick="window.print()" class="btn btn-primary" id="print-btn">Imprimer la sélection</button>
+    <button onclick="window.print()" class="btn btn-primary" id="print-btn">{{ __('Imprimer la sélection') }}</button>
 </div>
 
 {{-- FILTRES --}}
 <div class="card" style="margin-bottom:1.5rem;" id="filter-panel">
     <div style="display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap;">
         <div style="flex:1; min-width:180px;">
-            <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:6px;">Filtrer par site</label>
+            <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:6px;">{{ __('Filtrer par site') }}</label>
             <select id="filter-site" onchange="filterQR()" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;outline:none;">
-                <option value="">Tous les sites</option>
+                <option value="">{{ __('Tous les sites') }}</option>
                 @foreach($sites as $site)
                 <option value="{{ $site->id }}">{{ $site->name }}</option>
                 @endforeach
             </select>
         </div>
         <div style="flex:1; min-width:180px;">
-            <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:6px;">Format d'impression</label>
+            <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:6px;">{{ __('Format d\'impression') }}</label>
             <select id="print-format" onchange="applyFormat(this.value)" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;outline:none;">
-                <option value="2x3">2 × 3 par page (A4)</option>
-                <option value="1x1">1 grand par page</option>
-                <option value="4x4">4 × 4 petits</option>
+                <option value="2x3">{{ __('2 × 3 par page (A4)') }}</option>
+                <option value="1x1">{{ __('1 grand par page') }}</option>
+                <option value="4x4">{{ __('4 × 4 petits') }}</option>
             </select>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
-            <button onclick="selectAll()" class="btn btn-outline btn-sm">Tout sélectionner</button>
-            <button onclick="selectNone()" class="btn btn-outline btn-sm">Désélectionner</button>
-            <span id="selected-count" class="badge badge-green">0 sélectionné(s)</span>
+            <button onclick="selectAll()" class="btn btn-outline btn-sm">{{ __('Tout sélectionner') }}</button>
+            <button onclick="selectNone()" class="btn btn-outline btn-sm">{{ __('Désélectionner') }}</button>
+            <span id="selected-count" class="badge badge-green">{{ __('0 sélectionné(s)') }}</span>
         </div>
     </div>
 </div>
@@ -52,10 +51,10 @@
              alt="QR {{ $qr->location_label }}"
              style="width:130px;height:130px;background:white;border-radius:6px;padding:6px;margin:0 auto 10px;display:block;">
         @else
-        <div style="width:130px;height:130px;background:var(--bg3);border-radius:6px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;">Non généré</div>
+        <div style="width:130px;height:130px;background:var(--bg3);border-radius:6px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;">{{ __('Non généré') }}</div>
         @endif
 
-        <div style="font-size:13px;font-weight:600;margin-bottom:4px;line-height:1.3;">{{ $qr->location_label ?? 'Sans étiquette' }}</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px;line-height:1.3;">{{ $qr->location_label ?? __('Sans étiquette') }}</div>
         <div style="font-size:11px;color:var(--muted);">{{ $qr->site->name ?? '' }}</div>
         @if($qr->building)
         <div style="font-size:11px;color:var(--muted);">{{ $qr->building->name }}</div>
@@ -66,7 +65,7 @@
     </div>
     @empty
     <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted);">
-        Aucun QR code. <a href="{{ route('qrcodes.create') }}" style="color:var(--accent);">En créer un</a>
+        {{ __('Aucun QR code.') }} <a href="{{ route('qrcodes.create') }}" style="color:var(--accent);">{{ __('En créer un') }}</a>
     </div>
     @endforelse
 </div>
@@ -150,7 +149,7 @@ function selectNone() {
 }
 
 function updateCount() {
-    document.getElementById('selected-count').textContent = selectedIds.size + ' sélectionné(s)';
+    document.getElementById('selected-count').textContent = __t(':n sélectionné(s)',{n:selectedIds.size});
 }
 
 function filterQR() {
@@ -174,7 +173,7 @@ function applyFormat(val) {
 // Prépare la zone d'impression avant window.print()
 document.getElementById('print-btn').addEventListener('click', function(e) {
     e.preventDefault();
-    if (selectedIds.size === 0) { alert('Sélectionnez au moins un QR code.'); return; }
+    if (selectedIds.size === 0) { alert(__t('Sélectionnez au moins un QR code.')); return; }
 
     const selected = allData.filter(d => selectedIds.has(String(d.id)));
     const gridClass = {
@@ -186,7 +185,7 @@ document.getElementById('print-btn').addEventListener('click', function(e) {
     const cards = selected.map(d => `
         <div class="print-card">
             ${d.image ? `<img src="${d.image}" alt="QR Code">` : '<div style="height:100px;background:#eee;margin-bottom:6px;border-radius:4px;"></div>'}
-            <div class="plabel">${d.label || 'Sans étiquette'}</div>
+            <div class="plabel">${d.label || __t('Sans étiquette')}</div>
             <div class="psub">${d.site || ''} ${d.building ? '· ' + d.building : ''}</div>
             ${d.floor ? `<div class="pbadge">${d.floor}</div>` : ''}
             <div class="purl">${d.url}</div>

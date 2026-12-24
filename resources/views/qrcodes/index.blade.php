@@ -1,11 +1,10 @@
 @extends('layouts.app')
-@section('title', 'QR Codes — QRMap')
-
+@section('title', __('QR Codes — QRMap'))
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-title">QR <span>Codes</span></h1>
-        <p class="page-sub">Générez et gérez vos QR codes de localisation</p>
+        <h1 class="page-title">{!! __('QR <span>Codes</span>') !!}</h1>
+        <p class="page-sub">{{ __('Générez et gérez vos QR codes de localisation') }}</p>
     </div>
 </div>
 
@@ -13,14 +12,14 @@
     <table>
         <thead>
             <tr>
-                <th>QR Code</th>
-                <th>Emplacement</th>
-                <th>Site</th>
-                <th>Bâtiment</th>
-                <th>Étage</th>
-                <th>Scans</th>
-                <th>Dernier scan</th>
-                <th>Actions</th>
+                <th>{{ __('QR Code') }}</th>
+                <th>{{ __('Emplacement') }}</th>
+                <th>{{ __('Site') }}</th>
+                <th>{{ __('Bâtiment') }}</th>
+                <th>{{ __('Étage') }}</th>
+                <th>{{ __('Scans') }}</th>
+                <th>{{ __('Dernier scan') }}</th>
+                <th>{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -37,15 +36,15 @@
                 <td style="color: var(--muted); font-size: 12px;">{{ $qr->last_scanned_at ? $qr->last_scanned_at : '—' }}</td>
                 <td>
                     <div class="btn-actions">
-                        <a href="{{ route('scan.show', $qr->uuid) }}" class="btn btn-primary btn-sm" target="_blank">Tester</a>
-                        <a href="{{ route('qrcodes.show', $qr) }}" class="btn btn-outline btn-sm">Voir</a>
+                        <a href="{{ route('scan.show', $qr->uuid) }}" class="btn btn-primary btn-sm" target="_blank">{{ __('Tester') }}</a>
+                        <a href="{{ route('qrcodes.show', $qr) }}" class="btn btn-outline btn-sm">{{ __('Voir') }}</a>
                     </div>
                 </td>
             </tr>
             @empty
             <tr>
                 <td colspan="8" style="text-align: center; padding: 3rem; color: var(--muted);">
-                    Aucun QR code. <a href="{{ route('qrcodes.create') }}" style="color: var(--accent);">Générer le premier</a>
+                    {{ __('Aucun QR code.') }} <a href="{{ route('qrcodes.create') }}" style="color: var(--accent);">{{ __('Générer le premier') }}</a>
                 </td>
             </tr>
             @endforelse

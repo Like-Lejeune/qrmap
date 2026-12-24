@@ -1,19 +1,18 @@
 @extends('layouts.app')
-@section('title', 'Configurer l\'étage — QRMap')
-
+@section('title', __('Configurer l\'étage — QRMap'))
 @section('content')
 <div class="breadcrumb">
-    <a href="#">Sites</a>
+    <a href="#">{{ __('Sites') }}</a>
     <span class="sep">/</span>
     <a href="{{ route('sites.show', $building->site) }}">{{ $building->site->name }}</a>
     <span class="sep">/</span>
     <a href="{{ route('buildings.show', $building) }}">{{ $building->name }}</a>
     <span class="sep">/</span>
-    <span>{{ isset($floor) ? 'Éditer étage' : 'Nouvel étage' }}</span>
+    <span>{{ isset($floor) ? __('Éditer étage') : __('Nouvel étage') }}</span>
 </div>
 
 <div class="page-header">
-    <h1 class="page-title">{{ isset($floor) ? 'Éditer l\'étage' : 'Nouvel <span>étage</span>' }}</h1>
+    <h1 class="page-title">{{ isset($floor) ? __('Éditer l\'étage') : __('Nouvel <span>étage</span>') }}</h1>
 </div>
 
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start;">
@@ -26,48 +25,48 @@
 
         <div class="form-row">
             <div class="form-group">
-                <label>Niveau *</label>
+                <label>{{ __('Niveau *') }}</label>
                 <input type="number" name="level" min="-5" max="100" value="{{ old('level', $floor->level ?? 0) }}" required>
-                <small style="color: var(--muted); font-size: 11px;">0 = Rez-de-chaussée, -1 = Sous-sol</small>
+                <small style="color: var(--muted); font-size: 11px;">{{ __('0 = Rez-de-chaussée, -1 = Sous-sol') }}</small>
             </div>
             <div class="form-group">
-                <label>Étiquette</label>
-                <input type="text" name="label" value="{{ old('label', $floor->label ?? '') }}" placeholder="Ex: Rez-de-chaussée">
+                <label>{{ __('Étiquette') }}</label>
+                <input type="text" name="label" value="{{ old('label', $floor->label ?? '') }}" placeholder="{{ __('Ex: Rez-de-chaussée') }}">
             </div>
             <div class="form-group">
-                <label>Étiquette en anglais</label>
-                <input type="text" name="label_en" lang="en" value="{{ old('label_en', $floor->label_en ?? '') }}" placeholder="Ex: Ground floor">
+                <label>{{ __('Étiquette en anglais') }}</label>
+                <input type="text" name="label_en" lang="en" value="{{ old('label_en', $floor->label_en ?? '') }}" placeholder="{{ __('Ex: Ground floor') }}">
             </div>
         </div>
 
         <div class="form-group">
-            <label>Plan SVG (optionnel)</label>
-            <textarea name="plan_svg" id="plan_svg" placeholder="Collez votre SVG ici: <svg viewBox='0 0 800 400'>...</svg>" style="min-height: 100px; font-family: monospace; font-size: 12px;">{{ old('plan_svg', isset($floor->plan_2d) && is_array($floor->plan_2d) ? ($floor->plan_2d['svg'] ?? '') : '') }}</textarea>
+            <label>{{ __('Plan SVG (optionnel)') }}</label>
+            <textarea name="plan_svg" id="plan_svg" placeholder="{{ __('Collez votre SVG ici :') }} <svg viewBox='0 0 800 400'>...</svg>" style="min-height: 100px; font-family: monospace; font-size: 12px;">{{ old('plan_svg', isset($floor->plan_2d) && is_array($floor->plan_2d) ? ($floor->plan_2d['svg'] ?? '') : '') }}</textarea>
         </div>
 
         <hr class="divider">
-        <div style="font-family: var(--font-head); font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px;">Pièces (éditeur visuel)</div>
+        <div style="font-family: var(--font-head); font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px;">{{ __('Pièces (éditeur visuel)') }}</div>
 
         <div id="rooms-list"></div>
         <input type="hidden" name="rooms" id="rooms-input" value="{{ old('rooms', isset($floor->rooms) ? json_encode($floor->rooms) : '[]') }}">
 
-        <button type="button" onclick="addRoom()" class="btn btn-outline btn-sm" style="margin-bottom: 1rem;">+ Ajouter une pièce</button>
+        <button type="button" onclick="addRoom()" class="btn btn-outline btn-sm" style="margin-bottom: 1rem;">{{ __('+ Ajouter une pièce') }}</button>
 
         <hr class="divider">
         <div class="btn-actions">
-            <button type="submit" class="btn btn-primary">Enregistrer</button>
-            <a href="{{ route('buildings.show', $building) }}" class="btn btn-outline">Annuler</a>
+            <button type="submit" class="btn btn-primary">{{ __('Enregistrer') }}</button>
+            <a href="{{ route('buildings.show', $building) }}" class="btn btn-outline">{{ __('Annuler') }}</a>
         </div>
     </form>
 </div>
 
 {{-- APERÇU CANVAS --}}
 <div>
-    <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">Aperçu en temps réel</div>
+    <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">{{ __('Aperçu en temps réel') }}</div>
     <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem;">
         <canvas id="preview-canvas" width="600" height="350" style="width: 100%; height: auto; border-radius: 8px; background: #0d0f14;"></canvas>
     </div>
-    <p style="font-size: 12px; color: var(--muted); margin-top: 8px;">Les pièces sont positionnées en % (0–100) de la surface du plan.</p>
+    <p style="font-size: 12px; color: var(--muted); margin-top: 8px;">{{ __('Les pièces sont positionnées en % (0–100) de la surface du plan.') }}</p>
 </div>
 
 </div>
@@ -77,7 +76,7 @@
 let rooms = JSON.parse(document.getElementById('rooms-input').value || '[]');
 
 function addRoom() {
-    rooms.push({ id: 'R' + Date.now(), name: 'Pièce ' + (rooms.length + 1), x: 10, y: 10, w: 30, h: 25 });
+    rooms.push({ id: 'R' + Date.now(), name: __t('Pièce') + ' ' + (rooms.length + 1), x: 10, y: 10, w: 30, h: 25 });
     renderRoomsList();
     renderPreview();
 }
@@ -100,7 +99,7 @@ function renderRoomsList() {
     list.innerHTML = rooms.map((r, i) => `
         <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px;">
             <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
-                <input type="text" value="${r.name}" onchange="updateRoom(${i},'name',this.value)" style="flex:1; padding: 6px 10px; font-size: 13px;" placeholder="Nom de la pièce">
+                <input type="text" value="${r.name}" onchange="updateRoom(${i},'name',this.value)" style="flex:1; padding: 6px 10px; font-size: 13px;" placeholder="${__t('Nom de la pièce')}">
                 <button type="button" onclick="removeRoom(${i})" class="btn btn-danger btn-sm">✕</button>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px;">
@@ -145,7 +144,7 @@ function renderPreview() {
     if (rooms.length === 0) {
         ctx.fillStyle = '#8892a4'; ctx.font = '14px DM Sans, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('Ajoutez des pièces pour voir l\'aperçu', W/2, H/2);
+        ctx.fillText(__t('Ajoutez des pièces pour voir l\'aperçu'), W/2, H/2);
     }
 }
 

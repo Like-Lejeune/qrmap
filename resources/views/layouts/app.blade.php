@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -119,21 +119,23 @@
         @media(max-width:640px){.form-row,.form-row.three{grid-template-columns:1fr}.page-header{flex-direction:column;align-items:flex-start}.container{padding:1rem}nav{padding:0 1rem}.nav-search{max-width:120px}}
     </style>
     @stack('styles')
+    @include('partials.js-i18n')
 </head>
 <body>
 <nav>
     <a href="{{ route('dashboard') }}" class="nav-logo">QRMap</a>
-    <a href="#" class="nav-link {{ request()->routeIs('sites.*','buildings.*','floors.*') ? 'active' : '' }}">Sites</a>
-    <a href="{{ route('plan-editor.index') }}" class="nav-link {{ request()->routeIs('plan-editor.*') ? 'active' : '' }}">Éditeur</a>
-    <a href="{{ route('qrcodes.index') }}" class="nav-link {{ request()->routeIs('qrcodes.*') && !request()->routeIs('qrcodes.print') ? 'active' : '' }}">QR Codes</a>
-    <a href="{{ route('qrcodes.print') }}" class="nav-link {{ request()->routeIs('qrcodes.print') ? 'active' : '' }}">Impression</a>
-    <a href="{{ route('stats.index') }}" class="nav-link {{ request()->routeIs('stats.*') ? 'active' : '' }}">Stats</a>
+    <a href="#" class="nav-link {{ request()->routeIs('sites.*','buildings.*','floors.*') ? 'active' : '' }}">{{ __('Sites') }}</a>
+    <a href="{{ route('plan-editor.index') }}" class="nav-link {{ request()->routeIs('plan-editor.*') ? 'active' : '' }}">{{ __('Éditeur') }}</a>
+    <a href="{{ route('qrcodes.index') }}" class="nav-link {{ request()->routeIs('qrcodes.*') && !request()->routeIs('qrcodes.print') ? 'active' : '' }}">{{ __('QR Codes') }}</a>
+    <a href="{{ route('qrcodes.print') }}" class="nav-link {{ request()->routeIs('qrcodes.print') ? 'active' : '' }}">{{ __('Impression') }}</a>
+    <a href="{{ route('stats.index') }}" class="nav-link {{ request()->routeIs('stats.*') ? 'active' : '' }}">{{ __('Stats') }}</a>
     @can('super-admin')
-    <a href="{{ route('admin.blog.index') }}" class="nav-link {{ request()->routeIs('admin.blog.*') ? 'active' : '' }}">Blog</a>
+    <a href="{{ route('admin.blog.index') }}" class="nav-link {{ request()->routeIs('admin.blog.*') ? 'active' : '' }}">{{ __('Blog') }}</a>
     @endcan
     <div class="nav-spacer"></div>
-    <a href="{{ route('export.qrcodes') }}" class="nav-link" style="font-size:12px;padding:0 10px;" title="Exporter CSV">↓ CSV</a>
-    <button class="theme-toggle" onclick="toggleTheme()" title="Changer le thème" aria-label="Basculer thème clair / sombre">
+    <a href="{{ route('export.qrcodes') }}" class="nav-link" style="font-size:12px;padding:0 10px;" title="{{ __('Exporter CSV') }}">{{ __('↓ CSV') }}</a>
+    @include('partials.lang-switch', ['style' => 'margin-right:6px'])
+    <button class="theme-toggle" onclick="toggleTheme()" title="{{ __('Changer le thème') }}" aria-label="{{ __('Basculer thème clair / sombre') }}">
         <span class="icon-dark">☀️</span>
         <span class="icon-light">🌙</span>
     </button>
@@ -142,7 +144,7 @@
         <div class="nav-avatar">{{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 2)) }}</div>
         <form method="POST" action="{{ route('logout') }}" style="margin:0">
             @csrf
-            <button type="submit" class="nav-logout">Quitter</button>
+            <button type="submit" class="nav-logout">{{ __('Quitter') }}</button>
         </form>
     </div>
     @endauth
@@ -153,8 +155,8 @@
     @yield('content')
 </div>
 <div id="pwa-banner">
-    <div style="flex:1"><div style="font-weight:600;margin-bottom:2px">Installer QRMap</div><div style="color:var(--muted);font-size:12px">Accès rapide depuis l'écran d'accueil</div></div>
-    <button id="pwa-install-btn" class="btn btn-primary btn-sm">Installer</button>
+    <div style="flex:1"><div style="font-weight:600;margin-bottom:2px">{{ __('Installer QRMap') }}</div><div style="color:var(--muted);font-size:12px">{{ __('Accès rapide depuis l\'écran d\'accueil') }}</div></div>
+    <button id="pwa-install-btn" class="btn btn-primary btn-sm">{{ __('Installer') }}</button>
     <button onclick="document.getElementById('pwa-banner').classList.remove('show')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px">✕</button>
 </div>
 <script>

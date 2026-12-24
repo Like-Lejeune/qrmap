@@ -24,7 +24,7 @@ class ExportController extends Controller
         ];
  
         $csv = $this->buildCsv(
-            ['UUID', 'Emplacement', 'Site', 'Bâtiment', 'Étage', 'Position X', 'Position Y', 'Scans', 'Dernier scan', 'URL de scan', 'Créé le'],
+            [__('UUID'), __('Emplacement'), __('Site'), __('Bâtiment'), __('Étage'), __('Position X'), __('Position Y'), __('Scans'), __('Dernier scan'), __('URL de scan'), __('Créé le')],
             $qrcodes->map(fn($q) => [
                 $q->uuid,
                 $q->location_label ?? '',
@@ -57,7 +57,7 @@ class ExportController extends Controller
         ];
  
         $csv = $this->buildCsv(
-            ['Date', 'Heure', 'Emplacement', 'Site', 'Bâtiment', 'Appareil', 'IP'],
+            ['Date', 'Heure', __('Emplacement'), __('Site'), __('Bâtiment'), 'Appareil', 'IP'],
             $logs->map(fn($l) => [
                 $l->scanned_at->format('d/m/Y'),
                 $l->scanned_at->format('H:i:s'),
@@ -83,7 +83,7 @@ class ExportController extends Controller
         ];
  
         $csv = $this->buildCsv(
-            ['UUID', 'Emplacement', 'Bâtiment', 'Étage', 'Scans', 'URL'],
+            [__('UUID'), __('Emplacement'), __('Bâtiment'), __('Étage'), __('Scans'), __('URL')],
             $qrcodes->map(fn($q) => [
                 $q->uuid,
                 $q->location_label ?? '',

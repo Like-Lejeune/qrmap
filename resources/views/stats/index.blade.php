@@ -1,11 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Statistiques — QRMap')
-
+@section('title', __('Statistiques — QRMap'))
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-title">Statistiques <span>de scan</span></h1>
-        <p class="page-sub">Activité des 30 derniers jours</p>
+        <h1 class="page-title">{!! __('Statistiques <span>de scan</span>') !!}</h1>
+        <p class="page-sub">{{ __('Activité des 30 derniers jours') }}</p>
     </div>
 </div>
 
@@ -13,29 +12,29 @@
 <div class="stats-row" style="grid-template-columns: repeat(4, 1fr);">
     <div class="stat-card">
         <div class="stat-value">{{ number_format($todayScans) }}</div>
-        <div class="stat-label">Aujourd'hui</div>
+        <div class="stat-label">{{ __('Aujourd\'hui') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-value">{{ number_format($weekScans) }}</div>
-        <div class="stat-label">Cette semaine</div>
+        <div class="stat-label">{{ __('Cette semaine') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-value">{{ number_format($monthScans) }}</div>
-        <div class="stat-label">Ce mois</div>
+        <div class="stat-label">{{ __('Ce mois') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-value">{{ number_format($totalScans) }}</div>
-        <div class="stat-label">Total historique</div>
+        <div class="stat-label">{{ __('Total historique') }}</div>
     </div>
 </div>
 
 {{-- Graphique activité --}}
 <div class="card" style="margin-bottom: 1.5rem;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
-        <div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">Scans par jour — 30 jours</div>
+        <div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">{{ __('Scans par jour — 30 jours') }}</div>
     </div>
     <div style="position:relative; height:200px;">
-        <canvas id="chart-activity" role="img" aria-label="Graphique des scans quotidiens sur 30 jours">Données d'activité des scans</canvas>
+        <canvas id="chart-activity" role="img" aria-label="{{ __('Graphique des scans quotidiens sur 30 jours') }}">{{ __('Données d\'activité des scans') }}</canvas>
     </div>
 </div>
 
@@ -43,7 +42,7 @@
 
     {{-- Appareils --}}
     <div class="card">
-        <div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:1.2rem;">Appareils</div>
+        <div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:1.2rem;">{{ __('Appareils') }}</div>
         <div style="display:flex; gap:8px; margin-bottom:1rem; flex-wrap:wrap;">
             <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);">
                 <span style="width:10px;height:10px;border-radius:2px;background:#4fffb0;display:inline-block;"></span>
@@ -55,17 +54,17 @@
             </span>
             <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);">
                 <span style="width:10px;height:10px;border-radius:2px;background:#ffb84f;display:inline-block;"></span>
-                Tablette {{ $byDevice['tablet'] ?? 0 }}
+                {{ __('Tablette') }} {{ $byDevice['tablet'] ?? 0 }}
             </span>
         </div>
         <div style="position:relative; height:180px;">
-            <canvas id="chart-devices" role="img" aria-label="Répartition des scans par type d'appareil">Données appareils</canvas>
+            <canvas id="chart-devices" role="img" aria-label="{{ __('Répartition des scans par type d\'appareil') }}">{{ __('Données appareils') }}</canvas>
         </div>
     </div>
 
     {{-- Top sites --}}
     <div class="card">
-        <div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:1.2rem;">Sites les plus scannés</div>
+        <div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:1.2rem;">{{ __('Sites les plus scannés') }}</div>
         @forelse($bySite as $site)
         @php $max = $bySite->max('total_scans') ?: 1; @endphp
         <div style="margin-bottom:10px;">
@@ -78,23 +77,23 @@
             </div>
         </div>
         @empty
-        <div style="color:var(--muted); font-size:13px;">Aucune donnée</div>
+        <div style="color:var(--muted); font-size:13px;">{{ __('Aucune donnée') }}</div>
         @endforelse
     </div>
 </div>
 
 {{-- Top QR codes --}}
-<div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:1rem;">Top 10 QR Codes</div>
+<div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:1rem;">{{ __('Top 10 QR Codes') }}</div>
 <div class="table-wrap">
     <table>
         <thead>
             <tr>
                 <th>#</th>
-                <th>Emplacement</th>
-                <th>Site</th>
-                <th>Bâtiment</th>
-                <th>Scans</th>
-                <th>Dernier scan</th>
+                <th>{{ __('Emplacement') }}</th>
+                <th>{{ __('Site') }}</th>
+                <th>{{ __('Bâtiment') }}</th>
+                <th>{{ __('Scans') }}</th>
+                <th>{{ __('Dernier scan') }}</th>
                 <th></th>
             </tr>
         </thead>
@@ -110,11 +109,11 @@
                 </td>
                 <td style="color:var(--muted); font-size:12px;">{{ $qr->last_scanned_at ? $qr->last_scanned_at : '—' }}</td>
                 <td>
-                    <a href="{{ route('stats.qrcode', $qr) }}" class="btn btn-outline btn-sm">Détail →</a>
+                    <a href="{{ route('stats.qrcode', $qr) }}" class="btn btn-outline btn-sm">{{ __('Détail →') }}</a>
                 </td>
             </tr>
             @empty
-            <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:2rem;">Aucun scan enregistré</td></tr>
+            <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:2rem;">{{ __('Aucun scan enregistré') }}</td></tr>
             @endforelse
         </tbody>
     </table>

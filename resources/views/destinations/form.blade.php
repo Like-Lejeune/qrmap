@@ -1,21 +1,20 @@
 @extends('layouts.app')
-@section('title', isset($destination) ? 'Éditer destination' : 'Nouvelle destination')
-
+@section('title', isset($destination) ? __('Éditer destination') : __('Nouvelle destination'))
 @section('content')
 <div class="breadcrumb">
-    <a href="#">Sites</a>
+    <a href="#">{{ __('Sites') }}</a>
     <span class="sep">/</span>
     <a href="{{ route('sites.show', $building->site) }}">{{ $building->site->name }}</a>
     <span class="sep">/</span>
     <a href="{{ route('buildings.show', $building) }}">{{ $building->name }}</a>
     <span class="sep">/</span>
-    <a href="{{ route('buildings.floors.destinations.index', [$building, $floor]) }}">Destinations</a>
+    <a href="{{ route('buildings.floors.destinations.index', [$building, $floor]) }}">{{ __('Destinations') }}</a>
     <span class="sep">/</span>
-    <span>{{ isset($destination) ? 'Éditer' : 'Nouvelle' }}</span>
+    <span>{{ isset($destination) ? __('Éditer') : __('Nouvelle') }}</span>
 </div>
 
 <div class="page-header">
-    <h1 class="page-title">{{ isset($destination) ? 'Éditer la destination' : 'Nouvelle <span>destination</span>' }}</h1>
+    <h1 class="page-title">{{ isset($destination) ? __('Éditer la destination') : __('Nouvelle <span>destination</span>') }}</h1>
 </div>
 
 <div style="display:grid;grid-template-columns:1fr 380px;gap:1.5rem;align-items:start;">
@@ -29,12 +28,12 @@
         @if(isset($destination)) @method('PUT') @endif
 
         <div class="form-group">
-            <label>Pièce associée *</label>
+            <label>{{ __('Pièce associée *') }}</label>
             <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-                Cliquez sur une pièce dans l'aperçu à droite, ou choisissez dans la liste.
+                {{ __('Cliquez sur une pièce dans l\'aperçu à droite, ou choisissez dans la liste.') }}
             </p>
             <select name="room_id" id="room_select" required onchange="highlightRoom(this.value)">
-                <option value="">— Sélectionner une pièce —</option>
+                <option value="">{{ __('— Sélectionner une pièce —') }}</option>
                 @foreach($floor->rooms ?? [] as $room)
                 <option value="{{ $room['id'] }}"
                     {{ old('room_id', $destination->room_id ?? '') === $room['id'] ? 'selected' : '' }}>
@@ -47,18 +46,18 @@
 
         <div class="form-row">
             <div class="form-group">
-                <label>Label affiché * <small style="font-size:11px;">(ce que voit l'utilisateur)</small></label>
+                <label>{{ __('Label affiché *') }} <small style="font-size:11px;">{{ __('(ce que voit l\'utilisateur)') }}</small></label>
                 <input type="text" name="label"
                        value="{{ old('label', $destination->label ?? '') }}"
-                       placeholder="Ex: Pharmacie, Urgences, Accueil…" required>
+                       placeholder="{{ __('Ex: Pharmacie, Urgences, Accueil…') }}" required>
                 @error('label')<span style="color:var(--danger);font-size:12px;">{{ $message }}</span>@enderror
-                <label style="margin-top:10px">Label en anglais <small style="font-size:11px;">(visiteurs anglophones — vide = label français)</small></label>
+                <label style="margin-top:10px">{{ __('Label en anglais') }} <small style="font-size:11px;">{{ __('(visiteurs anglophones — vide = label français)') }}</small></label>
                 <input type="text" name="label_en" lang="en"
                        value="{{ old('label_en', $destination->label_en ?? '') }}"
-                       placeholder="Ex: Pharmacy, Emergency, Reception…">
+                       placeholder="{{ __('Ex: Pharmacy, Emergency, Reception…') }}">
             </div>
             <div class="form-group">
-                <label>Catégorie *</label>
+                <label>{{ __('Catégorie *') }}</label>
                 <select name="category">
                     @foreach(['medical' => '🏥 Médical', 'admin' => '🏛 Administration', 'service' => '☕ Service', 'exit' => '🚪 Sortie / Escaliers', 'other' => '📍 Autre'] as $val => $lbl)
                     <option value="{{ $val }}" {{ old('category', $destination->category ?? 'other') === $val ? 'selected' : '' }}>
@@ -70,28 +69,28 @@
         </div>
 
         <div class="form-group">
-            <label>Description courte <small style="font-size:11px;">(optionnel)</small></label>
+            <label>{{ __('Description courte') }} <small style="font-size:11px;">{{ __('(optionnel)') }}</small></label>
             <input type="text" name="description"
                    value="{{ old('description', $destination->description ?? '') }}"
-                   placeholder="Ex: Ouvert 24h/24, Niveau -1, Bâtiment B…">
+                   placeholder="{{ __('Ex: Ouvert 24h/24, Niveau -1, Bâtiment B…') }}">
             <input type="text" name="description_en" lang="en" style="margin-top:8px"
                    value="{{ old('description_en', $destination->description_en ?? '') }}"
-                   placeholder="En anglais (optionnel) — Ex: Open 24/7, Level -1, Building B…">
+                   placeholder="{{ __('En anglais (optionnel) — Ex: Open 24/7, Level -1, Building B…') }}">
         </div>
 
         <div class="form-row">
             <div class="form-group">
-                <label>Ordre d'affichage</label>
+                <label>{{ __('Ordre d\'affichage') }}</label>
                 <input type="number" name="sort_order" min="0" max="999"
                        value="{{ old('sort_order', $destination->sort_order ?? 0) }}">
-                <small style="color:var(--muted);font-size:11px;">0 = affiché en premier</small>
+                <small style="color:var(--muted);font-size:11px;">{{ __('0 = affiché en premier') }}</small>
             </div>
             <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:1.25rem;">
                 <label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;cursor:pointer;">
                     <input type="checkbox" name="is_active" value="1"
                            {{ old('is_active', $destination->is_active ?? true) ? 'checked' : '' }}
                            style="width:auto;accent-color:var(--accent);">
-                    Destination active (visible lors du scan)
+                    {{ __('Destination active (visible lors du scan)') }}
                 </label>
             </div>
         </div>
@@ -99,10 +98,10 @@
         <hr class="divider">
         <div class="btn-actions">
             <button type="submit" class="btn btn-primary">
-                {{ isset($destination) ? 'Enregistrer' : 'Créer la destination' }}
+                {{ isset($destination) ? __('Enregistrer') : __('Créer la destination') }}
             </button>
             <a href="{{ route('buildings.floors.destinations.index', [$building, $floor]) }}"
-               class="btn btn-outline">Annuler</a>
+               class="btn btn-outline">{{ __('Annuler') }}</a>
         </div>
     </form>
 </div>
@@ -110,13 +109,13 @@
 {{-- Aperçu plan avec sélection de pièce --}}
 <div>
     <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px;">
-        Cliquez sur une pièce pour la sélectionner
+        {{ __('Cliquez sur une pièce pour la sélectionner') }}
     </div>
     <div style="position:relative;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
         <canvas id="room-picker" width="380" height="280" style="width:100%;height:auto;cursor:pointer;"></canvas>
     </div>
     <div style="margin-top:8px;font-size:12px;color:var(--muted);" id="selected-info">
-        Aucune pièce sélectionnée
+        {{ __('Aucune pièce sélectionnée') }}
     </div>
 </div>
 
@@ -161,7 +160,7 @@ canvas.addEventListener('click', e => {
         if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
             selectedRoomId = r.id;
             document.getElementById('room_select').value = r.id;
-            document.getElementById('selected-info').textContent = '✓ Sélectionné : ' + r.name + ' (' + r.id + ')';
+            document.getElementById('selected-info').textContent = '✓ ' + __t('Sélectionné :') + ' ' + r.name + ' (' + r.id + ')';
             document.getElementById('selected-info').style.color = '#0AAB6E';
             // Auto-remplir le label si vide
             const labelField = document.querySelector('[name="label"]');
@@ -176,7 +175,7 @@ function highlightRoom(id) {
     selectedRoomId = id;
     const r = rooms.find(r => r.id === id);
     if (r) {
-        document.getElementById('selected-info').textContent = '✓ Sélectionné : ' + r.name + ' (' + r.id + ')';
+        document.getElementById('selected-info').textContent = '✓ ' + __t('Sélectionné :') + ' ' + r.name + ' (' + r.id + ')';
         document.getElementById('selected-info').style.color = '#0AAB6E';
     }
     drawPicker();
