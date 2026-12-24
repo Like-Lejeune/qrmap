@@ -3,7 +3,7 @@ title: "Routes that go through the real doors"
 date: 2026-12-19
 excerpt: Several doors per room, a main door to leave by, arrival always at a door: QRMap's route calculation now follows the architecture of your buildings.
 author: QRMap team
-cover: /images/vitrine/arrivee.jpg
+cover: /images/vitrine/trajet-arrivee-en.jpg
 ---
 
 A good route doesn't just connect two points: it goes where people can actually walk. With this update, the QRMap engine takes the **doors** of each room into account.

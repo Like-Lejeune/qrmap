@@ -3,7 +3,7 @@ title: "Des itinéraires qui passent par les vraies portes"
 date: 2026-12-19
 excerpt: Plusieurs portes par pièce, une porte principale pour sortir, une arrivée sur un point précis : le calcul d'itinéraire de QRMap respecte désormais l'architecture de vos bâtiments.
 author: Équipe QRMap
-cover: /images/vitrine/arrivee.jpg
+cover: /images/vitrine/trajet-arrivee-fr.jpg
 ---
 
 Un bon itinéraire ne se contente pas de relier deux points : il passe là où l'on peut réellement passer. Avec cette mise à jour, le moteur de QRMap tient compte des **portes** de chaque pièce.

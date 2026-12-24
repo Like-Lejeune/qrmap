@@ -139,6 +139,18 @@
     .zoombar .btn:disabled{opacity:.4;cursor:default}
     .scalebar{position:absolute;left:14px;bottom:14px;z-index:3;pointer-events:none;font-family:var(--mono);font-size:11px;color:var(--text);background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:6px 9px}
     .scalebar i{display:block;height:6px;border:1.5px solid currentColor;border-top:none;margin-top:3px}
+    .walkcard{position:absolute;left:14px;top:14px;z-index:3;width:min(270px,calc(100% - 28px));max-height:calc(100% - 90px);overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.45;box-shadow:0 10px 26px -12px rgba(0,0,0,.6)}
+    .walkcard[hidden]{display:none}
+    .walkcard b{display:block;font-size:13px;margin-bottom:6px}
+    .walkcard .lg{display:flex;align-items:center;gap:8px;margin-top:4px;color:var(--muted)}
+    .walkcard .lg i{width:14px;height:14px;border-radius:4px;flex:none}
+    .walkcard ul{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:4px}
+    .walkcard li button{width:100%;text-align:left;background:var(--bg3);border:1px solid var(--border);border-radius:7px;color:var(--text);font:inherit;padding:7px 9px;cursor:pointer}
+    .walkcard li button:hover{border-color:var(--accent)}
+    .walkcard li small{display:block;color:var(--muted);font-size:11.5px}
+    .walkcard li.bad button{border-left:3px solid #ff5a5a}.walkcard li.warn button{border-left:3px solid #f5b63d}
+    .walkbad{fill:rgba(255,70,70,.3);stroke:#ff5a5a;stroke-width:2;pointer-events:none}
+    #walkBtn.on{border-color:var(--accent);color:var(--accent)}
     .note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px}
     .btn.on{border-color:var(--accent);color:var(--accent)}
 
@@ -275,7 +287,9 @@
         <div class="canvas-wrap">
             <svg class="editor" id="svg"></svg>
             <div class="scalebar" id="scaleBar" aria-hidden="true"><span></span><i></i></div>
+            <div class="walkcard" id="walkCard" hidden></div>
             <div class="zoombar">
+                <button class="btn" id="walkBtn" aria-pressed="false" title="{{ __('Voir où l\'on peut marcher (M)') }}">{{ __('Où peut-on marcher ?') }}</button>
                 <button class="btn" id="undoBtn" title="{{ __('Annuler (Ctrl+Z)') }}" aria-label="{{ __('Annuler (Ctrl+Z)') }}">↶</button>
                 <button class="btn" id="redoBtn" title="{{ __('Rétablir (Ctrl+Maj+Z)') }}" aria-label="{{ __('Rétablir (Ctrl+Maj+Z)') }}">↷</button>
                 <button class="btn" id="zoomOutBtn" title="{{ __('Dézoomer') }}" aria-label="{{ __('Dézoomer') }}">−</button>
@@ -688,6 +702,7 @@ function draw(){
     // Ordre du tableau = ordre d'empilement : index 0 dessiné en premier (derrière),
     // dernier index dessiné en dernier (devant).
     floor().rooms.forEach(r=>drawRoom(r));
+    drawWalk();
     state.qrcodes.filter(q=>q.floorIndex===activeFloor).forEach(q=>drawQr(q));
     if(ol)add('path',{class:'wall',d:QRMapOutline.path(ol,pxX,pxY)});
     if(tool==='outline')drawOutlineHandles();
@@ -699,6 +714,74 @@ function draw(){
     }
     drawPolyGhost();drawCalib();
 }
+
+// ── Où peut-on marcher ? Mêmes règles que le calcul des trajets ─────────
+let walk={on:false,key:null,res:null,img:'',timer:null};
+const walkKey=()=>JSON.stringify([activeFloor,state.floors.length>1,bw(),bd(),floor().outline||0,floor().rooms,state.qrcodes.filter(q=>q.floorIndex===activeFloor)]);
+/** Départs : les QR de l'étage, puis les ascenseurs et escaliers si le bâtiment a plusieurs étages. */
+function walkStarts(){
+    const qrs=state.qrcodes.filter(q=>q.floorIndex===activeFloor).map(q=>({x:q.pos_x,y:q.pos_y,qr:q}));
+    const lifts=state.floors.length>1?floor().rooms.filter(r=>typeOf(r)==='conn').map(r=>({x:r.x+r.w/2,y:r.y+r.h/2,room:r})):[];
+    return qrs.concat(lifts);
+}
+function computeWalk(){
+    const starts=walkStarts(),w=QRMapPathfinder.walkable(floor().rooms,{outline:floor().outline,w:bw(),d:bd()},starts);
+    // Image : une case = un pixel
+    const cv=document.createElement('canvas');cv.width=w.nx;cv.height=w.ny;
+    const g=cv.getContext('2d'),im=g.createImageData(w.nx,w.ny);
+    const free=starts.length?[245,182,61,120]:[46,204,113,120];         // sans départ : on montre seulement ce qui est libre
+    const COL=[null,[46,204,113,120],free,[46,204,113,45],[255,70,70,110]];
+    w.cells.forEach((v,k)=>{if(COL[v])im.data.set(COL[v],k*4);});
+    g.putImageData(im,0,0);walk.img=cv.toDataURL();walk.res=w;
+
+    // Problèmes : pièces inaccessibles, QR enfermés, ascenseur coupé du QR
+    const issues=[],rooms=floor().rooms,has=(m,r)=>{for(let j=0;j<w.ny;j++)for(let i=0;i<w.nx;i++)if(m[j*w.nx+i]){const x=(i+.5)*w.c/bw()*100,y=(j+.5)*w.c/bd()*100;if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)return true;}return false;};
+    const size=m=>m.reduce((a,b)=>a+b,0),biggest=Math.max(0,...w.reach.map(size));
+    if(starts.length)rooms.forEach((r,i)=>{
+        if(w.rooms[i]==='blocked')issues.push({bad:r._dest||typeOf(r)==='conn'?1:0,room:r,t:r.name||r.id||__t('Sans nom'),d:typeOf(r)==='room'?((r.doors||[]).length?__t('Aucun chemin jusqu\'à ses portes'):__t('Aucun chemin jusqu\'à cette pièce')):__t('Zone coupée du reste')});
+    });
+    starts.forEach((s,i)=>{if(s.qr&&size(w.reach[i])<biggest*.5)issues.push({bad:1,qr:s.qr,t:'QR — '+(s.qr.label||''),d:__t('On ne peut pas sortir de cet endroit')});});
+    if(starts.some(s=>s.qr))starts.forEach(s=>{if(s.room&&!issues.some(i=>i.room===s.room)&&!starts.some((q,i)=>q.qr&&has(w.reach[i],s.room)))issues.push({bad:1,room:s.room,t:s.room.name||__t('ascenseur / escalier'),d:__t('Inaccessible depuis les QR de cet étage')});});
+    if(starts.length)rooms.forEach((r,i)=>{if(w.rooms[i]==='nodoor'&&r._dest)issues.push({room:r,t:r.name||r.id||__t('Sans nom'),d:__t('Pas de porte : le trajet traverse un mur')});});
+
+    issues.sort((a,b)=>(b.bad||0)-(a.bad||0));                       // les destinations inaccessibles d'abord
+    const bad=issues.filter(i=>i.bad).length,lg=(c,t)=>`<div class="lg"><i style="background:${c}"></i>${t}</div>`;
+    const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const got=v=>w.cells.includes(v);
+    $('#walkCard').innerHTML=`<b>${!starts.length?__t('Posez un QR code pour savoir ce qui est accessible.'):bad?__t(':n problème(s) à corriger',{n:bad}):issues.length?__t('Toutes les destinations sont accessibles'):__t('Tout est accessible')}</b>`
+        +lg('rgba(46,204,113,.7)',starts.length?__t('Le visiteur peut y aller'):__t('Libre'))
+        +(got(3)?lg('rgba(46,204,113,.28)',__t('Espace non dessiné, évité si possible')):'')
+        +(starts.length&&got(2)?lg('rgba(245,182,61,.7)',__t('Libre, mais aucun chemin n\'y mène')):'')
+        +(got(4)?lg('rgba(255,70,70,.6)',__t('Trop étroit pour passer (moins de 0,9 m)')):'')
+        +(issues.length?'<ul>'+issues.map((x,i)=>`<li class="${x.bad?'bad':'warn'}"><button type="button" data-i="${i}">${e(x.t)}<small>${x.d}</small></button></li>`).join('')+'</ul>':'');
+    $('#walkCard').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+        const x=issues[+b.dataset.i],o=x.room||x.qr;
+        if(tool!=='select')setTool('select');
+        view.cx=pxX(x.room?o.x+o.w/2:o.pos_x);view.cy=pxY(x.room?o.y+o.h/2:o.pos_y);
+        select(x.room?'room':'qr',o._id);
+    });
+}
+function drawWalk(){
+    if(!walk.on)return;
+    if(!drag){                                                       // recalcul après chaque modification, pas pendant le geste
+        const k=walkKey();
+        if(k!==walk.key){
+            const other=!walk.key||JSON.parse(walk.key)[0]!==activeFloor;
+            clearTimeout(walk.timer);
+            if(other){walk.key=k;computeWalk();}
+            else walk.timer=setTimeout(()=>{if(!walk.on||drag)return;walk.key=walkKey();computeWalk();draw();},150);
+        }
+    }
+    const w=walk.res;if(!w)return;
+    add('image',{href:walk.img,x:0,y:0,width:w.nx*w.c*S,height:w.ny*w.c*S,preserveAspectRatio:'none',style:'image-rendering:pixelated;pointer-events:none'});
+    if(walkStarts().length&&!drag)floor().rooms.forEach((r,i)=>{if(w.rooms[i]==='blocked'){const el=roomBodyEl(r,pxX(r.x),pxY(r.y),pxX(r.w),pxY(r.h));el.setAttribute('class','walkbad');}});
+}
+$('#walkBtn').onclick=()=>{
+    walk.on=!walk.on;walk.key=null;walk.res=null;
+    $('#walkBtn').classList.toggle('on',walk.on);$('#walkBtn').setAttribute('aria-pressed',walk.on);
+    $('#walkCard').hidden=!walk.on;draw();
+};
+
 function drawDims(x,y,w,h){
     add('text',{class:'dims',x:x+w/2,y:y-9*view.u,'font-size':12*view.u}).textContent=fmt(w/S)+' × '+fmt(h/S)+' m';
 }
@@ -1224,7 +1307,7 @@ document.addEventListener('keydown',e=>{
     }
     if(e.key===' '){e.preventDefault();spaceDown=true;svg.classList.add('t-hand');return;}
     if(e.key==='0')fitView();if(e.key==='+'||e.key==='=')zoomBtn(1.3);if(e.key==='-')zoomBtn(1/1.3);
-    if(e.key==='h')setTool('hand');
+    if(e.key==='h')setTool('hand');if(e.key==='m')$('#walkBtn').click();
     if(tool==='outline'&&oSel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();$('#oDelBtn').click();return;}
     if(e.key==='Escape'&&!isPoly()){setTool('select');return;}
     if(isPoly()){
