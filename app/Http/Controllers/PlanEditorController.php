@@ -258,6 +258,8 @@ class PlanEditorController extends Controller
             $building = $site->buildings()->first()
                 ?? $site->buildings()->create(['name' => $data['building']['name'], 'floors_count' => count($data['floors'])]);
 
+            $this->rescalePaths($building, $data['paths_transform'] ?? null);
+
             $building->update([
                 'name'         => $data['building']['name'],
                 'floors_count' => count($data['floors']),
@@ -274,6 +276,42 @@ class PlanEditorController extends Controller
             'qrcodes' => $result['qrs'],
             'message' => __('Plan mis à jour'),
         ]);
+    }
+
+    /**
+     * Le bâtiment a été agrandi ou réduit dans l'éditeur : les tracés enregistrés à la main
+     * (en % du bâtiment) sont convertis pour rester au même endroit réel.
+     *
+     * Appliqué seulement si les dimensions en base sont celles d'où part la conversion :
+     * un enregistrement envoyé deux fois ne décale donc pas les tracés deux fois.
+     */
+    private function rescalePaths($building, ?array $t): void
+    {
+        $dim = fn (string $key, float $default) => max(1.0, (float) (($building->model_3d[$key] ?? 0) ?: $default));
+        if (!$t || abs($dim('width_m', 40) - $t['from']['width_m']) > 0.0005 || abs($dim('depth_m', 25) - $t['from']['depth_m']) > 0.0005) {
+            return;
+        }
+
+        $point = function ($p) use ($t) {
+            if (!is_array($p)) return $p;
+            foreach ([['x', 'ax', 'bx'], ['y', 'ay', 'by'], [0, 'ax', 'bx'], [1, 'ay', 'by']] as [$k, $a, $b]) {
+                if (isset($p[$k]) && is_numeric($p[$k])) $p[$k] = round($p[$k] * $t[$a] + $t[$b], 4);
+            }
+            return $p;
+        };
+        $line = fn ($pts) => is_array($pts) ? array_map($point, $pts) : $pts;
+
+        $qrIds = QrCode::whereIn('floor_id', $building->floors()->pluck('id'))->pluck('id');
+        foreach (\App\Models\NavigationPath::whereIn('qr_code_id', $qrIds)->get() as $path) {
+            $path->update([
+                'waypoints' => $line($path->waypoints),
+                'end_point' => $point($path->end_point),
+                'segments'  => is_array($path->segments) ? array_map(fn ($s) => array_merge($s, [
+                    'waypoints' => $line($s['waypoints'] ?? null),
+                    'end_point' => $point($s['end_point'] ?? null),
+                ]), $path->segments) : $path->segments,
+            ]);
+        }
     }
 
     // ──────────────────────────────────────────────────────────────────
@@ -635,6 +673,18 @@ class PlanEditorController extends Controller
             'building'                => 'required|array',
             'building.name'           => 'required|string|max:255',
             'building.model_3d'       => 'nullable|array',
+            'building.model_3d.width_m' => 'nullable|numeric|min:1|max:5000',
+            'building.model_3d.depth_m' => 'nullable|numeric|min:1|max:5000',
+            'building.model_3d.floor_height_m' => 'nullable|numeric',
+
+            // Conversion des tracés quand le bâtiment a changé de taille (voir rescalePaths)
+            'paths_transform'         => 'nullable|array',
+            'paths_transform.ax'      => 'required_with:paths_transform|numeric|gt:0',
+            'paths_transform.ay'      => 'required_with:paths_transform|numeric|gt:0',
+            'paths_transform.bx'      => 'required_with:paths_transform|numeric',
+            'paths_transform.by'      => 'required_with:paths_transform|numeric',
+            'paths_transform.from.width_m' => 'required_with:paths_transform|numeric',
+            'paths_transform.from.depth_m' => 'required_with:paths_transform|numeric',
             
 
             'floors'                  => 'required|array|min:1',
