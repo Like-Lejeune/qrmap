@@ -192,6 +192,9 @@ Route::middleware(['auth', 'auth.session', \App\Http\Middleware\EnsureAccountAct
         Route::post('/plan-editor/{site}/duplicate',    [PlanEditorController::class, 'duplicate'])->name('plan-editor.duplicate');
   
         Route::get('/paths/{site}/editor', [NavigationPathController::class, 'editor'])->name('paths.editor');
+        Route::get('/paths/{site}/ensemble', [NavigationPathController::class, 'overview'])->name('paths.overview');
+        Route::get('/paths/all',           [NavigationPathController::class, 'all'])->name('paths.all');
+        Route::post('/paths/batch',        [NavigationPathController::class, 'batch'])->name('paths.batch');
         Route::get('/paths/compute',       [NavigationPathController::class, 'compute'])->name('paths.compute');
         Route::post('/paths',              [NavigationPathController::class, 'store'])->name('paths.store');
         Route::delete('/paths',            [NavigationPathController::class, 'destroy'])->name('paths.destroy');

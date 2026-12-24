@@ -125,6 +125,7 @@
                 <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></svg>
             </button>
+            <a class="btn" href="{{ route('paths.overview', $site) }}" style="width:auto;margin:0;padding:9px 14px">{{ __('Tous les tracés') }}</a>
             <a class="btn" href="{{ route('plan-editor.index') }}" style="width:auto;margin:0;padding:9px 14px">{{ __('← Plans') }}</a>
             <button class="btn accent" id="saveBtn" style="width:auto;margin:0;padding:9px 18px" disabled>{{ __('Enregistrer le tracé') }}</button>
         </div>

@@ -31,6 +31,30 @@ class NavigationBundleController extends Controller
     public function show(Request $request, string $uuid): Response
     {
         $qr = QrCode::with('floor.building')->where('uuid', $uuid)->firstOrFail();
+        $payload = self::payload($qr);
+
+        // ── Cache HTTP : ETag sur le contenu ───────────────────────────────
+        $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $etag = '"' . sha1($json) . '"';
+
+        $headers = [
+            'Content-Type'  => 'application/json; charset=utf-8',
+            'ETag'          => $etag,
+            // 5 min de fraîcheur ; au-delà, le navigateur revalide (304 si rien
+            // n'a changé) tout en affichant la version en cache immédiatement.
+            'Cache-Control' => 'public, max-age=300, stale-while-revalidate=86400',
+        ];
+
+        if (trim((string) $request->header('If-None-Match')) === $etag) {
+            return response('', 304, $headers);
+        }
+
+        return response($json, 200, $headers);
+    }
+
+    /** Plan, destinations et tracés enregistrés pour ce QR (page de scan et vue d'ensemble des tracés). */
+    public static function payload(QrCode $qr): array
+    {
         $building = $qr->floor?->building;
 
         $floors = $building
@@ -92,7 +116,7 @@ class NavigationBundleController extends Controller
 
         $model = $building?->model_3d ?? [];
 
-        $payload = [
+        return [
             'qr' => [
                 'uuid'     => $qr->uuid,
                 'floor_id' => $qr->floor_id,
@@ -109,23 +133,5 @@ class NavigationBundleController extends Controller
             'destinations' => $groups,
             'overrides'    => (object) $overrides,
         ];
-
-        // ── Cache HTTP : ETag sur le contenu ───────────────────────────────
-        $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $etag = '"' . sha1($json) . '"';
-
-        $headers = [
-            'Content-Type'  => 'application/json; charset=utf-8',
-            'ETag'          => $etag,
-            // 5 min de fraîcheur ; au-delà, le navigateur revalide (304 si rien
-            // n'a changé) tout en affichant la version en cache immédiatement.
-            'Cache-Control' => 'public, max-age=300, stale-while-revalidate=86400',
-        ];
-
-        if (trim((string) $request->header('If-None-Match')) === $etag) {
-            return response('', 304, $headers);
-        }
-
-        return response($json, 200, $headers);
     }
 }

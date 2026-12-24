@@ -60,6 +60,7 @@
 
         <div class="btn-actions">
             <a href="{{ $site['edit_url'] }}" class="btn btn-primary btn-sm">{{ __('Modifier le plan') }}</a>
+            <a href="{{ $site['paths_all_url'] }}" class="btn btn-outline btn-sm">{{ __('Tous les tracés') }}</a>
             <a href="{{ $site['paths_url'] }}" class="btn btn-outline btn-sm">{{ __('Tracés') }}</a>
             <button class="btn btn-outline btn-sm" data-duplicate="{{ $site['duplicate_url'] }}">{{ __('Dupliquer') }}</button>
             <button class="btn btn-danger btn-sm" data-destroy="{{ $site['destroy_url'] }}" data-name="{{ $site['name'] }}">{{ __('Supprimer') }}</button>
